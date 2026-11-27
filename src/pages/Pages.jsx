@@ -7,6 +7,7 @@ import { CONTACT_EMAIL, COURSES, collectionFor, courseById, SECTIONS, TELEGRAM_U
 import { FAQ } from '../lib/faq';
 import { driveDownload, drivePreview, folderEmbed } from '../lib/files';
 import { loadCollection } from '../lib/firestore';
+import { aboutSections, CONTACT_REASONS, COURSE_LONG, relatedSubjects, subjectSummary } from '../lib/pageText';
 import { neutralLabels, unitSortKey } from '../lib/fileLabel';
 import { slugify, subjects as groupSubjects } from '../lib/seo';
 import { compareItems } from '../lib/sort';
@@ -79,8 +80,8 @@ export function CourseList({ section }) {
   );
 }
 
-/** A to Z links to every subject page of a course (good for students and for search engines). */
-function SubjectIndex({ collection, base, heading }) {
+/** A few subjects close to the open one, and a link to the full A to Z list of the course. */
+function SubjectIndex({ collection, base, heading, current, allLabel }) {
   const [groups, setGroups] = useState([]);
   useEffect(() => {
     let live = true;
@@ -94,13 +95,14 @@ function SubjectIndex({ collection, base, heading }) {
     <nav className="subject-index" aria-label={heading}>
       <h2>{heading}</h2>
       <ul>
-        {groups.map((g) => (
+        {relatedSubjects(groups, current).map((g) => (
           <li key={g.slug}>
             <Link to={`${base}/${g.slug}`}>{g.title}</Link>
             <span className="muted"> · {g.items.length}</span>
           </li>
         ))}
       </ul>
+      <p><Link to={base}>{allLabel} →</Link></p>
     </nav>
   );
 }
@@ -143,7 +145,12 @@ export function SubjectPage({ section }) {
           ) : (
             <div className="rows">{items.map((it, i) => <Row key={it.id} item={it} index={i} />)}</div>
           )}
-          <SubjectIndex collection={collectionFor(section, c.id)} base={`/${section}/${c.id}`} heading={`More ${c.title} subjects`} />
+          {items?.length ? (
+            <div className="page-text">
+              {subjectSummary({ section, title, courseLong: COURSE_LONG[c.id] ?? c.title, sessions, codes, files: items.length }).map((p) => <p key={p}>{p}</p>)}
+            </div>
+          ) : null}
+          <SubjectIndex collection={collectionFor(section, c.id)} base={`/${section}/${c.id}`} heading={`More ${c.title} subjects`} current={subject} allLabel={`All ${c.title} ${section === 'papers' ? 'question papers' : 'notes'}, A to Z`} />
         </div>
       </section>
     </>
@@ -438,6 +445,42 @@ export function Tools() {
             <p className="muted small">OU requires 75% attendance to sit for semester exams (65% with condonation).</p>
           </Reveal>
         </div>
+        <div className="wrap narrow page-text">
+          <h2>How the calculators work</h2>
+          <p>SGPA is the sum of credits × grade points, divided by the total credits. Attendance is classes attended ÷ classes held. Both are explained with worked examples in <Link to="/guides/sgpa-and-cgpa-explained">SGPA and CGPA explained</Link> and <Link to="/guides/attendance-75-percent-how-many-classes">75% attendance: how many classes can you miss?</Link></p>
+        </div>
+      </section>
+    </>
+  );
+}
+
+/** /about  What the site is, who runs it and where its content comes from. */
+export function About() {
+  useTitle('About OU All In One');
+  const [papers, setPapers] = useState(0);
+  useEffect(() => {
+    let live = true;
+    fetch('/data/home.json').then((r) => (r.ok ? r.json() : null)).then((d) => live && d?.papers && setPapers(d.papers)).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  return (
+    <>
+      <PageHero eyebrow="About" title="About OU All In One" sub="A free, independent study site and app for Osmania University students." />
+      <section className="section tight">
+        <div className="wrap narrow page-text">
+          {aboutSections({ papers }).map(([h, ps]) => (
+            <div key={h}>
+              <h2>{h}</h2>
+              {ps.map((p) => <p key={p}>{p}</p>)}
+            </div>
+          ))}
+          <h2>Contact</h2>
+          <p>
+            Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, or see the <Link to="/contact">contact page</Link>. Our <a href="/privacy.html">privacy policy</a> explains what the website and the app do with data.
+          </p>
+        </div>
       </section>
     </>
   );
@@ -471,6 +514,15 @@ export function Contact() {
               <p className="muted">Wrong file, broken link or a copyright removal request.</p>
             </a>
           </Reveal>
+        </div>
+        <div className="wrap narrow page-text">
+          {CONTACT_REASONS.map(([h, p]) => (
+            <div key={h}>
+              <h2>{h}</h2>
+              <p>{p}</p>
+            </div>
+          ))}
+          <p>OU All In One is run by an independent developer (TR Studios). <Link to="/about">More about the site</Link>.</p>
         </div>
       </section>
     </>

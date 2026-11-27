@@ -12,6 +12,8 @@ import { dirname, join } from 'node:path';
 
 import { collectionDocs, contentVersion, decodeDoc, readStats } from './lib/firestore.mjs';
 import { FAQ } from '../src/lib/faq.js';
+import { GUIDES, inline } from '../src/lib/guides.js';
+import { aboutSections, CONTACT_REASONS, matchingLabs, relatedSubjects, subjectSummary, THIN_SUBJECT_MAX } from '../src/lib/pageText.js';
 import { neutralLabels, unitSortKey } from '../src/lib/fileLabel.ts';
 import { parseName, sessionSortKey } from '../src/lib/subjects.ts';
 
@@ -80,10 +82,12 @@ function itemHref(it) {
 // ---------- page shell ----------
 const template = readFileSync(join(DIST, 'index.html'), 'utf8');
 const urls = [];
+const written = new Set(); // every path written, to check links inside guides
+let skipped = 0; // pages written with noindex, left out of the sitemap
 
 const NAV = `<header class="site-header"><div class="wrap header-row"><a href="/" class="brand">OU All In One</a>
 <nav class="nav" aria-label="Main"><a class="nav-link" href="/papers">Papers</a><a class="nav-link" href="/notes">Notes</a><a class="nav-link" href="/labs">Labs</a><a class="nav-link" href="/placements">Placements</a><a class="nav-link" href="/tools">Tools</a></nav></div></header>`;
-const FOOT = `<footer class="site-footer"><div class="wrap"><p>OU All In One: free papers, notes, lab manuals and placement prep for Osmania University students. <a href="/contact">Contact</a> · <a href="/privacy.html">Privacy policy</a> · <a href="${TELEGRAM}">Job updates on Telegram</a></p>
+const FOOT = `<footer class="site-footer"><div class="wrap"><p>OU All In One: free papers, notes, lab manuals and placement prep for Osmania University students. <a href="/guides">Guides</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy.html">Privacy policy</a> · <a href="${TELEGRAM}">Job updates on Telegram</a></p>
 <p class="footer-note">OU All In One is an independent student project and is not affiliated with, endorsed by or connected to Osmania University.</p></div></footer>`;
 
 function crumbs(list) {
@@ -93,7 +97,11 @@ function crumbs(list) {
   };
 }
 
-function write(path, { title, description, h1, intro, body, jsonld = [], priority = 0.6, faq }) {
+/**
+ * `index: false` keeps a page out of Google and out of the sitemap (pages that are only a link or a
+ * start button). `file` writes to that file instead of <path>/index.html (used for 404.html).
+ */
+function write(path, { title, description, h1, intro, body, jsonld = [], priority = 0.6, faq, index = true, file: outFile }) {
   const url = SITE + (path === '/' ? '/' : path);
   if (faq?.length) {
     // The same questions are shown by the site's <Faq> component, so the structured data matches the page.
@@ -104,7 +112,7 @@ function write(path, { title, description, h1, intro, body, jsonld = [], priorit
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(description)}" />`,
     `<link rel="canonical" href="${url}" />`,
-    `<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />`,
+    `<meta name="robots" content="${index ? 'index, follow, max-snippet:-1, max-image-preview:large' : 'noindex, follow'}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="OU All In One" />`,
     `<meta property="og:locale" content="en_IN" />`,
@@ -123,12 +131,18 @@ function write(path, { title, description, h1, intro, body, jsonld = [], priorit
     .replace(/<meta property="og:[^>]*>\s*/g, '')
     .replace('</head>', `    ${head}\n  </head>`)
     .replace('<div id="root"></div>', `<div id="root">${NAV}<main class="page"><section class="page-hero"><div class="wrap"><h1>${esc(h1)}</h1>${intro ? `<p class="lead">${esc(intro)}</p>` : ''}</div></section><section class="section"><div class="wrap narrow">${body}</div></section></main>${FOOT}</div>`);
-  const file = path === '/' ? join(DIST, 'index.html') : join(DIST, path, 'index.html');
+  const file = outFile ? join(DIST, outFile) : path === '/' ? join(DIST, 'index.html') : join(DIST, path, 'index.html');
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
-  urls.push({ loc: url, priority });
+  written.add(path);
+  if (index) urls.push({ loc: url, priority });
+  else skipped++;
 }
 
+const paras = (ps) => ps.map((p) => `<p>${esc(p)}</p>`).join('');
+/** Guide text: [words](/path) becomes a link; every link is recorded so the build can check it leads to a real page. */
+const guideLinks = new Set();
+const rich = (t) => inline(t).map((x) => (typeof x === 'string' ? esc(x) : (guideLinks.add(x.href), `<a href="${esc(x.href)}">${esc(x.text)}</a>`))).join('');
 const list = (rows) => `<ul class="seo-list">${rows.map(([href, text, note]) => `<li><a href="${esc(href)}">${esc(text)}</a>${note ? ` <span class="muted">${esc(note)}</span>` : ''}</li>`).join('')}</ul>`;
 
 // ---------- data ----------
@@ -143,9 +157,10 @@ try {
 const totalPapers = COURSES.reduce((a, c) => a + data[`papers:${c.id}`].reduce((x, g) => x + g.items.length, 0), 0);
 // Homepage numbers and newest papers, as a static file: the homepage reads this instead of
 // downloading every papers/notes collection from Firestore on each visit.
+let latest = [];
 {
   const all = COURSES.flatMap((c) => data[`papers:${c.id}`].flatMap((g) => g.items.map((it) => ({ ...it, course: c.title }))));
-  const latest = all
+  latest = all
     .filter((i) => parseName(i.name).session)
     .sort((a, b) => sessionSortKey(b.name) - sessionSortKey(a.name) || parseName(a.name).title.localeCompare(parseName(b.name).title))
     .slice(0, 12);
@@ -178,21 +193,43 @@ const totalPapers = COURSES.reduce((a, c) => a + data[`papers:${c.id}`].reduce((
 }
 
 // ---------- pages ----------
-write('/', {
-  title: 'OU Previous Question Papers, Notes, Lab Manuals and Placement Prep | OU All In One',
-  description: `Free Osmania University (OU) previous year question papers and notes as PDF: ${totalPapers}+ papers for B.E. Engineering, B.Pharmacy, BBA and Law. Plus lab manuals and free placement preparation with mock tests. No sign-up.`,
-  h1: 'OU previous question papers and notes, free',
-  intro: 'Osmania University papers and notes for Engineering, Pharmacy, BBA, Law and more, plus free placement prep: company-wise questions and timed mock tests for TCS, Infosys, Wipro, Accenture and others.',
-  priority: 1,
-  body: `<h2>Question papers by course</h2>${list(COURSES.map((c) => [`/papers/${c.id}`, `OU ${c.title} previous question papers`, `${data[`papers:${c.id}`].reduce((x, g) => x + g.items.length, 0)} papers`]))}
-<h2>Notes by course</h2>${list(COURSES.map((c) => [`/notes/${c.id}`, `OU ${c.title} notes`, `${data[`notes:${c.id}`].length} subjects`]))}
-<h2>Placement prep</h2>${list([['/placements', 'Free placement preparation course: aptitude, reasoning, verbal and technical MCQs with mock tests'], ['/placements/companies', 'Company-wise preparation and previous year questions (TCS NQT, Infosys, Wipro, Accenture and more)'], ['/placements/interviews', 'Interview experiences and interview questions with answers'], ['/placements/coding', 'Previous year coding questions asked by companies']])}
-<h2>More</h2>${list([['/labs', 'Lab manuals and viva questions'], ['/placements', 'Placements, interview questions and jobs'], ['/tools', 'SGPA and attendance calculators']])}`,
-  jsonld: [
-    { '@type': 'WebSite', name: 'OU All In One', url: SITE, potentialAction: { '@type': 'SearchAction', target: `${SITE}/search?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
-    { '@type': 'Organization', name: 'OU All In One', url: SITE, logo: `${SITE}/logo512.png`, sameAs: ['https://t.me/ouallinone', 'https://play.google.com/store/apps/details?id=com.azeem.ou_app2', 'https://apps.apple.com/in/app/ou-notes-papers-lab-placements/id6833496974'] },
-  ],
-});
+// Lab manuals are loaded first: subject pages link to the manual for the same subject.
+const LABS = (await collectionDocs('lab_manuals'))
+  .map(decodeDoc)
+  .filter((x) => typeof x.name === 'string' && x.name.trim() && typeof x.url === 'string' && /^https:\/\//.test(x.url))
+  .map((x) => ({ ...x, title: x.name.replace(/\s*\((?:CSE|IT|AI&DS|ECE|EEE|Mech|Civil)\)\s*$/, '').trim() }))
+  .sort((a, b) => a.title.localeCompare(b.title, 'en', { numeric: true, sensitivity: 'base' }));
+
+/** Home: written once the placement index is loaded, so it can link every section and topic. */
+function writeHome(idx) {
+  const count = (section, c) => data[`${section}:${c.id}`].reduce((x, g) => x + g.items.length, 0);
+  const withPapers = COURSES.filter((c) => count('papers', c));
+  const withNotes = COURSES.filter((c) => data[`notes:${c.id}`].length);
+  const about = aboutSections({ papers: totalPapers, labs: LABS.length });
+  write('/', {
+    title: 'OU Previous Question Papers, Notes, Lab Manuals and Placement Prep | OU All In One',
+    description: `Free Osmania University (OU) previous year question papers and notes as PDF: ${totalPapers}+ papers for B.E. Engineering, B.Pharmacy, BBA and Law. Plus lab manuals and free placement preparation with mock tests. No sign-up.`,
+    h1: 'OU previous question papers and notes, free',
+    intro: 'Osmania University papers and notes for Engineering, Pharmacy, BBA, Law and more, plus free placement prep: company-wise questions and timed mock tests for TCS, Infosys, Wipro, Accenture and others.',
+    priority: 1,
+    faq: FAQ.home,
+    body: `${paras(about[0][1])}<p><a href="/about">More about OU All In One</a></p>
+<h2>Question papers by course</h2>${list(withPapers.map((c) => [`/papers/${c.id}`, `OU ${c.title} previous question papers`, `${count('papers', c)} papers`]))}
+${latest.length ? `<h2>Latest question papers</h2>${list(latest.map((it) => { const p = parseName(it.name); return [itemHref(it), `${p.title}${p.session ? ` · ${p.session}` : ''}`, it.course]; }))}` : ''}
+<h2>Notes by course</h2>${list(withNotes.map((c) => [`/notes/${c.id}`, `OU ${c.title} notes`, `${data[`notes:${c.id}`].length} subjects`]))}
+<h2>Lab manuals</h2><p>${LABS.length} lab manuals for B.E. lab courses, each one the PDF an OU-affiliated college published on its own website. <a href="/labs">See all lab manuals and viva questions</a>.</p>
+<h2>Placement preparation</h2><p>Written by us and free for students of any college: practice questions with worked answers, company test patterns, timed mock tests, coding questions and interview questions.</p>
+${[...idx.sections, ...idx.languages].map((g) => `<h3><a href="/placements/${g.id}">${esc(g.title)}</a></h3><p>${esc(g.blurb)}</p>${list(g.topics.map((t) => [`/placements/${g.id}/${t.id}`, `${t.title} questions`, `${t.count} questions`]))}`).join('')}
+<h3><a href="/placements/companies">Company-wise preparation</a></h3>${list(idx.companies.map((c) => [`/placements/companies/${c.id}`, `${c.name} test pattern, tips and mock tests`, c.full]))}
+<h3>Coding and interviews</h3>${list([['/placements/coding', 'Previous year coding questions asked by companies', `${idx.coding.length} problems`], ...(idx.interviews ? [['/placements/interviews', 'Interview experiences', `${idx.interviews.companies.length} companies`], ...idx.interviews.subjects.map((x) => [`/placements/interview-questions/${x.id}`, `${x.title} interview questions with answers`, `${x.count} questions`])] : [])])}
+<h2>Guides</h2>${list(GUIDES.map((g) => [`/guides/${g.id}`, g.title]))}
+<h2>Tools</h2>${list([['/tools', 'SGPA and attendance calculators']])}`,
+    jsonld: [
+      { '@type': 'WebSite', name: 'OU All In One', url: SITE, potentialAction: { '@type': 'SearchAction', target: `${SITE}/search?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
+      { '@type': 'Organization', name: 'OU All In One', url: SITE, logo: `${SITE}/logo512.png`, sameAs: ['https://t.me/ouallinone', 'https://play.google.com/store/apps/details?id=com.azeem.ou_app2', 'https://apps.apple.com/in/app/ou-notes-papers-lab-placements/id6833496974'] },
+    ],
+  });
+}
 
 for (const section of ['papers', 'notes']) {
   const S = section === 'papers' ? { title: 'Previous Question Papers', what: 'previous question papers', noun: 'papers' } : { title: 'Notes', what: 'notes', noun: 'notes' };
@@ -243,9 +280,19 @@ for (const section of ['papers', 'notes']) {
           } else rows.push([itemHref(it), `${g.title} notes`, '']);
         }
       }
-      const related = groups.filter((x) => x.slug !== g.slug).slice(0, 400);
+      const related = relatedSubjects(groups, g.slug);
       const what = section === 'papers' ? 'previous question papers' : 'notes';
+      // What else the site has for this subject: the other section's page and a matching lab manual.
+      const other = section === 'papers' ? 'notes' : 'papers';
+      const twin = data[`${other}:${c.id}`].find((x) => x.slug === g.slug);
+      const labs = matchingLabs(g.title, LABS);
+      const also = [
+        ...(twin ? [[`/${other}/${c.id}/${twin.slug}`, `${g.title} ${other === 'papers' ? 'previous question papers' : 'notes'}`, other === 'papers' ? `${twin.items.length} ${twin.items.length === 1 ? 'paper' : 'papers'}` : '']] : []),
+        ...labs.map((l) => [l.url, `${l.title} manual`, 'lab manual']),
+      ];
+      const summary = subjectSummary({ section, title: g.title, courseLong: c.long, sessions, codes, files: rows.length });
       write(path, {
+        index: rows.length > THIN_SUBJECT_MAX,
         title: `${g.title} ${what === 'notes' ? 'Notes PDF' : `Previous Question Papers${yearSpan(sessions) ? ` ${yearSpan(sessions)}` : ''}`} | OU ${c.title}${codes.length ? ` (${codes[0]})` : ''}`,
         description:
           section === 'papers'
@@ -253,7 +300,7 @@ for (const section of ['papers', 'notes']) {
             : `${g.title} notes PDF for Osmania University (OU) ${c.long}, unit by unit. Read online or download free, no sign-up.`,
         h1: `${g.title} ${what}`,
         intro: `Osmania University ${c.long}${codes.length ? ` · subject code ${codes.join(', ')}` : ''}${sessions.length ? ` · ${sessions.length} ${sessions.length === 1 ? 'exam' : 'exams'}` : ''}.`,
-        body: `${list(rows)}<h2>More ${c.title} subjects</h2>${list(related.map((x) => [`/${section}/${c.id}/${x.slug}`, x.title]))}`,
+        body: `${list(rows)}${paras(summary)}${also.length ? `<h2>Also for ${esc(g.title)}</h2>${list(also)}` : ''}${related.length ? `<h2>More ${esc(c.title)} subjects</h2>${list(related.map((x) => [`/${section}/${c.id}/${x.slug}`, x.title]))}` : ''}<p><a href="/${section}/${c.id}">All ${esc(c.title)} ${section === 'papers' ? 'question papers' : 'notes'}, A to Z</a></p>`,
         priority: 0.7,
         jsonld: [
           crumbs([['Home', '/'], [S.title, `/${section}`], [c.title, `/${section}/${c.id}`], [g.title, path]]),
@@ -267,11 +314,7 @@ for (const section of ['papers', 'notes']) {
 // Lab manuals: every manual in the HTML, grouped by branch, so search engines see the list visitors see.
 {
   const BRANCH = { cse: 'CSE, IT and AI&DS', ece: 'ECE', eee: 'EEE', mech: 'Mechanical', civil: 'Civil' };
-  const labs = (await collectionDocs('lab_manuals'))
-    .map(decodeDoc)
-    .filter((x) => typeof x.name === 'string' && x.name.trim() && typeof x.url === 'string' && /^https:\/\//.test(x.url))
-    .map((x) => ({ ...x, title: x.name.replace(/\s*\((?:CSE|IT|AI&DS|ECE|EEE|Mech|Civil)\)\s*$/, '').trim() }))
-    .sort((a, b) => a.title.localeCompare(b.title, 'en', { numeric: true, sensitivity: 'base' }));
+  const labs = LABS;
   const groups = [...Object.entries(BRANCH), ['', 'First year and common']]
     .map(([id, label]) => [label, labs.filter((x) => (x.branch ?? '') === id || (!id && !BRANCH[x.branch]))])
     .filter(([, items]) => items.length);
@@ -287,10 +330,67 @@ for (const section of ['papers', 'notes']) {
   });
 }
 
-for (const [path, title, description, h1] of [
-  ['/tools', 'SGPA, CGPA and Attendance Calculator (OU) | OU All In One', 'Calculate your SGPA with OU CBCS grades, and how many classes you can skip at 75% attendance.', 'SGPA and attendance calculators'],
-  ['/contact', 'Contact | OU All In One', 'Questions, ideas, a paper to share, or a removal request: email ouallinone@gmail.com.', 'Contact OU All In One'],
-]) write(path, { title, description, h1, body: '', priority: 0.5 });
+write('/tools', {
+  title: 'SGPA, CGPA and Attendance Calculator (OU) | OU All In One',
+  description: 'Calculate your SGPA with OU CBCS grades, and how many classes you can skip at 75% attendance.',
+  h1: 'SGPA and attendance calculators',
+  body: '<h2>SGPA calculator</h2><p>Enter the credits and the grade (O, A+, A, B+, B, C or F) for each subject. SGPA is the sum of credits × grade points, divided by the total credits. The grade points used are O = 10, A+ = 9, A = 8, B+ = 7, B = 6, C = 5 and F = 0.</p><h2>Attendance calculator</h2><p>Enter the classes held and the classes you attended. It shows your percentage, and how many classes you can still miss, or must attend in a row, to stay at 75%.</p>',
+  priority: 0.5,
+  jsonld: [crumbs([['Home', '/'], ['Tools', '/tools']])],
+});
+write('/about', {
+  title: 'About OU All In One: Free OU Papers, Notes and Placement Prep',
+  description: 'What OU All In One is, who runs it, where its question papers, notes, lab manuals and placement questions come from, and how to reach us. Not affiliated with Osmania University.',
+  h1: 'About OU All In One',
+  intro: 'A free, independent study site and app for Osmania University students.',
+  body: aboutSections({ papers: totalPapers, labs: LABS.length }).map(([h, ps]) => `<h2>${esc(h)}</h2>${paras(ps)}`).join('') + `<h2>Contact</h2><p>Email <a href="mailto:ouallinone@gmail.com">ouallinone@gmail.com</a>, or see the <a href="/contact">contact page</a>. Our <a href="/privacy.html">privacy policy</a> explains what the website and the app do with data.</p>`,
+  priority: 0.5,
+  jsonld: [crumbs([['Home', '/'], ['About', '/about']]), { '@type': 'AboutPage', name: 'About OU All In One', url: `${SITE}/about` }],
+});
+write('/contact', {
+  title: 'Contact OU All In One: Share Papers, Report a File, Removal Requests',
+  description: 'Email ouallinone@gmail.com to share question papers or notes, report a wrong or broken file, or request a removal. Job updates are on Telegram.',
+  h1: 'Contact OU All In One',
+  intro: 'Questions, ideas, or a paper to share? Every message is read.',
+  body: `<p>Email: <a href="mailto:ouallinone@gmail.com">ouallinone@gmail.com</a><br />Telegram: <a href="${TELEGRAM}">t.me/ouallinone</a></p>${CONTACT_REASONS.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}<p>OU All In One is run by an independent developer (TR Studios). <a href="/about">More about the site</a>.</p>`,
+  priority: 0.5,
+  jsonld: [crumbs([['Home', '/'], ['Contact', '/contact']]), { '@type': 'ContactPage', name: 'Contact OU All In One', url: `${SITE}/contact` }],
+});
+// Guides: original articles (src/lib/guides.js), one page each.
+write('/guides', {
+  title: 'Study and Placement Guides for Students | OU All In One',
+  description: 'Guides written for OU All In One: how to study from previous question papers, SGPA and CGPA explained, the 75% attendance arithmetic, an 8-week placement plan, resume and interview preparation.',
+  h1: 'Study and placement guides',
+  intro: 'Written for this site: how to study from previous papers, work out your SGPA and attendance, and prepare for placements and interviews.',
+  body: GUIDES.map((g) => `<h2><a href="/guides/${g.id}">${esc(g.title)}</a></h2><p>${esc(g.description)}</p>`).join(''),
+  priority: 0.8,
+  jsonld: [crumbs([['Home', '/'], ['Guides', '/guides']])],
+});
+for (const g of GUIDES) {
+  const block = (b) => (typeof b === 'string' ? `<p>${rich(b)}</p>` : `<${b.ol ? 'ol' : 'ul'}>${(b.ol ?? b.ul).map((x) => `<li>${rich(x)}</li>`).join('')}</${b.ol ? 'ol' : 'ul'}>`);
+  write(`/guides/${g.id}`, {
+    title: `${g.title} | OU All In One`,
+    description: g.description,
+    h1: g.title,
+    intro: g.intro,
+    body: `<p class="muted">By OU All In One · Updated ${g.updated}</p>${g.sections.map(([h, blocks]) => `<h2>${esc(h)}</h2>${blocks.map(block).join('')}`).join('')}<h2>More guides</h2>${list(GUIDES.filter((x) => x.id !== g.id).map((x) => [`/guides/${x.id}`, x.title]))}`,
+    priority: 0.8,
+    jsonld: [
+      crumbs([['Home', '/'], ['Guides', '/guides'], [g.title, `/guides/${g.id}`]]),
+      { '@type': 'Article', headline: g.title, description: g.description, dateModified: g.updated, datePublished: g.updated, author: { '@type': 'Organization', name: 'OU All In One', url: SITE }, publisher: { '@type': 'Organization', name: 'OU All In One', logo: { '@type': 'ImageObject', url: `${SITE}/logo512.png` } }, mainEntityOfPage: `${SITE}/guides/${g.id}` },
+    ],
+  });
+}
+// Netlify serves this file, with a real 404 status, for any address that is not a page (see public/_redirects).
+write('/404', {
+  file: '404.html',
+  index: false,
+  title: 'Page not found | OU All In One',
+  description: 'This page does not exist on OU All In One.',
+  h1: 'Page not found',
+  intro: 'That page doesn’t exist any more.',
+  body: `<p>Try one of these instead:</p>${list([['/', 'Home'], ['/papers', 'Previous question papers'], ['/notes', 'Notes'], ['/labs', 'Lab manuals'], ['/placements', 'Placement preparation'], ['/contact', 'Contact']])}`,
+});
 
 // ---------- placement prep ----------
 {
@@ -313,6 +413,7 @@ for (const [path, title, description, h1] of [
     return `<div class="q-card">${passage}<p class="q-text"><b>${n}.</b> ${esc(q.q)}</p>${code}${opts}<details><summary>Answer</summary><p><b>${'ABCD'[q.a]}. ${esc(q.options[q.a])}</b></p>${ex}</details></div>`;
   };
   const mockList = (ms) => list(ms.map((m) => [`/placements/mock/${m.id}`, m.title, `${m.questions} questions · ${m.minutes} min`]));
+  writeHome(idx);
   write('/placements', {
     title: `Free Placement Preparation Course ${YEAR}: Aptitude, Coding, Interviews, Mock Tests | OU All In One`,
     description: 'Free placement preparation course for freshers: aptitude, reasoning, verbal and technical MCQs with answers, previous year company questions, interview experiences and mock tests for TCS NQT, Infosys, Wipro, Accenture, Cognizant and more.',
@@ -461,6 +562,7 @@ for (const [path, title, description, h1] of [
   const allMocks = [...groups, ...idx.companies].flatMap((x) => x.mocks);
   for (const m of allMocks) {
     write(`/placements/mock/${m.id}`, {
+      index: false, // a start screen for a timed test: nothing to read until the test begins
       title: `${m.title}: Free Online Test ${YEAR} (${m.questions} Questions) | OU All In One`,
       jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], [m.title, `/placements/mock/${m.id}`]])],
       description: `Free timed online mock test: ${m.questions} questions in ${m.minutes} minutes (${m.sections.map((s) => s.title).join(', ')}). Instant score with answers and explanations.`,
@@ -472,6 +574,12 @@ for (const [path, title, description, h1] of [
   }
 }
 
+// A guide link to a page that does not exist stops the build (a renamed topic, a typo).
+{
+  const broken = [...guideLinks].filter((h) => h.startsWith('/') && !written.has(h));
+  if (broken.length) throw new Error(`Guides link to pages that do not exist: ${broken.join(', ')}`);
+}
+
 // ---------- sitemap and robots ----------
 writeFileSync(
   join(DIST, 'sitemap.xml'),
@@ -479,4 +587,4 @@ writeFileSync(
 );
 writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /view/\nDisallow: /folder/\nDisallow: /search\nDisallow: /admin\n\nSitemap: ${SITE}/sitemap.xml\n`);
 const rs = readStats();
-console.log(`prerendered ${urls.length} pages, sitemap.xml and robots.txt (Firestore: ${rs.fresh} collections read, ~${rs.reads} reads; ${rs.cached} from the local cache)`);
+console.log(`prerendered ${urls.length + skipped} pages (${skipped} noindex, not in the sitemap), sitemap.xml and robots.txt (Firestore: ${rs.fresh} collections read, ~${rs.reads} reads; ${rs.cached} from the local cache)`);

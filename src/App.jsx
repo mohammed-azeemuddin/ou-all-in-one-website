@@ -3,11 +3,14 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 
 import { Footer, Header } from './components/ui';
 import Home from './pages/Home';
-import { Contact, CourseList, Folder, Labs, NotFound, SearchPage, Section, SubjectPage, Tools, Viewer } from './pages/Pages';
+import { About, Contact, CourseList, Folder, Labs, NotFound, SearchPage, Section, SubjectPage, Tools, Viewer } from './pages/Pages';
 import { PrepCoding, PrepCodingProblem, PrepCompanies, PrepInterviewCompany, PrepInterviews, PrepInterviewSubject, PrepCompany, PrepGroup, PrepHub, PrepMock, PrepTopic } from './pages/Prep';
 
 // The admin page is loaded only when /admin is opened, so visitors never download it.
 const Admin = lazy(() => import('./pages/Admin'));
+// Guides carry a lot of text, so they are downloaded only when a guide page is opened.
+const GuideList = lazy(() => import('./pages/Guides').then((m) => ({ default: m.GuideList })));
+const Guide = lazy(() => import('./pages/Guides').then((m) => ({ default: m.Guide })));
 
 export default function App() {
   const { pathname } = useLocation();
@@ -41,6 +44,9 @@ export default function App() {
           <Route path="/placements/:group" element={<PrepGroup />} />
           <Route path="/placements/:group/:topic" element={<PrepTopic />} />
           <Route path="/tools" element={<Tools />} />
+          <Route path="/guides" element={<Suspense fallback={null}><GuideList /></Suspense>} />
+          <Route path="/guides/:id" element={<Suspense fallback={null}><Guide /></Suspense>} />
+          <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/admin" element={<Suspense fallback={null}><Admin /></Suspense>} />
           <Route path="/view/:id" element={<Viewer />} />

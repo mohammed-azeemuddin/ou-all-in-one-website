@@ -10,5 +10,14 @@
 /SubmissionProcess /contact  301
 /SubmissionDone   /contact   301
 /SubmissionClosed /contact   301
-# Single-page app: every other address loads the app (real files such as /privacy.html are served first)
-/*    /index.html   200
+/privacy          /privacy.html 301
+# Addresses with no page of their own are drawn by the app in the browser (the PDF viewer, folders,
+# search and the admin page). Every real page is a file written by scripts/prerender.mjs.
+/view/*    /index.html   200
+/folder/*  /index.html   200
+/search    /index.html   200
+/admin     /index.html   200
+# Anything else gets dist/404.html with a real 404 status, so search engines don't see unknown
+# addresses as copies of the home page. 404.html still loads the app, so a page added after the last
+# build (a new subject) shows correctly until the next build writes its file.
+/*         /404.html     404

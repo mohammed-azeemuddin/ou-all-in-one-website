@@ -348,6 +348,18 @@ aside .tg-card { margin-top: 18px; }
 .group-title a { color: inherit; }
 .group-title a:hover { color: var(--primary); }
 
+/* Plain reading text: About, Contact, the home page blurb and the summary on subject pages. */
+.page-text { margin-top: 28px; }
+.page-text h2 { font-size: 1.25rem; margin: 28px 0 8px; }
+.page-text p { margin: 0 0 12px; line-height: 1.65; }
+.page-text a { color: var(--primary); font-weight: 600; }
+.page-text a:hover { text-decoration: underline; }
+.subject-index p { margin: 16px 0 0; }
+.page-text ul, .page-text ol { margin: 0 0 14px; padding-left: 22px; line-height: 1.65; }
+.page-text li { padding: 3px 0; }
+.guide-list { display: grid; gap: 16px; }
+.guide-card h2 { font-size: 1.15rem; margin: 0 0 6px; }
+.guide-card p { margin: 0 0 10px; }
 .seo-list { padding-left: 18px; }
 .seo-list li { padding: 3px 0; }
 

@@ -4,6 +4,14 @@
  * so both always say the same thing. No imports here: the build script loads this file directly.
  */
 export const FAQ = {
+  home: [
+    ['What is OU All In One?', 'A free website and mobile app for Osmania University students, with previous question papers, notes, lab manuals and placement preparation in one place.'],
+    ['Is it free? Do I need an account?', 'It is free and there is no sign-up. The website shows ads to cover its costs; the mobile apps have none.'],
+    ['Is this an official Osmania University website?', 'No. OU All In One is an independent student project and is not affiliated with Osmania University. For official notifications, timetables and results, use the university’s own website.'],
+    ['Which courses are covered?', 'B.E. (Engineering, all branches), B.Pharmacy, BBA and Law (LL.B / BA LLB), with other streams added as papers come in. Lab manuals are for B.E. lab courses.'],
+    ['Can students from other universities use the placement section?', 'Yes. The placement questions, mock tests and interview questions are for final-year students and freshers from any college.'],
+    ['Is there a mobile app?', 'Yes, for Android on Google Play and for iPhone on the App Store, under the name "OU Notes,Papers,Lab,Placements".'],
+  ],
   papers: [
     ['Where can I download OU previous question papers?', 'Right here. Pick your course, open a subject, and every Osmania University previous year question paper for it opens as a PDF that you can read online or download. It is free and needs no sign-up.'],
     ['Which courses have previous question papers?', 'B.E. (Engineering, all branches), B.Pharmacy, BBA and Law (LL.B / BA LLB), with other streams added as papers come in.'],

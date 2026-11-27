@@ -144,8 +144,10 @@ export function Footer() {
           <Link to="/labs">Lab manuals</Link>
           <Link to="/placements">Placements</Link>
           <Link to="/tools">SGPA and attendance tools</Link>
+          <Link to="/guides">Study and placement guides</Link>
         </div>
         <div className="footer-links">
+          <Link to="/about">About</Link>
           <Link to="/contact">Contact</Link>
           <a href="/privacy.html">Privacy policy</a>
           <a href={TELEGRAM_URL} target="_blank" rel="noreferrer">Telegram</a>

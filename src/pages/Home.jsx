@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import { Reveal, useTitle } from '../components/ui';
+import { Faq, Reveal, useTitle } from '../components/ui';
+import { FAQ } from '../lib/faq';
+import { aboutSections } from '../lib/pageText';
 import { APP_STORE_URL, COURSES, PLAY_URL, TELEGRAM_URL } from '../lib/courses';
 import { useOpen } from '../components/ItemList';
 import { SearchBox } from './Pages';
@@ -241,6 +243,18 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap narrow page-text">
+          <h2 className="section-title">About OU All In One</h2>
+          {aboutSections()[0][1].map((p) => <p key={p}>{p}</p>)}
+          <p><Link to="/about">More about OU All In One →</Link></p>
+          <h2 className="section-title">Guides</h2>
+          <p>Articles written for this site: how to study from previous question papers, SGPA and CGPA with a worked example, the 75% attendance arithmetic, an 8-week placement plan, and resume and interview preparation.</p>
+          <p><Link to="/guides">Read the study and placement guides →</Link></p>
+          <Faq items={FAQ.home} />
         </div>
       </section>
 
