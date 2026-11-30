@@ -646,3 +646,72 @@ for (const t of APTITUDE_TOPICS) {
   const base = t[2];
   t[2] = (r) => (r() < 0.3 ? base(r) : extra[Math.floor(r() * extra.length)](r));
 }
+
+// ---------- series and progressions; equations (Infosys and TCS list both) ----------
+export const progressions = (r) =>
+  pick(r, [
+    () => {
+      const a = int(r, 2, 20), d = int(r, 2, 9), n = int(r, 10, 40);
+      return numMcq(r, { q: `What is the ${n}th term of the arithmetic series ${a}, ${a + d}, ${a + 2 * d}, …?`, ans: a + (n - 1) * d, near: [a + n * d, a + (n - 2) * d, n * d, a * n], ex: `First term a = ${a}, common difference d = ${d}. nth term = a + (n − 1)d = ${a} + ${n - 1} × ${d} = ${a + (n - 1) * d}.` });
+    },
+    () => {
+      const a = int(r, 1, 15), d = int(r, 2, 8), n = int(r, 8, 25);
+      const sum = (n * (2 * a + (n - 1) * d)) / 2;
+      return numMcq(r, { q: `Find the sum of the first ${n} terms of the series ${a}, ${a + d}, ${a + 2 * d}, …`, ans: sum, near: [sum + d * n, sum - a, n * (a + (n - 1) * d), sum + a], ex: `Sum = n/2 × [2a + (n − 1)d] = ${n}/2 × [${2 * a} + ${n - 1} × ${d}] = ${n}/2 × ${2 * a + (n - 1) * d} = ${sum}.` });
+    },
+    () => {
+      const a = int(r, 1, 5), q = pick(r, [2, 3]), n = int(r, 4, 7);
+      return numMcq(r, { q: `What is the ${n}th term of the geometric series ${a}, ${a * q}, ${a * q * q}, …?`, ans: a * q ** (n - 1), near: [a * q ** n, a * q ** (n - 2), a * q * n, a * q ** (n - 1) + a], ex: `First term a = ${a}, common ratio r = ${q}. nth term = a × r^(n − 1) = ${a} × ${q}^${n - 1} = ${a * q ** (n - 1)}.` });
+    },
+    () => {
+      const a = int(r, 1, 4), q = pick(r, [2, 3]), n = int(r, 4, 7);
+      const sum = (a * (q ** n - 1)) / (q - 1);
+      return numMcq(r, { q: `Find the sum of the first ${n} terms of the geometric series ${a}, ${a * q}, ${a * q * q}, …`, ans: sum, near: [a * q ** n, sum - a, sum + a * q ** (n - 1), a * q ** (n - 1)], ex: `Sum = a(rⁿ − 1)/(r − 1) = ${a}(${q}^${n} − 1)/(${q} − 1) = ${a} × ${q ** n - 1}/${q - 1} = ${sum}.` });
+    },
+    () => {
+      const n = int(r, 20, 80);
+      const kind = pick(r, ['natural', 'even', 'odd']);
+      const ans = kind === 'natural' ? (n * (n + 1)) / 2 : kind === 'even' ? n * (n + 1) : n * n;
+      const what = kind === 'natural' ? `the first ${n} natural numbers` : kind === 'even' ? `the first ${n} even numbers` : `the first ${n} odd numbers`;
+      const rule = kind === 'natural' ? `n(n + 1)/2 = ${n} × ${n + 1}/2` : kind === 'even' ? `n(n + 1) = ${n} × ${n + 1}` : `n² = ${n}²`;
+      return numMcq(r, { q: `What is the sum of ${what}?`, ans, near: [(n * (n + 1)) / 2, n * (n + 1), n * n, n * (n - 1)].filter((x) => x !== ans), ex: `Sum of ${what} = ${rule} = ${ans}.` });
+    },
+    () => {
+      const a = int(r, 3, 15), d = int(r, 2, 7), n = int(r, 12, 40);
+      const last = a + (n - 1) * d;
+      return numMcq(r, { q: `How many terms are there in the series ${a}, ${a + d}, ${a + 2 * d}, …, ${last}?`, ans: n, near: [n - 1, n + 1, n + 2, Math.round(last / d)], ex: `n = (last − first)/d + 1 = (${last} − ${a})/${d} + 1 = ${(last - a) / d} + 1 = ${n}.` });
+    },
+  ])();
+
+export const equations = (r) =>
+  pick(r, [
+    () => {
+      const x = int(r, 5, 40), y = int(r, 2, 30);
+      return numMcq(r, { q: `The sum of two numbers is ${x + y} and their difference is ${Math.abs(x - y)}. What is the larger number?`, ans: Math.max(x, y), near: [Math.min(x, y), x + y, Math.max(x, y) + 2, Math.max(x, y) - 1], ex: `Larger = (sum + difference)/2 = (${x + y} + ${Math.abs(x - y)})/2 = ${Math.max(x, y)}.` });
+    },
+    () => {
+      const p = int(r, 8, 30), q = int(r, 3, 15), a = int(r, 2, 5), b = int(r, 2, 6), c = int(r, 1, 4), d = int(r, 1, 5);
+      if (a * d === b * c) return equations(r);
+      return numMcq(r, { q: `${a} pens and ${b} notebooks cost ₹${a * p + b * q}. ${c} pen${c > 1 ? 's' : ''} and ${d} notebook${d > 1 ? 's' : ''} cost ₹${c * p + d * q}. What is the cost of one pen?`, ans: p, f: (v) => `₹${v}`, near: [q, p + 2, p - 2, p + q], ex: `Let a pen cost x and a notebook y. ${a}x + ${b}y = ${a * p + b * q} and ${c}x + ${d}y = ${c * p + d * q}. Solving the two equations gives x = ${p} (and y = ${q}). Check: ${a} × ${p} + ${b} × ${q} = ${a * p + b * q}.` });
+    },
+    () => {
+      const x = int(r, 3, 20), k = int(r, 2, 6), m = int(r, 2, 30);
+      return numMcq(r, { q: `If ${k} times a number increased by ${m} equals ${k * x + m}, what is the number?`, ans: x, near: [x + 1, x - 1, x + m, k * x], ex: `${k}x + ${m} = ${k * x + m}, so ${k}x = ${k * x}, and x = ${x}.` });
+    },
+    () => {
+      const heads = int(r, 20, 60), cows = int(r, 5, heads - 5);
+      const hens = heads - cows;
+      return numMcq(r, { q: `A farm has hens and cows. There are ${heads} heads and ${2 * hens + 4 * cows} legs in all. How many cows are there?`, ans: cows, near: [hens, cows + 2, cows - 2, heads / 2 | 0], ex: `If all ${heads} were hens, there would be ${2 * heads} legs. The extra ${2 * hens + 4 * cows - 2 * heads} legs come from cows, 2 extra each: ${(2 * hens + 4 * cows - 2 * heads)} ÷ 2 = ${cows} cows.` });
+    },
+    () => {
+      const t = int(r, 1, 9), u = int(r, 1, 9);
+      if (t === u) return equations(r);
+      const n = 10 * t + u;
+      return numMcq(r, { q: `The digits of a two-digit number add up to ${t + u}. When the digits are reversed, the number ${u > t ? 'increases' : 'decreases'} by ${Math.abs(9 * (u - t))}. What is the number?`, ans: n, near: [10 * u + t, n + 9, n - 9, n + 1], ex: `Reversing changes the number by 9 × (difference of digits), so the digits differ by ${Math.abs(u - t)}. With sum ${t + u}, the digits are ${Math.max(t, u)} and ${Math.min(t, u)}; since the number ${u > t ? 'increases' : 'decreases'}, the tens digit is ${t}: the number is ${n}.` });
+    },
+  ])();
+
+APTITUDE_TOPICS.push(
+  ['progressions', 'Series and Progressions', progressions, 'Arithmetic and geometric series: nth term, number of terms and sums.'],
+  ['equations', 'Equations', equations, 'Word problems with one or two unknowns.'],
+);

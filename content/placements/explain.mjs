@@ -235,6 +235,28 @@ const R = {
     [/pyramid/, 'Each block is the sum of the two below it. Build the pyramid row by row, or use top = a + 3b + 3c + d for a four-number base.', ''],
     [/.*/, 'Try simple rules on the first figure (sum, half the sum, products of opposite numbers), then confirm the rule on the other figures before using it.', 'A rule must fit every example figure, not just one.'],
   ],
+  'cube-nets': [
+    [/opposite/, 'On a net, two squares in the same row or column with one square between them become opposite faces. Every other pair of faces shares an edge.', 'Each face has exactly one opposite face, so a cube has three opposite pairs.'],
+    [/share an edge/, 'Find the three opposite pairs first (squares with one square between them in a line). Any pair that is not opposite shares an edge.', ''],
+    [/folded to make a cube/, 'A net of a cube has six squares and no 2 × 2 block, no more than four squares in a row, and folds without two squares landing on the same face.', 'There are exactly 11 different nets of a cube.'],
+    [/.*/, 'Fold the net square by square in your mind, keeping track of which face each square becomes.', ''],
+  ],
+  'visual-reasoning': [
+    [/next in the series/, 'Look at what changes from one figure to the next: rotation (how many degrees, which way), count (dots, sides) or position (a shaded part moving). Apply the same change once more.', 'Compare figures 1→2 and 2→3: the change that repeats is the rule.'],
+    [/mirror image/, 'A vertical mirror swaps left and right only. Top stays top and bottom stays bottom.', 'Check one corner cell: it must move to the opposite side at the same height.'],
+    [/different/, 'Rotating a shape never turns it into its mirror image. Find the figure that cannot be rotated to match the others.', 'Follow one distinctive part (a short arm or a corner) around each figure.'],
+    [/unfolded/, 'Every fold doubles the holes. When unfolding, each hole is reflected across the fold line.', 'Two folds give four holes, symmetric about both fold lines.'],
+    [/triangles/, 'Count lines from the top vertex (including the two sides) and horizontal lines (including the base): triangles = C(lines from top, 2) × (horizontal lines).', ''],
+    [/squares/, 'An n × n grid has n² + (n−1)² + … + 1² squares of all sizes.', 'A 4 × 4 grid has 16 + 9 + 4 + 1 = 30 squares.'],
+    [/.*/, 'Work out the rule from the figures given, then check it on every figure before choosing.', ''],
+  ],
+  'venn-diagrams': [[/.*/, 'Read the number in each region carefully. "Only A" is the part of A outside every overlap; "A" alone means the whole circle; "at least one" means every region inside the circles.', 'Exactly two = the overlaps that are not shared by all three circles.']],
+  progressions: [
+    [/term/, 'Arithmetic: nth term = a + (n − 1)d. Geometric: nth term = a × r^(n − 1).', ''],
+    [/sum/, 'Arithmetic sum = n/2 × (first + last) = n/2 × [2a + (n − 1)d]. Geometric sum = a(rⁿ − 1)/(r − 1).', 'Sum of the first n natural numbers = n(n + 1)/2.'],
+    [/.*/, 'Decide whether the series adds the same number (arithmetic) or multiplies by the same number (geometric), then use the formula.', ''],
+  ],
+  equations: [[/.*/, 'Turn the words into equations with one letter for each unknown, then solve (substitute or add/subtract the equations).', 'Check the answer by putting it back into the original sentence.']],
   'symbols-notations': [
     [/interchanged/, 'Swap the two signs in each option, then work it out with × and ÷ before + and −. Only one option will balance.', 'Check the option with the simplest numbers first.'],
     [/means P is/, 'Translate each symbol into its relation, then join the relations step by step (A to B, then B to C).', 'Draw a small family tree: it avoids mixing up uncle and father, or aunt and mother.'],

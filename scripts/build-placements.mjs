@@ -36,7 +36,7 @@ const write = (rel, data) => {
     // Drop repeats: same id, or the same question text (with its code/passage) worded with different options.
     // A wording used 4+ times is a shared instruction ("Choose the correctly spelt word"), not a repeat, so keep those.
     const seen = new Set();
-    const text = (q) => `${q.q}\u0000${q.code ?? ''}\u0000${q.passage ?? ''}`.toLowerCase().replace(/\s+/g, ' ');
+    const text = (q) => `${q.q}\u0000${q.code ?? ''}\u0000${q.passage ?? ''}\u0000${q.svg ?? ''}`.toLowerCase().replace(/\s+/g, ' ');
     const uses = new Map();
     for (const q of data.questions) uses.set(text(q), (uses.get(text(q)) ?? 0) + 1);
     const key = (q) => (uses.get(text(q)) <= 3 ? text(q) : `${text(q)}\u0000${[...q.options].map(String).sort().join('|')}`);
@@ -61,9 +61,9 @@ const fill = (gen, n, seed, cap = PER_TEMPLATE) => {
   return best;
 };
 // Topics where every question needs fresh working even if the wording is alike: no template cap.
-const NO_CAP = new Set(['seating-arrangement', 'direction-sense', 'cryptarithmetic']); // every question is its own puzzle; the others now have many question types
+const NO_CAP = new Set(['seating-arrangement', 'direction-sense', 'cryptarithmetic', 'cube-nets', 'visual-reasoning', 'venn-diagrams']); // every question is its own puzzle; the others now have many question types
 // Stable question ids (from the content), so a student's saved progress survives rebuilds.
-const qkey = (q) => `q${hash(`${q.q}|${q.code ?? ''}|${q.options.join('|')}`).toString(36)}`;
+const qkey = (q) => `q${hash(`${q.q}|${q.code ?? ''}|${q.svg ?? ''}|${q.options.join('|')}`).toString(36)}`;
 const tag = (q, src) => ({ ...q, id: qkey(q), src });
 
 /** Hand-written rows → question objects (options shuffled with a seed). */
@@ -100,8 +100,11 @@ const verbalAll = Object.entries(verbal).flatMap(([t, qs]) => qs.map((q) => ({ .
 const genFrom = (topics, n, seed) => {
   const r = rng(seed);
   const out = [];
+  // Topic order is shuffled per seed: with more topics than questions, a fixed order would always
+  // leave out the last topics in the list.
+  const order = shuffle(r, topics);
   for (let i = 0; out.length < n; i++) {
-    const [id, , gen] = topics[i % topics.length];
+    const [id, , gen] = order[i % order.length];
     out.push(...many(gen, 1, `${seed}-${id}-${i}-${Math.floor(r() * 1e9)}`).map((q) => ({ ...q, topic: id })));
   }
   return shuffle(r, out).slice(0, n);
@@ -109,12 +112,26 @@ const genFrom = (topics, n, seed) => {
 const ADV = [...APTITUDE_TOPICS.filter(([id]) => ['permutations-combinations', 'probability', 'data-interpretation', 'statistics', 'compound-interest', 'mixtures-alligation', 'time-and-work'].includes(id)), ...REASONING_TOPICS.filter(([id]) => ['seating-arrangement', 'inequalities', 'syllogisms', 'direction-sense', 'data-sufficiency', 'symbols-notations', 'cubes-paper-folding'].includes(id))];
 const PUZZLES = REASONING_TOPICS.filter(([id]) => ['seating-arrangement', 'blood-relations', 'direction-sense', 'ranking-order'].includes(id));
 const NUM_PUZZLES = REASONING_TOPICS.filter(([id]) => id === 'numerical-puzzles');
-// Infosys Logical Reasoning, from the topics preparation sites list for its test (2026).
-const INFY_REASONING = REASONING_TOPICS.filter(([id]) => ['cryptarithmetic', 'data-sufficiency', 'logical-deduction', 'most-logical-choice', 'syllogisms', 'coding-decoding', 'number-series', 'seating-arrangement', 'clocks', 'calendars', 'blood-relations'].includes(id));
+// Company sections drawn only from the topics preparation sites list for that section (PrepInsta, 2026).
+const pickTopics = (list, ids) => {
+  const out = list.filter(([id]) => ids.includes(id));
+  if (out.length !== ids.length) throw new Error(`unknown topic in ${ids.join(', ')}`);
+  return out;
+};
+const INFY_REASONING = pickTopics(REASONING_TOPICS, ['cryptarithmetic', 'data-sufficiency', 'logical-deduction', 'most-logical-choice', 'syllogisms', 'coding-decoding', 'number-series', 'seating-arrangement', 'clocks', 'calendars']);
+const INFY_QUANT = pickTopics(APTITUDE_TOPICS, ['percentages', 'data-interpretation', 'permutations-combinations', 'probability', 'mensuration', 'speed-distance', 'boats-streams', 'time-and-work', 'profit-loss', 'mixtures-alligation', 'ages', 'number-system', 'progressions']);
+const INFY_VERBAL = ['reading-comprehension', 'sentence-correction', 'sentence-selection', 'sentence-completion', 'para-jumbles', 'error-spotting', 'word-analogies', 'fill-in-the-blanks', 'one-word-substitution'];
+const TCS_QUANT = pickTopics(APTITUDE_TOPICS, ['number-system', 'mensuration', 'percentages', 'mixtures-alligation', 'ratio-proportion', 'time-and-work', 'speed-distance', 'profit-loss', 'averages', 'equations', 'ages', 'progressions', 'statistics', 'data-interpretation']);
+const TCS_REASONING = [...pickTopics(REASONING_TOPICS, ['letter-series', 'number-series', 'alphabet-test', 'analogies', 'coding-decoding', 'blood-relations', 'direction-sense', 'seating-arrangement', 'syllogisms', 'data-sufficiency', 'logical-deduction', 'most-logical-choice', 'cubes-paper-folding', 'cube-nets', 'visual-reasoning', 'venn-diagrams'])];
+const TCS_ADVANCED = [
+  ...pickTopics(APTITUDE_TOPICS, ['permutations-combinations', 'probability', 'statistics', 'data-interpretation', 'progressions', 'equations', 'mixtures-alligation', 'time-and-work', 'ages']),
+  ...pickTopics(REASONING_TOPICS, ['seating-arrangement', 'blood-relations', 'direction-sense', 'symbols-notations', 'cubes-paper-folding', 'cube-nets', 'data-sufficiency', 'syllogisms', 'visual-reasoning', 'odd-one-out']),
+];
 const sampleDisjoint = (bank, n, seed, used) => {
-  const pool = shuffle(rng(seed), bank).filter((q) => !used.has(q.q + (q.code ?? '')));
+  const k = (q) => q.q + (q.code ?? '') + (q.svg ?? '');
+  const pool = shuffle(rng(seed), bank).filter((q) => !used.has(k(q)));
   const pick = pool.slice(0, n);
-  pick.forEach((q) => used.add(q.q + (q.code ?? '')));
+  pick.forEach((q) => used.add(k(q)));
   if (pick.length < n) pick.push(...shuffle(rng(`${seed}-refill`), bank).slice(0, n - pick.length));
   return pick;
 };
@@ -128,6 +145,11 @@ function pool(name, n, seed, used) {
     case 'puzzles': return genFrom(PUZZLES, n, seed);
     case 'numpuzzles': return genFrom(NUM_PUZZLES, n, seed);
     case 'infosys-reasoning': return genFrom(INFY_REASONING, n, seed);
+    case 'infosys-quant': return genFrom(INFY_QUANT, n, seed);
+    case 'infosys-verbal': return sampleDisjoint(verbalAll.filter((q) => INFY_VERBAL.includes(q.topic)), n, seed, used.verbal);
+    case 'tcs-quant': return genFrom(TCS_QUANT, n, seed);
+    case 'tcs-reasoning': return genFrom(TCS_REASONING, n, seed);
+    case 'tcs-advanced': return genFrom(TCS_ADVANCED, n, seed);
     // English Grammar (Infosys): error spotting, sentence correction and fill in the blanks.
     case 'grammar': return sampleDisjoint(verbalAll.filter((q) => ['error-spotting', 'sentence-correction', 'fill-in-the-blanks'].includes(q.topic)), n, seed, used.verbal);
     case 'pseudocode': return many(pseudocode, n, seed).map((q) => ({ ...q, topic: 'pseudocode' }));
@@ -415,6 +437,7 @@ for (const c of COMPANIES) {
     // the real test can't be a multiple-choice question, such as TCS NQT's passage recall and email.
     pattern: (c.pattern ?? c.sections).map(([title, , questions, minutes]) => ({ title, questions, minutes })),
     written: c.written ?? false,
+    focus: c.focus ?? null,
     coding: codingFor(c.id),
     mocks,
   });

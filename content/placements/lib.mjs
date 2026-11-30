@@ -83,7 +83,7 @@ export function many(gen, n, seed, perTemplate = Infinity) {
   while (out.length < n && guard++ < n * 80) {
     let item;
     try { item = gen(r); } catch { continue; } // a rare draw with too few distinct options is skipped
-    const key = item.q + (item.code ?? '');
+    const key = item.q + (item.code ?? '') + (item.svg ?? ''); // figure questions share wording, so the figure counts too
     if (seen.has(key)) continue;
     const t = templateOf(item);
     if ((per.get(t) ?? 0) >= perTemplate) continue;

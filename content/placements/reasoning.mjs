@@ -6,6 +6,7 @@ import { int, mcq, numMcq, pick, shuffle, fmtNum } from './lib.mjs';
 import { EXTRA_REASONING, logicalArithmetic } from './reasoning-more.mjs';
 import { cryptarithmetic, dataSufficiency, numericalPuzzles } from './reasoning-infosys.mjs';
 import { cubesPaperFolding, logicalDeduction, mostLogicalChoice, symbolsNotations } from './reasoning-extra2.mjs';
+import { cubeNets, vennDiagrams, visualReasoning } from './visual.mjs';
 
 const NAMES = ['Asha', 'Bilal', 'Chetan', 'Deepa', 'Esha', 'Farhan', 'Gopal', 'Hina', 'Irfan', 'Jaya', 'Kunal', 'Lata', 'Manoj', 'Nida'];
 const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -403,6 +404,9 @@ export const REASONING_TOPICS = [
   ['cubes-paper-folding', 'Cubes and Paper Folding', cubesPaperFolding, 'Painted cubes, cuts, dice and folded paper.'],
   ['logical-deduction', 'Logical Deduction', logicalDeduction, 'What must be true from a set of statements.'],
   ['most-logical-choice', 'Most Logical Choice', mostLogicalChoice, 'The best conclusion, action or argument from a situation.'],
+  ['visual-reasoning', 'Visual Reasoning', visualReasoning, 'Figure series, mirror images, odd figure out, paper folding and counting figures.'],
+  ['cube-nets', 'Cube Nets', cubeNets, 'Fold a net into a cube: opposite faces, touching faces and which figure forms a cube.'],
+  ['venn-diagrams', 'Venn Diagrams', vennDiagrams, 'Read two- and three-circle Venn diagrams.'],
 ];
 
 // Mix in the extra question types (reasoning-more.mjs) so each topic has many kinds of question.

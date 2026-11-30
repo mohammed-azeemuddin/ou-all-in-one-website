@@ -14,10 +14,10 @@ export const COMPANIES = [
     // 30 Nov 2026). Verbal changed: 20 sentence completion, 4 passage recall, 1 email in 26 minutes.
     // The mocks hold the multiple-choice parts; passage recall and email are on /placements/written.
     sections: [
-      ['Numerical Ability', 'quant', 20, 25],
+      ['Numerical Ability', 'tcs-quant', 20, 25],
       ['Verbal Ability: Sentence Completion', 'sentence-completion', 20, 9],
-      ['Reasoning Ability', 'reasoning', 20, 25],
-      ['Advanced Quantitative and Reasoning', 'advanced', 15, 25],
+      ['Reasoning Ability', 'tcs-reasoning', 20, 25],
+      ['Advanced Quantitative and Reasoning', 'tcs-advanced', 15, 25],
     ],
     pattern: [
       ['Numerical Ability (Foundation)', null, 20, 25],
@@ -27,10 +27,18 @@ export const COMPANIES = [
       ['Advanced Coding', null, 2, 90],
     ],
     written: 'Passage recall and email writing',
+    // Topics the 2026 TCS NQT lists that students most often miss; shown as links on the company page.
+    focus: [
+      ['verbal/sentence-completion', 'Sentence completion'], ['aptitude/statistics', 'Statistics (mean, median, SD)'], ['aptitude/progressions', 'Series and progressions'],
+      ['aptitude/equations', 'Equations'], ['reasoning/visual-reasoning', 'Visual reasoning'], ['reasoning/cube-nets', 'Cube nets'],
+      ['reasoning/cubes-paper-folding', 'Cubes and paper folding'], ['reasoning/data-sufficiency', 'Data sufficiency'], ['reasoning/symbols-notations', 'Symbols and notations'],
+      ['reasoning/venn-diagrams', 'Venn diagrams'], ['reasoning/logical-deduction', 'Statement and conclusion'], ['written', 'Passage recall and email'],
+    ],
     extra: 'The Foundation part (65 questions, 76 minutes) decides Ninja; the Advanced part (about 14–16 questions plus 2 coding problems, 115 minutes) opens Digital and Prime. The mock tests here cover the multiple-choice sections, with verbal limited to sentence completion; practise passage recall and email writing on their own timed page, and the coding problems below in C, C++, Java or Python.',
     tips: [
       'There is no negative marking, so answer every question.',
       'You cannot go back to a question once you have answered it, and you cannot switch between sections.',
+      'Reasoning includes picture questions (figure series, mirror images, cube nets, paper folding) and Venn diagrams: practise them so the format is familiar.',
       'Sentence completion gives you about 25 seconds a question: decide what the blank needs (word form, tense, preposition) before reading the options.',
       'Passage recall: you get 30 seconds to read and 90 seconds to write. Note the main idea and 3–4 key facts, then write them in your own words.',
       'Email writing: at least 100 words in 9 minutes. Use a subject line, a formal greeting, one paragraph per point and a polite sign-off.',
@@ -49,8 +57,8 @@ export const COMPANIES = [
     // multiple-choice sections; English Writing (essay or email) is on /placements/written.
     sections: [
       ['Logical Reasoning', 'infosys-reasoning', 15, 25],
-      ['Mathematical Ability', 'quant', 10, 35],
-      ['Verbal Ability', 'verbal', 20, 20],
+      ['Mathematical Ability', 'infosys-quant', 10, 35],
+      ['Verbal Ability', 'infosys-verbal', 20, 20],
       ['Pseudocode', 'pseudocode', 5, 10],
       ['Puzzle Solving', 'numpuzzles', 4, 10],
       ['English Grammar', 'grammar', 5, 10],
@@ -65,6 +73,12 @@ export const COMPANIES = [
       ['English Writing (short essay or formal email)', null, 1, 10],
     ],
     written: 'Essay and email writing',
+    focus: [
+      ['reasoning/cryptarithmetic', 'Cryptarithmetic'], ['reasoning/data-sufficiency', 'Data sufficiency'], ['reasoning/logical-deduction', 'Logical deduction'],
+      ['reasoning/most-logical-choice', 'Most logical choice'], ['reasoning/numerical-puzzles', 'Numerical puzzles'], ['technical/pseudocode', 'Pseudocode'],
+      ['aptitude/progressions', 'Series and progressions'], ['aptitude/permutations-combinations', 'Permutations and combinations'], ['verbal/word-analogies', 'Word analogies'],
+      ['verbal/sentence-selection', 'Sentence selection'], ['verbal/error-spotting', 'Error spotting (English Grammar)'], ['written/essay-writing', 'Essay writing'],
+    ],
     extra: 'Each section has its own timer and a cut-off, so a very weak section can stop you even with a good total. The mock tests here cover the six multiple-choice sections (59 questions, 110 minutes); practise the English Writing task on the essay and email page. Specialist Programmer and Digital Specialist Engineer roles add harder coding rounds.',
     tips: [
       'There is no negative marking, so answer every question.',

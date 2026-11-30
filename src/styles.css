@@ -927,3 +927,7 @@ a.asked-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift)
 .written h3 { margin: 10px 0 0; font-size: 1.05rem; }
 .written .ok { color: var(--accent); font-weight: 700; }
 .written .warn { color: #d93b3b; font-weight: 700; }
+
+/* Figures in picture-based questions (cube nets, figure series, Venn diagrams) */
+.q-figure { margin: 12px 0 4px; overflow-x: auto; color: var(--text, inherit); }
+.q-figure svg.fig { display: block; max-width: 100%; height: auto; margin: 0 auto; }

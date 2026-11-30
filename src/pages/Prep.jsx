@@ -357,6 +357,8 @@ function QuestionBody({ q, n }) {
         {q.q}
       </p>
       {q.code ? <CodeBlock code={q.code} lang={q.lang} /> : null}
+      {/* Figures are SVG drawn by our own build script (content/placements/visual.mjs), never user input. */}
+      {q.svg ? <div className="q-figure" dangerouslySetInnerHTML={{ __html: q.svg }} /> : null}
     </>
   );
 }
@@ -915,6 +917,7 @@ export function PrepCompany() {
             <span className="muted small">On this page:</span>
             <a href="#pattern" className="chip">Test pattern</a>
             <a href="#coding" className="chip">Coding questions</a>
+            {c.focus ? <a href="#focus" className="chip">Focus topics</a> : null}
             <a href="#tips" className="chip">Tips</a>
             {c.essay ? <a href="#essay" className="chip">Essay topics</a> : null}
             <a href="#sections" className="chip">Practise sections</a>
@@ -965,6 +968,16 @@ export function PrepCompany() {
               </Link>
             ) : null}
 
+
+            {c.focus ? (
+              <>
+                <h2 className="section-title spaced" id="focus">Topics to focus on</h2>
+                <p className="muted small">Topics listed for the {c.name} test that are easy to miss in general practice.</p>
+                <div className="chips wrap-chips">
+                  {c.focus.map(([to, label]) => <Link key={to} to={`/placements/${to}`} className="chip">{label}</Link>)}
+                </div>
+              </>
+            ) : null}
 
             <h2 className="section-title spaced" id="tips">Tips</h2>
             <ul className="tips">{c.tips.map((t) => <li key={t}>{t}</li>)}</ul>
