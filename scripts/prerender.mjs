@@ -30,6 +30,13 @@ const JUNK = /^https?:\/\/(?:www\.)?(?:cknscajk\.com|sdaggasdadyewfb\.com)\b/i;
 const DRIVE_FILE = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]{10,})/;
 const DRIVE_FOLDER = /drive\.google\.com\/drive\/(?:mobile\/)?(?:u\/\d+\/)?folders\/([\w-]{10,})/;
 
+/**
+ * Full address of a page as Netlify serves it. Each page is written as <path>/index.html, and Netlify
+ * answers /about with a 301 to /about/, so the canonical link, the sitemap and structured data must
+ * all use the slash form. Otherwise Google is sent from the sitemap to a redirect and from the page
+ * back to it, and reports the pages as "Page with redirect" or as duplicates.
+ */
+const abs = (path) => SITE + (path === '/' ? '/' : `${path.replace(/\/+$/, '')}/`);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const slugify = (t) => t.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'subject';
 const today = new Date().toISOString().slice(0, 10);
@@ -82,6 +89,7 @@ function itemHref(it) {
 // ---------- page shell ----------
 const template = readFileSync(join(DIST, 'index.html'), 'utf8');
 const urls = [];
+const pages = []; // every HTML file written, for the link pass at the end
 const written = new Set(); // every path written, to check links inside guides
 let skipped = 0; // pages written with noindex, left out of the sitemap
 
@@ -93,7 +101,7 @@ const FOOT = `<footer class="site-footer"><div class="wrap"><p>OU All In One: fr
 function crumbs(list) {
   return {
     '@type': 'BreadcrumbList',
-    itemListElement: list.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })),
+    itemListElement: list.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(path) })),
   };
 }
 
@@ -102,7 +110,7 @@ function crumbs(list) {
  * start button). `file` writes to that file instead of <path>/index.html (used for 404.html).
  */
 function write(path, { title, description, h1, intro, body, jsonld = [], priority = 0.6, faq, index = true, file: outFile }) {
-  const url = SITE + (path === '/' ? '/' : path);
+  const url = abs(path);
   if (faq?.length) {
     // The same questions are shown by the site's <Faq> component, so the structured data matches the page.
     body += `<h2>Frequently asked questions</h2><dl>${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>`;
@@ -131,6 +139,7 @@ function write(path, { title, description, h1, intro, body, jsonld = [], priorit
     .replace(/<meta property="og:[^>]*>\s*/g, '')
     .replace('</head>', `    ${head}\n  </head>`)
     .replace('<div id="root"></div>', `<div id="root">${NAV}<main class="page"><section class="page-hero"><div class="wrap"><h1>${esc(h1)}</h1>${intro ? `<p class="lead">${esc(intro)}</p>` : ''}</div></section><section class="section"><div class="wrap narrow">${body}</div></section></main>${FOOT}</div>`);
+  pages.push(outFile ? join(DIST, outFile) : path === '/' ? join(DIST, 'index.html') : join(DIST, path, 'index.html'));
   const file = outFile ? join(DIST, outFile) : path === '/' ? join(DIST, 'index.html') : join(DIST, path, 'index.html');
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
@@ -304,7 +313,7 @@ for (const section of ['papers', 'notes']) {
         priority: 0.7,
         jsonld: [
           crumbs([['Home', '/'], [S.title, `/${section}`], [c.title, `/${section}/${c.id}`], [g.title, path]]),
-          { '@type': 'CollectionPage', name: `${g.title} ${what}`, url: SITE + path, isPartOf: { '@type': 'WebSite', url: SITE }, about: { '@type': 'Thing', name: g.title } },
+          { '@type': 'CollectionPage', name: `${g.title} ${what}`, url: abs(path), isPartOf: { '@type': 'WebSite', url: SITE }, about: { '@type': 'Thing', name: g.title } },
         ],
       });
     }
@@ -345,7 +354,7 @@ write('/about', {
   intro: 'A free, independent study site and app for Osmania University students.',
   body: aboutSections({ papers: totalPapers, labs: LABS.length }).map(([h, ps]) => `<h2>${esc(h)}</h2>${paras(ps)}`).join('') + `<h2>Contact</h2><p>Email <a href="mailto:ouallinone@gmail.com">ouallinone@gmail.com</a>, or see the <a href="/contact">contact page</a>. Our <a href="/privacy.html">privacy policy</a> explains what the website and the app do with data.</p>`,
   priority: 0.5,
-  jsonld: [crumbs([['Home', '/'], ['About', '/about']]), { '@type': 'AboutPage', name: 'About OU All In One', url: `${SITE}/about` }],
+  jsonld: [crumbs([['Home', '/'], ['About', '/about']]), { '@type': 'AboutPage', name: 'About OU All In One', url: abs('/about') }],
 });
 write('/contact', {
   title: 'Contact OU All In One: Share Papers, Report a File, Removal Requests',
@@ -354,7 +363,7 @@ write('/contact', {
   intro: 'Questions, ideas, or a paper to share? Every message is read.',
   body: `<p>Email: <a href="mailto:ouallinone@gmail.com">ouallinone@gmail.com</a><br />Telegram: <a href="${TELEGRAM}">t.me/ouallinone</a></p>${CONTACT_REASONS.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}<p>OU All In One is run by an independent developer (TR Studios). <a href="/about">More about the site</a>.</p>`,
   priority: 0.5,
-  jsonld: [crumbs([['Home', '/'], ['Contact', '/contact']]), { '@type': 'ContactPage', name: 'Contact OU All In One', url: `${SITE}/contact` }],
+  jsonld: [crumbs([['Home', '/'], ['Contact', '/contact']]), { '@type': 'ContactPage', name: 'Contact OU All In One', url: abs('/contact') }],
 });
 // Guides: original articles (src/lib/guides.js), one page each.
 write('/guides', {
@@ -377,7 +386,7 @@ for (const g of GUIDES) {
     priority: 0.8,
     jsonld: [
       crumbs([['Home', '/'], ['Guides', '/guides'], [g.title, `/guides/${g.id}`]]),
-      { '@type': 'Article', headline: g.title, description: g.description, dateModified: g.updated, datePublished: g.updated, author: { '@type': 'Organization', name: 'OU All In One', url: SITE }, publisher: { '@type': 'Organization', name: 'OU All In One', logo: { '@type': 'ImageObject', url: `${SITE}/logo512.png` } }, mainEntityOfPage: `${SITE}/guides/${g.id}` },
+      { '@type': 'Article', headline: g.title, description: g.description, dateModified: g.updated, datePublished: g.updated, author: { '@type': 'Organization', name: 'OU All In One', url: SITE }, publisher: { '@type': 'Organization', name: 'OU All In One', logo: { '@type': 'ImageObject', url: `${SITE}/logo512.png` } }, mainEntityOfPage: abs(`/guides/${g.id}`) },
     ],
   });
 }
@@ -578,6 +587,15 @@ write('/404', {
 {
   const broken = [...guideLinks].filter((h) => h.startsWith('/') && !written.has(h));
   if (broken.length) throw new Error(`Guides link to pages that do not exist: ${broken.join(', ')}`);
+}
+
+// Links inside the pre-rendered HTML to our own pages get the trailing slash too, so a crawler
+// following them lands on the page itself instead of a 301 first. (Visitors navigate inside the app,
+// which works with or without the slash.)
+for (const f of pages) {
+  const html = readFileSync(f, 'utf8');
+  const fixed = html.replace(/href="(\/[^"?#.]*?)([?#][^"]*)?"/g, (m, p, rest = '') => (p !== '/' && !p.endsWith('/') && written.has(p) ? `href="${p}/${rest}"` : m));
+  if (fixed !== html) writeFileSync(f, fixed);
 }
 
 // ---------- sitemap and robots ----------

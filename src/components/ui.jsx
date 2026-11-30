@@ -232,7 +232,7 @@ export function useTitle(title, { noindex = false } = {}) {
       canonical.rel = 'canonical';
       head.appendChild(canonical);
     }
-    canonical.href = SITE + path;
+    canonical.href = SITE + (path === '/' ? '/' : `${path}/`); // pages are served with a trailing slash
     head.querySelector('meta[name="description"]')?.setAttribute('content', keep ? landed.description : `${title || 'Papers, notes, lab manuals and placement prep'}. Free on OU All In One.`);
     const robots = head.querySelector('meta[data-noindex]');
     if (noindex && !robots) {
