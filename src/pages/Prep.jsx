@@ -3,7 +3,7 @@
  * company-wise preparation, practice pages and timed mock tests. Data comes from
  * /data/placements (built by scripts/build-placements.mjs).
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useParams } from 'react-router-dom';
 
@@ -871,7 +871,7 @@ export function PrepCompany() {
       <section className="section tight company-mocks">
         <div className="wrap">
           <h2 className="section-title">{c.name} mock tests</h2>
-          <p className="muted small">Free, timed, and built on the reported {c.name} pattern: {totalQ} questions in {totalM} minutes.</p>
+          <p className="muted small">Free, timed, and built on the reported {c.name} pattern: {c.mocks[0].questions} questions in {c.mocks[0].minutes} minutes{c.written ? ' (the multiple-choice sections; the written tasks and coding are practised separately)' : ''}.</p>
           <div className="mock-grid">{c.mocks.map((m) => <MockCard key={m.id} m={m} />)}</div>
           <TelegramCard compact place="company" className="tg-end" />
         </div>
@@ -944,6 +944,16 @@ export function PrepCompany() {
             <p className="muted small">Reported pattern from recent drives. Companies change it between drives, so always follow your official invitation.</p>
             {c.extra ? <p className="note">{c.extra}</p> : null}
 
+            {c.written ? (
+              <Link to="/placements/written" className="mock-card">
+                <span className="mock-num" aria-hidden="true">✉</span>
+                <div>
+                  <b>Passage recall and email writing</b>
+                  <small className="muted">The written part of the verbal section, with the real timers</small>
+                </div>
+                <span className="row-go" aria-hidden="true">→</span>
+              </Link>
+            ) : null}
             {c.practice ? (
               <Link to={`/placements/practice/${c.id}`} className="mock-card">
                 <span className="mock-num">✎</span>
@@ -1223,5 +1233,198 @@ export function PrepMock() {
         </aside>
       </div>
     </section>
+  );
+}
+
+// ---------- written verbal practice (TCS NQT passage recall and email writing) ----------
+const WRITTEN = {
+  'passage-recall': { title: 'Passage recall practice', short: 'Passage recall' },
+  'email-writing': { title: 'Email writing practice', short: 'Email writing' },
+};
+const wordCount = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0);
+/** Counts down while `on`; calls `done` once at zero. Returns seconds left. */
+function useCountdown(seconds, on, done) {
+  const [left, setLeft] = useState(seconds);
+  const fired = useRef(false);
+  useEffect(() => {
+    setLeft(seconds);
+    fired.current = false;
+  }, [seconds, on]);
+  useEffect(() => {
+    if (!on) return undefined;
+    const t = setInterval(() => setLeft((x) => Math.max(0, x - 1)), 1000);
+    return () => clearInterval(t);
+  }, [on]);
+  useEffect(() => {
+    if (on && left === 0 && !fired.current) {
+      fired.current = true;
+      done();
+    }
+  }, [on, left, done]);
+  return left;
+}
+/** Rough check of which key points a recalled passage mentions: most of a point's longer words appear. */
+const STOPW = new Set(['their', 'there', 'these', 'those', 'about', 'which', 'without', 'often', 'other', 'every', 'using', 'before', 'after', 'being', 'should', 'could', 'would']);
+function covered(point, text) {
+  const mine = new Set(text.toLowerCase().match(/[a-z]{4,}/g) ?? []);
+  const keys = (point.toLowerCase().match(/[a-z]{5,}/g) ?? []).filter((w) => !STOPW.has(w));
+  if (!keys.length) return false;
+  // Same word, or the same first four letters (work / working, collect / collected).
+  const hit = keys.filter((w) => mine.has(w) || [...mine].some((m) => m.slice(0, 4) === w.slice(0, 4))).length;
+  return hit / keys.length >= 0.5 && (keys.length < 2 || hit >= 2);
+}
+
+/** /placements/written  Hub for the two written tasks. */
+export function PrepWrittenHub() {
+  const { data, error } = useJson('written.json');
+  useTitle('TCS NQT passage recall and email writing practice');
+  if (error) return <Failed />;
+  if (!data) return <Loading />;
+  return (
+    <>
+      <PageHero eyebrow={<Link to="/placements/companies/tcs-nqt">← TCS NQT preparation</Link>} title="Passage recall and email writing" sub="The written part of the TCS NQT verbal section, with the same timers. Write your answer, then check it against the key points or a sample email." />
+      <section className="section tight">
+        <div className="wrap narrow rows">
+          <Link to="/placements/written/passage-recall" className="mock-card">
+            <span className="mock-num" aria-hidden="true">↺</span>
+            <div><b>Passage recall</b><small className="muted">{data.recall.passages.length} passages · read for {data.recall.readSeconds} s, write for {data.recall.writeSeconds} s</small></div>
+            <span className="row-go" aria-hidden="true">→</span>
+          </Link>
+          <Link to="/placements/written/email-writing" className="mock-card">
+            <span className="mock-num" aria-hidden="true">✉</span>
+            <div><b>Email writing</b><small className="muted">{data.email.tasks.length} tasks · at least {data.email.minWords} words in {data.email.minutes} minutes</small></div>
+            <span className="row-go" aria-hidden="true">→</span>
+          </Link>
+          <p className="muted small">In the 2026 TCS NQT, the verbal section is reported to have 20 sentence completion questions, 4 passage recall tasks and 1 email, in 26 minutes. Practise sentence completion in the <Link to="/placements/verbal/sentence-completion">sentence completion</Link> topic and the <Link to="/placements/companies/tcs-nqt">TCS NQT mock tests</Link>.</p>
+        </div>
+      </section>
+    </>
+  );
+}
+
+/** /placements/written/:task */
+export function PrepWritten() {
+  const { task } = useParams();
+  const meta = WRITTEN[task];
+  const { data, error } = useJson('written.json');
+  useTitle(meta ? meta.title : 'Page not found', { noindex: !meta });
+  const [pick, setPick] = useState(null);
+  if (!meta) return <Empty title="Page not found" action={<Link className="btn btn-small" to="/placements/written">Written practice</Link>} />;
+  if (error) return <Failed />;
+  if (!data) return <Loading />;
+  const items = task === 'passage-recall' ? data.recall.passages : data.email.tasks;
+  const item = items.find((x) => x.id === pick);
+  return (
+    <>
+      <PageHero eyebrow={<Link to="/placements/written">← Written practice</Link>} title={meta.title} sub={task === 'passage-recall' ? `Read a passage for ${data.recall.readSeconds} seconds. It then disappears, and you have ${data.recall.writeSeconds} seconds to write it in your own words.` : `Write a formal email of at least ${data.email.minWords} words in ${data.email.minutes} minutes, then compare it with the checklist and a sample answer.`} />
+      <section className="section tight">
+        <div className="wrap narrow">
+          {item ? (
+            task === 'passage-recall'
+              ? <RecallTask key={item.id} p={item} cfg={data.recall} onBack={() => setPick(null)} />
+              : <EmailTask key={item.id} t={item} cfg={data.email} onBack={() => setPick(null)} />
+          ) : (
+            <div className="rows">
+              {items.map((x, i) => (
+                <button key={x.id} type="button" className="mock-card written-pick" onClick={() => setPick(x.id)}>
+                  <span className="mock-num">{i + 1}</span>
+                  <div><b>{x.title}</b><small className="muted">{task === 'passage-recall' ? `${wordCount(x.text)} words` : x.situation.slice(0, 90) + '…'}</small></div>
+                  <span className="row-go" aria-hidden="true">→</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}
+
+function RecallTask({ p, cfg, onBack }) {
+  const [phase, setPhase] = useState('ready'); // ready → read → write → review
+  const [text, setText] = useState('');
+  const toWrite = useCallback(() => setPhase('write'), []);
+  const toReview = useCallback(() => setPhase('review'), []);
+  const readLeft = useCountdown(cfg.readSeconds, phase === 'read', toWrite);
+  const writeLeft = useCountdown(cfg.writeSeconds, phase === 'write', toReview);
+  const hits = phase === 'review' ? p.points.map((pt) => covered(pt, text)) : [];
+  return (
+    <div className="panel written">
+      <div className="written-head"><b>{p.title}</b>{phase === 'read' ? <span className={`timer ${readLeft <= 5 ? 'urgent' : ''}`}>Read · {fmtTime(readLeft)}</span> : phase === 'write' ? <span className={`timer ${writeLeft <= 15 ? 'urgent' : ''}`}>Write · {fmtTime(writeLeft)}</span> : null}</div>
+      {phase === 'ready' ? (
+        <>
+          <p>When you start, the passage appears for {cfg.readSeconds} seconds. Focus on the main idea and three or four key facts.</p>
+          <div className="written-actions"><button type="button" className="btn btn-small" onClick={() => setPhase('read')}>Start reading</button><button type="button" className="btn btn-ghost btn-small" onClick={onBack}>Choose another</button></div>
+        </>
+      ) : null}
+      {phase === 'read' ? (
+        <>
+          <p className="written-passage">{p.text}</p>
+          <div className="written-actions"><button type="button" className="btn btn-ghost btn-small" onClick={toWrite}>I'm ready to write</button></div>
+        </>
+      ) : null}
+      {phase === 'write' ? (
+        <>
+          <label className="muted small" htmlFor="recall-text">Write the passage in your own words</label>
+          <textarea id="recall-text" className="written-box" rows={7} value={text} onChange={(e) => setText(e.target.value)} autoFocus spellCheck={false} />
+          <div className="written-actions"><span className="muted small">{wordCount(text)} words</span><button type="button" className="btn btn-small" onClick={toReview}>Submit</button></div>
+        </>
+      ) : null}
+      {phase === 'review' ? (
+        <>
+          <h3>Your answer</h3>
+          <p className="written-answer">{text.trim() || <span className="muted">(nothing written)</span>}</p>
+          <h3>Key points</h3>
+          <ul className="written-points">{p.points.map((pt, i) => <li key={pt} className={hits[i] ? 'hit' : ''}><span aria-hidden="true">{hits[i] ? '✓' : '○'}</span> {pt}</li>)}</ul>
+          <p className="muted small">✓ marks points your answer seems to mention ({hits.filter(Boolean).length} of {p.points.length}). It is only a word match, so judge for yourself: the idea matters, not the exact words.</p>
+          <h3>The passage</h3>
+          <p className="written-passage">{p.text}</p>
+          <div className="written-actions"><button type="button" className="btn btn-small" onClick={onBack}>Try another passage</button></div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function EmailTask({ t, cfg, onBack }) {
+  const [phase, setPhase] = useState('ready'); // ready → write → review
+  const [text, setText] = useState('');
+  const [ticks, setTicks] = useState({});
+  const toReview = useCallback(() => setPhase('review'), []);
+  const left = useCountdown(cfg.minutes * 60, phase === 'write', toReview);
+  const words = wordCount(text);
+  return (
+    <div className="panel written">
+      <div className="written-head"><b>{t.title}</b>{phase === 'write' ? <span className={`timer ${left < 60 ? 'urgent' : ''}`}>{fmtTime(left)}</span> : null}</div>
+      <p>{t.situation}</p>
+      <p className="muted small"><b>Include:</b></p>
+      <ul className="tips">{t.include.map((x) => <li key={x}>{x}</li>)}</ul>
+      {phase === 'ready' ? (
+        <div className="written-actions"><button type="button" className="btn btn-small" onClick={() => setPhase('write')}>Start ({cfg.minutes} minutes)</button><button type="button" className="btn btn-ghost btn-small" onClick={onBack}>Choose another</button></div>
+      ) : null}
+      {phase === 'write' ? (
+        <>
+          <label className="muted small" htmlFor="email-text">Your email</label>
+          <textarea id="email-text" className="written-box" rows={12} value={text} onChange={(e) => setText(e.target.value)} autoFocus placeholder={'Subject: …\n\nDear …,'} />
+          <div className="written-actions"><span className={`small ${words >= cfg.minWords ? 'ok' : 'muted'}`}>{words} / {cfg.minWords} words</span><button type="button" className="btn btn-small" onClick={toReview}>Submit</button></div>
+        </>
+      ) : null}
+      {phase === 'review' ? (
+        <>
+          <h3>Your email <span className={`small ${words >= cfg.minWords ? 'ok' : 'warn'}`}>({words} words{words < cfg.minWords ? `, below the ${cfg.minWords}-word minimum` : ''})</span></h3>
+          <pre className="written-answer">{text.trim() || '(nothing written)'}</pre>
+          <h3>Check your email</h3>
+          <ul className="written-points">
+            {cfg.checklist.map((x) => (
+              <li key={x}><label><input type="checkbox" checked={!!ticks[x]} onChange={(e) => setTicks({ ...ticks, [x]: e.target.checked })} /> {x}</label></li>
+            ))}
+          </ul>
+          <h3>A sample answer</h3>
+          <pre className="written-answer sample">{t.sample}</pre>
+          <p className="muted small">Yours does not need to match it. Any clear, polite email that covers every point and has at least {cfg.minWords} words is a good answer.</p>
+          <div className="written-actions"><button type="button" className="btn btn-small" onClick={onBack}>Try another task</button></div>
+        </>
+      ) : null}
+    </div>
   );
 }

@@ -473,7 +473,7 @@ write('/404', {
       h1: `${c.name} preparation`,
       intro: c.about,
       priority: 0.8,
-      body: `${c.asked ? `<p><a href="/placements/asked/${c.id}">${esc(c.name)} previous year questions with solutions (${c.asked})</a></p>` : ''}<h2>Test pattern</h2><table class="pattern"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>${c.extra ? `<p>${esc(c.extra)}</p>` : ''}<h2>Tips</h2><ul>${c.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><h2>Mock tests</h2>${mockList(c.mocks)}<h2>Previously asked coding questions</h2>${coding}<p><a href="/placements/coding">All coding practice</a></p>`,
+      body: `${c.asked ? `<p><a href="/placements/asked/${c.id}">${esc(c.name)} previous year questions with solutions (${c.asked})</a></p>` : ''}<h2>Test pattern</h2><table class="pattern"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>${c.extra ? `<p>${esc(c.extra)}</p>` : ''}${c.written ? '<p><a href="/placements/written">Passage recall and email writing practice</a> (the written part of the verbal section)</p>' : ''}<h2>Tips</h2><ul>${c.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><h2>Mock tests</h2>${mockList(c.mocks)}<h2>Previously asked coding questions</h2>${coding}<p><a href="/placements/coding">All coding practice</a></p>`,
       jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Companies', '/placements/companies'], [c.name, `/placements/companies/${c.id}`]])],
     });
   }
@@ -566,6 +566,37 @@ write('/404', {
       priority: 0.6,
       body: data.questions.slice(0, 100).map((q, i) => qHtml(q, i + 1)).join('') + `<p><a href="/placements/companies/${c.id}">${esc(c.name)} test pattern and mock tests</a></p>`,
       jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Companies', '/placements/companies'], [c.name, `/placements/companies/${c.id}`], ['Practice set', `/placements/practice/${c.id}`]])],
+    });
+  }
+  // Written verbal practice (TCS NQT passage recall and email writing): tasks, key points and sample emails in the HTML.
+  if (idx.written) {
+    const W = P('written.json');
+    write('/placements/written', {
+      title: 'TCS NQT Passage Recall and Email Writing Practice (2026 Pattern) | OU All In One',
+      description: `Timed practice for the written part of the TCS NQT verbal section: ${W.recall.passages.length} passage recall tasks (read ${W.recall.readSeconds} s, write ${W.recall.writeSeconds} s) and ${W.email.tasks.length} email writing tasks (${W.email.minWords}+ words in ${W.email.minutes} minutes) with sample answers.`,
+      h1: 'Passage recall and email writing',
+      intro: 'The written part of the TCS NQT verbal section, with the same timers. Write your answer, then check it against the key points or a sample email.',
+      priority: 0.8,
+      body: `<p>In the 2026 TCS NQT, the verbal section is reported to have 20 sentence completion questions, 4 passage recall tasks and 1 email, in 26 minutes.</p>${list([['/placements/written/passage-recall', 'Passage recall practice', `${W.recall.passages.length} passages`], ['/placements/written/email-writing', 'Email writing practice', `${W.email.tasks.length} tasks with sample answers`], ['/placements/verbal/sentence-completion', 'Sentence completion questions'], ['/placements/companies/tcs-nqt', 'TCS NQT test pattern and mock tests']])}`,
+      jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Written practice', '/placements/written']])],
+    });
+    write('/placements/written/passage-recall', {
+      title: 'TCS NQT Passage Recall Practice: Read 30 Seconds, Write 90 Seconds | OU All In One',
+      description: `${W.recall.passages.length} passage recall tasks in the TCS NQT style. Read each passage for ${W.recall.readSeconds} seconds, write it from memory in ${W.recall.writeSeconds} seconds, then check the key points.`,
+      h1: 'Passage recall practice',
+      intro: `Read a passage for ${W.recall.readSeconds} seconds. It then disappears, and you have ${W.recall.writeSeconds} seconds to write it in your own words.`,
+      priority: 0.7,
+      body: `<h2>How to do well</h2><ul><li>While reading, find the main idea first, then three or four supporting facts.</li><li>Write in your own words; you do not need the exact sentences.</li><li>Keep the order of ideas the same as the passage.</li><li>Write full, simple sentences and leave a few seconds to check them.</li></ul>${W.recall.passages.map((x) => `<h2>${esc(x.title)}</h2><p>${esc(x.text)}</p><p><b>Key points:</b></p><ul>${x.points.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>`).join('')}<p><a href="/placements/written">All written practice</a></p>`,
+      jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Written practice', '/placements/written'], ['Passage recall', '/placements/written/passage-recall']])],
+    });
+    write('/placements/written/email-writing', {
+      title: 'TCS NQT Email Writing Practice with Sample Answers (100 Words, 9 Minutes) | OU All In One',
+      description: `${W.email.tasks.length} formal email writing tasks in the TCS NQT style, each with the points to include, a checklist and a sample answer. Write at least ${W.email.minWords} words in ${W.email.minutes} minutes.`,
+      h1: 'Email writing practice',
+      intro: `Write a formal email of at least ${W.email.minWords} words in ${W.email.minutes} minutes, then compare it with the checklist and a sample answer.`,
+      priority: 0.7,
+      body: `<h2>What every email needs</h2><ul>${W.email.checklist.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${W.email.tasks.map((t) => `<h2>${esc(t.title)}</h2><p>${esc(t.situation)}</p><p><b>Include:</b></p><ul>${t.include.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><details><summary>Sample answer</summary><pre class="written-answer sample">${esc(t.sample)}</pre></details>`).join('')}<p><a href="/placements/written">All written practice</a></p>`,
+      jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Written practice', '/placements/written'], ['Email writing', '/placements/written/email-writing']])],
     });
   }
   const allMocks = [...groups, ...idx.companies].flatMap((x) => x.mocks);

@@ -911,3 +911,19 @@ a.asked-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift)
 .admin-form input:disabled { opacity: 0.5; }
 .admin-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; background: var(--surface-2); }
 .rebuild-bar { position: sticky; top: 76px; z-index: 5; box-shadow: var(--shadow); }
+
+/* Written verbal practice (passage recall, email writing) */
+.written-pick { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.written-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.written-passage { padding: 14px 16px; border-radius: 14px; background: var(--primary-soft); line-height: 1.7; margin: 0; }
+.written-box { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); color: inherit; font: inherit; line-height: 1.6; resize: vertical; }
+.written-box:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+.written-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.written-answer { margin: 0; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); white-space: pre-wrap; font: inherit; line-height: 1.6; overflow-wrap: anywhere; }
+.written-answer.sample { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.written-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.written-points li.hit { color: var(--accent); font-weight: 600; }
+.written-points input { margin-right: 6px; }
+.written h3 { margin: 10px 0 0; font-size: 1.05rem; }
+.written .ok { color: var(--accent); font-weight: 700; }
+.written .warn { color: #d93b3b; font-weight: 700; }

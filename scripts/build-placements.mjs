@@ -27,6 +27,7 @@ import { AI2, MSOFFICE2, NETSEC2 } from '../content/placements/tech-more.mjs';
 import { OS } from '../content/placements/tech-os.mjs';
 import { SQL } from '../content/placements/tech-sql.mjs';
 import { VERBAL_TOPICS, verbalQuestions } from '../content/placements/verbal.mjs';
+import { EMAIL, EMAIL_CHECKLIST, EMAILS, PASSAGES, RECALL } from '../content/placements/written.mjs';
 
 const OUT = 'public/data/placements';
 rmSync(OUT, { recursive: true, force: true });
@@ -105,7 +106,7 @@ const genFrom = (topics, n, seed) => {
   }
   return shuffle(r, out).slice(0, n);
 };
-const ADV = [...APTITUDE_TOPICS.filter(([id]) => ['permutations-combinations', 'probability', 'data-interpretation', 'compound-interest', 'mixtures-alligation', 'time-and-work'].includes(id)), ...REASONING_TOPICS.filter(([id]) => ['seating-arrangement', 'inequalities', 'syllogisms', 'direction-sense'].includes(id))];
+const ADV = [...APTITUDE_TOPICS.filter(([id]) => ['permutations-combinations', 'probability', 'data-interpretation', 'statistics', 'compound-interest', 'mixtures-alligation', 'time-and-work'].includes(id)), ...REASONING_TOPICS.filter(([id]) => ['seating-arrangement', 'inequalities', 'syllogisms', 'direction-sense'].includes(id))];
 const PUZZLES = REASONING_TOPICS.filter(([id]) => ['seating-arrangement', 'blood-relations', 'direction-sense', 'ranking-order'].includes(id));
 const sampleDisjoint = (bank, n, seed, used) => {
   const pool = shuffle(rng(seed), bank).filter((q) => !used.has(q.q + (q.code ?? '')));
@@ -124,6 +125,7 @@ function pool(name, n, seed, used) {
     case 'puzzles': return genFrom(PUZZLES, n, seed);
     case 'pseudocode': return many(pseudocode, n, seed).map((q) => ({ ...q, topic: 'pseudocode' }));
     case 'verbal': return sampleDisjoint(verbalAll, n, seed, used.verbal);
+    case 'sentence-completion': return sampleDisjoint(verbalAll.filter((q) => q.topic === 'sentence-completion'), n, seed, used.verbal);
     case 'python': return sampleDisjoint(langBank.python, n, seed, used.python);
     case 'dbms': return sampleDisjoint(extraBank.dbms, n, seed, used.dbms);
     case 'os': return sampleDisjoint(extraBank.os, n, seed, used.os);
@@ -402,11 +404,18 @@ for (const c of COMPANIES) {
     logo,
     asked: asked.length,
     id: c.id, name: c.name, full: c.full, about: c.about, careers: c.careers, extra: c.extra ?? null, tips: c.tips, essay: c.essay ?? null,
-    pattern: c.sections.map(([title, , questions, minutes]) => ({ title, questions, minutes })),
+    // `pattern` (shown on the page) can differ from `sections` (what the mocks contain) when part of
+    // the real test can't be a multiple-choice question, such as TCS NQT's passage recall and email.
+    pattern: (c.pattern ?? c.sections).map(([title, , questions, minutes]) => ({ title, questions, minutes })),
+    written: c.written ?? false,
     coding: codingFor(c.id),
     mocks,
   });
 }
+
+// ---------- written verbal practice (TCS NQT passage recall and email writing) ----------
+write('written.json', { recall: { ...RECALL, passages: PASSAGES }, email: { ...EMAIL, checklist: EMAIL_CHECKLIST, tasks: EMAILS } });
+index.written = { passages: PASSAGES.length, emails: EMAILS.length, ...RECALL, ...EMAIL };
 
 // ---------- imported set (owner's starter bank) ----------
 // The bank repeats ~29 question patterns thousands of times, so only a few examples of each

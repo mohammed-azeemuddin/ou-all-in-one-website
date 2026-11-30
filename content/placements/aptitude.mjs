@@ -553,6 +553,69 @@ export const dataInterpretation = (r) => {
 };
 
 /** Topic list: id, title, generator, short description. */
+// Elementary statistics (TCS NQT lists it in Numerical and Advanced Quantitative Ability).
+// Data sets are drawn so that every answer is exact.
+export const statistics = (r) =>
+  pick(r, [
+    () => {
+      const n = pick(r, [5, 7, 9]);
+      const xs = Array.from({ length: n }, () => int(r, 11, 95));
+      const s = [...xs].sort((a, b) => a - b);
+      const med = s[(n - 1) / 2];
+      return numMcq(r, { q: `Find the median of ${xs.join(', ')}.`, ans: med, near: [s[(n - 1) / 2 - 1], s[(n + 1) / 2], Math.round(xs.reduce((a, b) => a + b, 0) / n), s[0], s[n - 1]], ex: `Arrange in order: ${s.join(', ')}. With ${n} values the median is the middle one, the ${(n + 1) / 2}th: ${med}.` });
+    },
+    () => {
+      const n = pick(r, [6, 8]);
+      let xs;
+      do xs = Array.from({ length: n }, () => int(r, 10, 60) * 2); while (new Set(xs).size < n);
+      const s = [...xs].sort((a, b) => a - b);
+      const med = (s[n / 2 - 1] + s[n / 2]) / 2;
+      return numMcq(r, { q: `Find the median of ${xs.join(', ')}.`, ans: med, near: [s[n / 2 - 1], s[n / 2], med + 2, med - 2, Math.round(xs.reduce((a, b) => a + b, 0) / n)], ex: `Arrange in order: ${s.join(', ')}. With ${n} values (even), the median is the average of the ${n / 2}th and ${n / 2 + 1}th values: (${s[n / 2 - 1]} + ${s[n / 2]}) ÷ 2 = ${fmtNum(med)}.` });
+    },
+    () => {
+      const mode = int(r, 12, 40);
+      const others = [];
+      while (others.length < 5) { const v = int(r, 10, 45); if (v !== mode && !others.includes(v)) others.push(v); }
+      const xs = shuffle(r, [mode, mode, mode, others[0], others[0], ...others.slice(1)]);
+      return mcq(r, { q: `What is the mode of ${xs.join(', ')}?`, correct: String(mode), wrong: [String(others[0]), String(Math.max(...xs)), String(Math.round(xs.reduce((a, b) => a + b, 0) / xs.length)), String(others[1])], ex: `The mode is the value that occurs most often. ${mode} occurs 3 times; ${others[0]} occurs twice; the rest once. Mode = ${mode}.` });
+    },
+    () => {
+      const mean = int(r, 4, 12);
+      const devs = pick(r, [[-2, -1, 0, 1, 2], [-3, -1, 0, 1, 3], [-4, -2, 0, 2, 4], [-2, -2, 0, 2, 2], [-3, -3, 0, 3, 3]]);
+      const xs = shuffle(r, devs.map((d) => mean + d));
+      const v = devs.reduce((a, d) => a + d * d, 0) / devs.length;
+      return numMcq(r, { q: `Find the variance of ${xs.join(', ')} (population variance).`, ans: v, near: [v * 5 / 4, Math.sqrt(v), v + 1, v * 2, mean], ex: `Mean = ${mean * 5} ÷ 5 = ${mean}. Deviations from the mean: ${devs.join(', ')}. Squares: ${devs.map((d) => d * d).join(', ')}, sum = ${devs.reduce((a, d) => a + d * d, 0)}. Variance = ${devs.reduce((a, d) => a + d * d, 0)} ÷ 5 = ${fmtNum(v)}.` });
+    },
+    () => {
+      const mean = int(r, 10, 30);
+      const k = pick(r, [1, 2, 3, 4, 5]);
+      const xs = shuffle(r, [mean - k, mean - k, mean + k, mean + k]);
+      return numMcq(r, { q: `Find the standard deviation of ${xs.join(', ')}.`, ans: k, near: [k * k, k + 1, k * 2, k + 2, mean], ex: `Mean = ${mean}. Every value is ${k} away from the mean, so each squared deviation is ${k * k}. Variance = ${k * k}; standard deviation = √${k * k} = ${k}.` });
+    },
+    () => {
+      const n = int(r, 5, 9);
+      const mean = int(r, 20, 60);
+      const wrongV = int(r, 20, 90);
+      const rightV = wrongV + pick(r, [-1, 1]) * int(r, 5, 25);
+      const newMean = (mean * n - wrongV + rightV) / n;
+      return numMcq(r, { q: `The mean of ${n} observations is ${mean}. Later it was found that one value was copied as ${wrongV} instead of ${rightV}. What is the correct mean?`, ans: newMean, ex: `Wrong total = ${n} × ${mean} = ${n * mean}. Correct total = ${n * mean} − ${wrongV} + ${rightV} = ${n * mean - wrongV + rightV}. Correct mean = ${n * mean - wrongV + rightV} ÷ ${n} = ${fmtNum(newMean)}.` });
+    },
+    () => {
+      const xs = Array.from({ length: 6 }, () => int(r, 10, 99));
+      const range = Math.max(...xs) - Math.min(...xs);
+      return numMcq(r, { q: `Find the range of ${xs.join(', ')}.`, ans: range, ex: `Range = largest − smallest = ${Math.max(...xs)} − ${Math.min(...xs)} = ${range}.` });
+    },
+    () => {
+      const mean = int(r, 20, 50);
+      const add = int(r, 2, 15);
+      const mult = pick(r, [2, 3]);
+      const sd = int(r, 2, 8);
+      const which = pick(r, ['add', 'mult']);
+      if (which === 'add') return mcq(r, { q: `A data set has mean ${mean} and standard deviation ${sd}. If ${add} is added to every value, what are the new mean and standard deviation?`, correct: `Mean ${mean + add}, SD ${sd}`, wrong: [`Mean ${mean + add}, SD ${sd + add}`, `Mean ${mean}, SD ${sd + add}`, `Mean ${mean + add}, SD ${sd * 2}`], ex: `Adding the same number shifts every value, so the mean rises by ${add} to ${mean + add}. The spread does not change, so the SD stays ${sd}.` });
+      return mcq(r, { q: `A data set has mean ${mean} and standard deviation ${sd}. If every value is multiplied by ${mult}, what are the new mean and standard deviation?`, correct: `Mean ${mean * mult}, SD ${sd * mult}`, wrong: [`Mean ${mean * mult}, SD ${sd}`, `Mean ${mean * mult}, SD ${sd * mult * mult}`, `Mean ${mean}, SD ${sd * mult}`], ex: `Multiplying every value by ${mult} multiplies the mean and the SD by ${mult}: mean ${mean * mult}, SD ${sd * mult}. (The variance would be multiplied by ${mult * mult}.)` });
+    },
+  ])();
+
 export const APTITUDE_TOPICS = [
   ['percentages', 'Percentages', percentages, 'Percent of a number, successive changes, exam marks.'],
   ['profit-loss', 'Profit, Loss and Discount', profitLoss, 'Cost price, selling price, discounts and successive discounts.'],
@@ -572,6 +635,7 @@ export const APTITUDE_TOPICS = [
   ['probability', 'Probability', probability, 'Dice, coins, cards and balls.'],
   ['mensuration', 'Mensuration', mensuration, 'Areas, perimeters and volumes.'],
   ['data-interpretation', 'Data Interpretation', dataInterpretation, 'Reading tables: averages and percentage changes.'],
+  ['statistics', 'Statistics: Mean, Median, Mode and SD', statistics, 'Median, mode, range, variance, standard deviation and corrected means.'],
 ];
 
 // Mix in the extra question types (aptitude-more.mjs) so each topic has many kinds of question,

@@ -218,6 +218,17 @@ const R = {
     [/cylinder/, 'Volume of a cylinder = πr²h; curved surface = 2πrh.', ''],
     [/.*/, 'Pick the right formula for the shape and keep the units consistent.', 'Area scales with the square and volume with the cube: double the side → 4× area, 8× volume.'],
   ],
+  statistics: [
+    [/median/, 'Arrange the values in order. Odd count: the middle value. Even count: the average of the two middle values.', 'Never take the middle of the unsorted list.'],
+    [/mode/, 'The mode is the value that appears most often. Count each value.', ''],
+    [/variance/, 'Variance = average of the squared deviations from the mean. Find the mean, subtract it from each value, square, add, divide by the count.', 'Standard deviation is the square root of the variance.'],
+    [/standard deviation/, 'SD = √(average of squared deviations from the mean).', 'If every value is the same distance d from the mean, the SD is simply d.'],
+    [/copied as|instead of/, 'Correct total = wrong total − wrong value + right value; divide by the count again.', 'Shortcut: mean changes by (right − wrong) ÷ n.'],
+    [/range/, 'Range = largest value − smallest value.', ''],
+    [/added to every value|multiplied by/, 'Adding a constant shifts the mean but not the spread. Multiplying scales both the mean and the SD.', 'Variance scales by the square of the multiplier.'],
+    [/.*/, 'Use the definition: mean = total ÷ count; median = middle of the sorted list; mode = most frequent.', ''],
+  ],
+  'sentence-completion': [[/.*/, 'Read the whole sentence first and decide what the blank needs: the right part of speech, the right tense or form, and a word whose meaning fits the rest of the sentence.', 'Grammar removes two options quickly (for example, -ing after "look forward to", an adjective before a noun); meaning decides between the rest.']],
   'data-interpretation': [
     [/total/, 'Add all the values in the table.', 'Add in pairs that make round numbers to avoid slips.'],
     [/difference between the highest and the lowest/, 'Find the largest and smallest values, then subtract.', ''],

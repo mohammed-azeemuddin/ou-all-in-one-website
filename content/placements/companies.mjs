@@ -10,14 +10,32 @@ export const COMPANIES = [
     full: 'TCS National Qualifier Test',
     about: 'TCS hires most freshers through the National Qualifier Test (NQT), run on TCS iON. Scores decide the Ninja, Digital and Prime roles. Tests run every few weeks and are open to pre-final and final-year students and recent graduates.',
     careers: 'https://www.tcsion.com/hub/national-qualifier-test/',
+    // 2026 pattern as reported by preparation sites (checked against PrepInsta's TCS NQT syllabus,
+    // 30 Nov 2026). Verbal changed: 20 sentence completion, 4 passage recall, 1 email in 26 minutes.
+    // The mocks hold the multiple-choice parts; passage recall and email are on /placements/written.
     sections: [
       ['Numerical Ability', 'quant', 20, 25],
-      ['Verbal Ability', 'verbal', 25, 25],
+      ['Verbal Ability: Sentence Completion', 'sentence-completion', 20, 9],
       ['Reasoning Ability', 'reasoning', 20, 25],
       ['Advanced Quantitative and Reasoning', 'advanced', 15, 25],
     ],
-    extra: 'The real test also has an Advanced Coding section (2–3 problems). Practise the coding problems below in C, C++, Java or Python.',
-    tips: ['There is usually no negative marking, so answer every question.', 'Each section has its own timer; you cannot go back to a finished section.', 'Foundation sections decide Ninja; the Advanced sections open Digital and Prime roles.'],
+    pattern: [
+      ['Numerical Ability (Foundation)', null, 20, 25],
+      ['Verbal Ability (Foundation): 20 sentence completion, 4 passage recall, 1 email', null, 25, 26],
+      ['Reasoning Ability (Foundation)', null, 20, 25],
+      ['Advanced Quantitative and Reasoning', null, 15, 25],
+      ['Advanced Coding', null, 2, 90],
+    ],
+    written: true,
+    extra: 'The Foundation part (65 questions, 76 minutes) decides Ninja; the Advanced part (about 14–16 questions plus 2 coding problems, 115 minutes) opens Digital and Prime. The mock tests here cover the multiple-choice sections, with verbal limited to sentence completion; practise passage recall and email writing on their own timed page, and the coding problems below in C, C++, Java or Python.',
+    tips: [
+      'There is no negative marking, so answer every question.',
+      'You cannot go back to a question once you have answered it, and you cannot switch between sections.',
+      'Sentence completion gives you about 25 seconds a question: decide what the blank needs (word form, tense, preposition) before reading the options.',
+      'Passage recall: you get 30 seconds to read and 90 seconds to write. Note the main idea and 3–4 key facts, then write them in your own words.',
+      'Email writing: at least 100 words in 9 minutes. Use a subject line, a formal greeting, one paragraph per point and a polite sign-off.',
+      'An on-screen calculator and rough pad are provided. Keep your eyes on the screen, and do not switch tabs: switching ends the test.',
+    ],
   },
   {
     id: 'infosys',
