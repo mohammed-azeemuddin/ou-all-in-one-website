@@ -599,8 +599,8 @@ write('/404', {
       jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Written practice', '/placements/written'], ['Email writing', '/placements/written/email-writing']])],
     });
     write('/placements/written/essay-writing', {
-      title: 'Essay Writing Practice for Infosys English Writing (with Sample Essays) | OU All In One',
-      description: `${W.essay.tasks.length} essay topics for the Infosys English Writing section and other company tests, each with an outline and a sample essay. Write at least ${W.essay.minWords} words in ${W.essay.minutes} minutes.`,
+      title: 'Essay Writing Practice for Wipro and Infosys (with Sample Essays) | OU All In One',
+      description: `${W.essay.tasks.length} essay topics for the Wipro Written Communication Test (20 minutes, 200–400 words), Infosys English Writing (10 minutes) and other company tests, each with an outline and a sample essay.`,
       h1: 'Essay writing practice',
       intro: `Write a short essay of at least ${W.essay.minWords} words in ${W.essay.minutes} minutes, then compare it with the checklist and a sample essay.`,
       priority: 0.7,

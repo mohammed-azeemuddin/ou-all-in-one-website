@@ -3,6 +3,7 @@
  */
 import { gcd, inr, int, lcm, numMcq, pick, mcq, fmtNum, shuffle } from './lib.mjs';
 import { EXTRA_APTITUDE } from './aptitude-more.mjs';
+import { algebra, coordinateGeometry, logarithms, surdsIndices } from './aptitude-wipro.mjs';
 
 const NAMES = ['Ravi', 'Sana', 'Arjun', 'Meera', 'Imran', 'Divya', 'Kiran', 'Ayesha', 'Rahul', 'Farhan', 'Priya', 'Zoya', 'Vikram', 'Nikhil', 'Fatima', 'Rohit'];
 const two = (r) => {
@@ -714,4 +715,8 @@ export const equations = (r) =>
 APTITUDE_TOPICS.push(
   ['progressions', 'Series and Progressions', progressions, 'Arithmetic and geometric series: nth term, number of terms and sums.'],
   ['equations', 'Equations', equations, 'Word problems with one or two unknowns.'],
+  ['logarithms', 'Logarithms', logarithms, 'Log rules, change of base and solving for the base.'],
+  ['surds-indices', 'Surds and Indices', surdsIndices, 'Powers, fractional exponents and simplifying roots.'],
+  ['algebra', 'Algebra', algebra, 'Identities, quadratic roots and linear equations.'],
+  ['coordinate-geometry', 'Coordinate Geometry', coordinateGeometry, 'Distance, midpoint, slope, section formula and area.'],
 );

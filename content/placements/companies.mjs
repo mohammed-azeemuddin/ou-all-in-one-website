@@ -110,13 +110,38 @@ export const COMPANIES = [
     full: 'Wipro Elite National Talent Hunt',
     about: 'Wipro hires freshers through the Elite National Talent Hunt: an aptitude test, an essay and a coding round. Registration usually opens between July and September.',
     careers: 'https://careers.wipro.com/',
+    // Pattern as reported by PrepInsta's Wipro syllabus page (checked 30 Nov 2026; the page is labelled 2025):
+    // Quants 16/16 min, Logical 14/14 min, Verbal 22/18 min, Written Communication (essay) 1/20 min,
+    // Coding 2/60 min, 128 minutes in all, no negative marking, sectional cut-offs. Mocks hold the
+    // three aptitude sections; the essay is on /placements/written/essay-writing.
     sections: [
-      ['Quantitative Ability', 'quant', 12, 16],
-      ['Logical Ability', 'reasoning', 12, 16],
-      ['Verbal Ability', 'verbal', 12, 16],
+      ['Quantitative Aptitude', 'wipro-quant', 16, 16],
+      ['Logical Reasoning', 'wipro-reasoning', 14, 14],
+      ['Verbal Ability', 'wipro-verbal', 22, 18],
     ],
-    extra: 'The real test adds a 20-minute essay and two coding problems in 60 minutes. Practise both below.',
-    tips: ['Keep the essay simple and structured: introduction, two or three points, conclusion.', 'Aim for both coding problems to pass basic test cases rather than one perfect solution.'],
+    pattern: [
+      ['Quantitative Aptitude', null, 16, 16],
+      ['Logical Reasoning', null, 14, 14],
+      ['Verbal Ability', null, 22, 18],
+      ['Written Communication Test (essay, 200–400 words)', null, 1, 20],
+      ['Coding', null, 2, 60],
+    ],
+    written: 'Essay writing',
+    extra: 'The aptitude part (52 questions in 48 minutes) has about a minute per question, so speed matters more than in most tests. The mock tests here cover the three aptitude sections; practise the essay on the essay page (choose the Wipro timer: 20 minutes, 200+ words) and the coding problems below. Coding topics reported: arrays and matrices, strings, linked lists, stacks, searching and sorting.',
+    focus: [
+      ['aptitude/logarithms', 'Logarithms'], ['aptitude/surds-indices', 'Surds and indices'], ['aptitude/algebra', 'Algebra'], ['aptitude/coordinate-geometry', 'Coordinate geometry'],
+      ['aptitude/trains', 'Problems on trains'], ['reasoning/decision-tables', 'Selection and decision tables'], ['reasoning/logical-word-sequence', 'Logical word sequence'], ['reasoning/logical-deduction', 'Statement and conclusion'],
+      ['reasoning/coding-decoding', 'Coding-decoding'], ['verbal/voice-speech', 'Voice and speech'], ['verbal/sentence-correction', 'Sentence improvement'], ['written/essay-writing', 'Essay writing'],
+    ],
+    tips: [
+      'There is no negative marking, so answer every question.',
+      'Quants is 16 questions in 16 minutes and Logical 14 in 14: about one minute each. Skip anything that needs long working and come back if time is left.',
+      'Each section has its own cut-off, so do not leave any section weak.',
+      'Quants includes topics other companies rarely ask: logarithms, surds and indices, algebra and coordinate geometry. Learn the basic rules for each.',
+      'Logical includes selection and decision tables: check every condition, then apply an exception only if exactly one condition fails.',
+      'Essay: 20 minutes for 200–400 words on a situation. Plan for two minutes (introduction, two or three points, conclusion) and keep the sentences simple and correct.',
+      'Coding: two problems in 60 minutes. Get both to pass the basic test cases before polishing one.',
+    ],
     essay: ['Should colleges make internships compulsory for engineering students?', 'Is artificial intelligence creating more jobs than it replaces?', 'How can technology improve public transport in Indian cities?'],
   },
   {

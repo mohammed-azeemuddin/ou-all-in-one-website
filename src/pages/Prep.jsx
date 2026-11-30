@@ -1311,7 +1311,7 @@ export function PrepWrittenHub() {
           </Link>
           <Link to="/placements/written/essay-writing" className="mock-card">
             <span className="mock-num" aria-hidden="true">✎</span>
-            <div><b>Essay writing</b><small className="muted">{data.essay.tasks.length} topics · {data.essay.minWords}+ words in {data.essay.minutes} minutes, with outlines and sample essays</small></div>
+            <div><b>Essay writing</b><small className="muted">{data.essay.tasks.length} topics with outlines and sample essays · Infosys: {data.essay.minutes} minutes · Wipro: 20 minutes, 200–400 words</small></div>
             <span className="row-go" aria-hidden="true">→</span>
           </Link>
           <p className="muted small">In the 2026 <Link to="/placements/companies/tcs-nqt">TCS NQT</Link>, the verbal section is reported to have 20 sentence completion questions, 4 passage recall tasks and 1 email, in 26 minutes. <Link to="/placements/companies/infosys">Infosys</Link> has an English Writing section: one short essay or formal email in 10 minutes.</p>
@@ -1335,7 +1335,7 @@ export function PrepWritten() {
   const item = items.find((x) => x.id === pick);
   return (
     <>
-      <PageHero eyebrow={<Link to="/placements/written">← Written practice</Link>} title={meta.title} sub={task === 'passage-recall' ? `Read a passage for ${data.recall.readSeconds} seconds. It then disappears, and you have ${data.recall.writeSeconds} seconds to write it in your own words.` : task === 'email-writing' ? `Write a formal email of at least ${data.email.minWords} words in ${data.email.minutes} minutes (TCS NQT) or 10 minutes (Infosys), then compare it with the checklist and a sample answer.` : `Write a short essay of at least ${data.essay.minWords} words in ${data.essay.minutes} minutes, then compare it with the checklist and a sample essay.`} />
+      <PageHero eyebrow={<Link to="/placements/written">← Written practice</Link>} title={meta.title} sub={task === 'passage-recall' ? `Read a passage for ${data.recall.readSeconds} seconds. It then disappears, and you have ${data.recall.writeSeconds} seconds to write it in your own words.` : task === 'email-writing' ? `Write a formal email of at least ${data.email.minWords} words in ${data.email.minutes} minutes (TCS NQT) or 10 minutes (Infosys), then compare it with the checklist and a sample answer.` : `Write a short essay: Infosys gives ${data.essay.minutes} minutes (aim for ${data.essay.minWords}+ words) and Wipro 20 minutes (200–400 words). Then compare it with the checklist and a sample essay.`} />
       <section className="section tight">
         <div className="wrap narrow">
           {item ? (
@@ -1343,7 +1343,7 @@ export function PrepWritten() {
               ? <RecallTask key={item.id} p={item} cfg={data.recall} onBack={() => setPick(null)} />
               : task === 'email-writing'
                 ? <WriteTask key={item.id} t={item} kind="email" times={[[data.email.minutes, 'TCS NQT'], [10, 'Infosys']]} minWords={data.email.minWords} checklist={data.email.checklist} onBack={() => setPick(null)} />
-                : <WriteTask key={item.id} t={item} kind="essay" times={[[data.essay.minutes, 'Infosys']]} minWords={data.essay.minWords} checklist={data.essay.checklist} onBack={() => setPick(null)} />
+                : <WriteTask key={item.id} t={item} kind="essay" times={[[data.essay.minutes, 'Infosys', data.essay.minWords], [20, 'Wipro', 200]]} minWords={data.essay.minWords} checklist={data.essay.checklist} onBack={() => setPick(null)} />
           ) : (
             <div className="rows">
               {items.map((x, i) => (
@@ -1408,9 +1408,10 @@ function RecallTask({ p, cfg, onBack }) {
 }
 
 /** Timed email or essay: write, then compare with a checklist and a sample answer. */
-function WriteTask({ t, kind, times, minWords, checklist, onBack }) {
+function WriteTask({ t, kind, times, minWords: defaultWords, checklist, onBack }) {
   const [phase, setPhase] = useState('ready'); // ready → write → review
   const [minutes, setMinutes] = useState(times[0][0]);
+  const [minWords, setMinWords] = useState(defaultWords);
   const [text, setText] = useState('');
   const [ticks, setTicks] = useState({});
   const toReview = useCallback(() => setPhase('review'), []);
@@ -1435,8 +1436,8 @@ function WriteTask({ t, kind, times, minWords, checklist, onBack }) {
       )}
       {phase === 'ready' ? (
         <div className="written-actions">
-          {times.map(([m, label]) => (
-            <button key={label} type="button" className="btn btn-small" onClick={() => { setMinutes(m); setPhase('write'); }}>Start: {label} ({m} min)</button>
+          {times.map(([m, label, words]) => (
+            <button key={label} type="button" className="btn btn-small" onClick={() => { setMinutes(m); setMinWords(words ?? defaultWords); setPhase('write'); }}>Start: {label} ({m} min{words ? `, ${words}+ words` : ''})</button>
           ))}
           <button type="button" className="btn btn-ghost btn-small" onClick={onBack}>Choose another</button>
         </div>

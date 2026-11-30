@@ -61,7 +61,7 @@ const fill = (gen, n, seed, cap = PER_TEMPLATE) => {
   return best;
 };
 // Topics where every question needs fresh working even if the wording is alike: no template cap.
-const NO_CAP = new Set(['seating-arrangement', 'direction-sense', 'cryptarithmetic', 'cube-nets', 'visual-reasoning', 'venn-diagrams']); // every question is its own puzzle; the others now have many question types
+const NO_CAP = new Set(['seating-arrangement', 'direction-sense', 'cryptarithmetic', 'cube-nets', 'visual-reasoning', 'venn-diagrams', 'decision-tables']); // every question is its own puzzle; the others now have many question types
 // Stable question ids (from the content), so a student's saved progress survives rebuilds.
 const qkey = (q) => `q${hash(`${q.q}|${q.code ?? ''}|${q.svg ?? ''}|${q.options.join('|')}`).toString(36)}`;
 const tag = (q, src) => ({ ...q, id: qkey(q), src });
@@ -121,6 +121,9 @@ const pickTopics = (list, ids) => {
 const INFY_REASONING = pickTopics(REASONING_TOPICS, ['cryptarithmetic', 'data-sufficiency', 'logical-deduction', 'most-logical-choice', 'syllogisms', 'coding-decoding', 'number-series', 'seating-arrangement', 'clocks', 'calendars']);
 const INFY_QUANT = pickTopics(APTITUDE_TOPICS, ['percentages', 'data-interpretation', 'permutations-combinations', 'probability', 'mensuration', 'speed-distance', 'boats-streams', 'time-and-work', 'profit-loss', 'mixtures-alligation', 'ages', 'number-system', 'progressions']);
 const INFY_VERBAL = ['reading-comprehension', 'sentence-correction', 'sentence-selection', 'sentence-completion', 'para-jumbles', 'error-spotting', 'word-analogies', 'fill-in-the-blanks', 'one-word-substitution'];
+const WIPRO_QUANT = pickTopics(APTITUDE_TOPICS, ['number-system', 'time-and-work', 'pipes-and-cisterns', 'averages', 'profit-loss', 'simple-interest', 'compound-interest', 'speed-distance', 'trains', 'mensuration', 'coordinate-geometry', 'logarithms', 'permutations-combinations', 'probability', 'ratio-proportion', 'algebra', 'surds-indices', 'mixtures-alligation', 'ages']);
+const WIPRO_REASONING = pickTopics(REASONING_TOPICS, ['coding-decoding', 'blood-relations', 'direction-sense', 'decision-tables', 'odd-one-out', 'logical-deduction', 'analogies', 'number-series', 'seating-arrangement', 'inequalities', 'most-logical-choice', 'logical-word-sequence', 'data-sufficiency', 'syllogisms', 'clocks', 'calendars']);
+const WIPRO_VERBAL = ['synonyms', 'antonyms', 'para-jumbles', 'sentence-completion', 'reading-comprehension', 'error-spotting', 'sentence-correction', 'fill-in-the-blanks', 'voice-speech', 'sentence-selection'];
 const TCS_QUANT = pickTopics(APTITUDE_TOPICS, ['number-system', 'mensuration', 'percentages', 'mixtures-alligation', 'ratio-proportion', 'time-and-work', 'speed-distance', 'profit-loss', 'averages', 'equations', 'ages', 'progressions', 'statistics', 'data-interpretation']);
 const TCS_REASONING = [...pickTopics(REASONING_TOPICS, ['letter-series', 'number-series', 'alphabet-test', 'analogies', 'coding-decoding', 'blood-relations', 'direction-sense', 'seating-arrangement', 'syllogisms', 'data-sufficiency', 'logical-deduction', 'most-logical-choice', 'cubes-paper-folding', 'cube-nets', 'visual-reasoning', 'venn-diagrams'])];
 const TCS_ADVANCED = [
@@ -148,6 +151,9 @@ function pool(name, n, seed, used) {
     case 'infosys-quant': return genFrom(INFY_QUANT, n, seed);
     case 'infosys-verbal': return sampleDisjoint(verbalAll.filter((q) => INFY_VERBAL.includes(q.topic)), n, seed, used.verbal);
     case 'tcs-quant': return genFrom(TCS_QUANT, n, seed);
+    case 'wipro-quant': return genFrom(WIPRO_QUANT, n, seed);
+    case 'wipro-reasoning': return genFrom(WIPRO_REASONING, n, seed);
+    case 'wipro-verbal': return sampleDisjoint(verbalAll.filter((q) => WIPRO_VERBAL.includes(q.topic)), n, seed, used.verbal);
     case 'tcs-reasoning': return genFrom(TCS_REASONING, n, seed);
     case 'tcs-advanced': return genFrom(TCS_ADVANCED, n, seed);
     // English Grammar (Infosys): error spotting, sentence correction and fill in the blanks.

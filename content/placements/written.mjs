@@ -221,7 +221,7 @@ export const ESSAYS = [
 
 The biggest benefit is experience. In college we learn theory, but at work we learn to meet deadlines, work in a team and solve problems that have no answer at the back of the book. These skills are hard to teach in a classroom.
 
-Internships also help students decide what they want to do. A student who spends two months in testing or data analysis knows much more about that job than one who has only read about it. Employers also prefer candidates who have worked before.
+Internships also help students decide what they want to do. A student who spends two months in testing or data analysis knows much more about that job than one who has only read about it. Employers also prefer candidates who have worked before, because they need less training and settle into a team faster. A good internship can even turn into a job offer at the end of the course.
 
 However, not every student can easily find a good internship, especially in smaller towns. If internships become compulsory, colleges must partner with companies and make sure the work is meaningful, not just photocopying.
 
@@ -235,7 +235,7 @@ In conclusion, compulsory internships would make engineers more ready for work, 
 
 It is true that AI can do some tasks faster than humans. Simple data entry, answering common customer questions and checking documents can now be automated. People whose work is mostly repetitive may find their jobs at risk.
 
-At the same time, AI is creating new kinds of work. Companies need people to build AI systems, prepare and check data, test the results and use these tools to serve customers better. Even in non-technical jobs, a person who knows how to use AI well can do more in less time.
+At the same time, AI is creating new kinds of work. Companies need people to build AI systems, prepare and check data, test the results and use these tools to serve customers better. Even in non-technical jobs, a person who knows how to use AI well can do more in less time. History shows a similar pattern: computers removed many typing jobs, but created far more jobs in software, support and design.
 
 The key is skills. Workers and students who learn to use AI as a helper, and who build skills such as problem solving and communication, will find more opportunities, not fewer.
 
@@ -247,11 +247,11 @@ In conclusion, AI will replace some tasks, but it will also open new jobs for th
     outline: ['Introduction: both are common now', 'Online: flexible, low cost, learn from anywhere', 'Classroom: discipline, direct doubt clearing, friends and teamwork', 'Best of both: blended learning', 'Conclusion'],
     sample: `Online learning has grown quickly in recent years, and many students now take courses on their phones and laptops. Yet classrooms are still the main way most of us study. Each has clear strengths, and the best choice is often a mix of both.
 
-Online learning is flexible. Students can study at any time, replay a lesson they did not understand and learn from good teachers in other cities or countries. It is also cheaper, because there is no travel or hostel cost.
+Online learning is flexible. Students can study at any time, replay a lesson they did not understand and learn from good teachers in other cities or countries. It is also cheaper, because there is no travel or hostel cost, which matters a great deal for students from small towns and low-income families.
 
 Classroom learning, on the other hand, builds discipline. A fixed timetable keeps students regular, and they can ask doubts and get answers immediately. Working with classmates also teaches teamwork and communication, which are important in any job.
 
-For these reasons, many colleges now use blended learning: lectures and projects in class, with recorded lessons and online tests for revision. This gives students the structure of a classroom and the flexibility of online study.
+For these reasons, many colleges now use blended learning: lectures and projects in class, with recorded lessons and online tests for revision. This gives students the structure of a classroom and the flexibility of online study. Teachers can also use class time for discussion and problem solving instead of only giving lectures, which most students find more interesting.
 
 In conclusion, neither method is perfect alone. Combining them gives students the best of both.`,
   },
@@ -261,11 +261,11 @@ In conclusion, neither method is perfect alone. Combining them gives students th
     outline: ['Introduction: most students use social media every day', 'Benefits: learning content, staying in touch, finding opportunities', 'Problems: distraction, comparison, misinformation', 'How to use it well: limits and choosing what to follow', 'Conclusion'],
     sample: `Almost every student today uses social media for several hours a day. Whether it is good or bad depends mainly on how it is used.
 
-Used well, social media can help students. There are many free videos and posts that explain difficult topics simply. Students can stay in touch with friends and teachers, join study groups and hear about internships and job openings that they might otherwise miss.
+Used well, social media can help students. There are many free videos and posts that explain difficult topics simply. Students can stay in touch with friends and teachers, join study groups and hear about internships and job openings that they might otherwise miss. Some even use it to show their projects to future employers.
 
 However, it also has clear problems. Endless scrolling wastes time that could be spent studying or sleeping. Seeing only the best moments of other people's lives can make students feel that they are not doing well enough. False news also spreads quickly, and students may believe it without checking.
 
-The answer is not to give up social media completely but to use it with control. Setting time limits, turning off unnecessary notifications and following pages that teach something useful can make a big difference.
+The answer is not to give up social media completely but to use it with control. Setting time limits, turning off unnecessary notifications and following pages that teach something useful can make a big difference. Checking a fact on a reliable website before sharing it also stops students from spreading rumours.
 
 In conclusion, social media is a tool. It is good for students who control it, and harmful for those who let it control them.`,
   },
@@ -275,9 +275,9 @@ In conclusion, social media is a tool. It is good for students who control it, a
     outline: ['Introduction: why clean cities matter (health, tourism, pride)', 'Role of the government: regular collection, dustbins, recycling', 'Role of citizens: segregate waste, do not litter', 'Role of schools and colleges: awareness, cleanliness drives', 'Conclusion'],
     sample: `A clean city is healthier and more pleasant to live in. It also attracts visitors and businesses. Yet many Indian cities still struggle with garbage on roads and in drains. Keeping cities clean needs effort from both the government and citizens.
 
-The government must provide the basics. Garbage should be collected every day, there should be enough dustbins in public places, and waste should be sent for recycling instead of being dumped in open land. Fines for littering can also help if they are applied fairly.
+The government must provide the basics. Garbage should be collected every day, there should be enough dustbins in public places, and waste should be sent for recycling instead of being dumped in open land. Fines for littering can also help if they are applied fairly. Public toilets must be clean and easy to find, because a lack of them is one of the main reasons streets become dirty.
 
-Citizens have an equally important role. If every household separates wet and dry waste, recycling becomes much easier. Simple habits, such as not throwing wrappers on the road and carrying a cloth bag, add up when millions of people follow them.
+Citizens have an equally important role. If every household separates wet and dry waste, recycling becomes much easier. Simple habits, such as not throwing wrappers on the road and carrying a cloth bag, add up when millions of people follow them. Residents' associations can also organise regular clean-up drives in their own colonies.
 
 Schools and colleges can spread awareness. Cleanliness drives, competitions and lessons on waste management teach young people habits that they carry for life.
 
@@ -289,21 +289,68 @@ In conclusion, clean cities are possible when the government provides the system
     outline: ['Introduction: common since the pandemic', 'Advantages: no travel, flexible hours, better focus for some', 'Disadvantages: less team contact, hard for new joiners, long hours', 'Hybrid model as a middle path', 'Conclusion'],
     sample: `Working from home became common during the pandemic, and many companies still allow it. It has clear advantages and disadvantages for both employees and employers.
 
-The biggest advantage is time. Employees save hours every week that they would otherwise spend travelling. Many also find that they can concentrate better at home, away from office noise, and they have more flexibility to look after their families.
+The biggest advantage is time. Employees save hours every week that they would otherwise spend travelling. Many also find that they can concentrate better at home, away from office noise, and they have more flexibility to look after their families. Companies, too, can save money on office space and electricity.
 
 However, working from home has drawbacks. It is harder to ask a colleague a quick question or to build friendships at work. New employees in particular may learn more slowly without seeing how experienced colleagues work. Some people also find it difficult to separate work from home life and end up working longer hours.
 
-Because of this, many companies now follow a hybrid model, with a few days in the office and the rest at home. This keeps the benefits of flexibility while still giving teams time together.
+Because of this, many companies now follow a hybrid model, with a few days in the office and the rest at home. This keeps the benefits of flexibility while still giving teams time together. Office days can be used for meetings, training and planning, while home days are kept for focused individual work.
 
 In conclusion, work from home is useful, but a balance with office days works best for most people.`,
   },
 ];
+
+ESSAYS.push(
+  {
+    id: 'team-member-not-contributing',
+    title: 'A member of your project team is not doing their share of the work. What would you do?',
+    outline: ['Introduction: the situation and why it matters', 'First step: talk to them privately and find out why', 'Second step: agree clear tasks and deadlines', 'If nothing changes: involve the team lead, with facts', 'Conclusion: what you learn about teamwork'],
+    sample: `In a team project, every member's work depends on the others. If one person does not do their share, deadlines slip and the rest of the team becomes frustrated. I would handle this calmly and step by step.
+
+First, I would speak to the person privately instead of complaining about them to others. There may be a reason I do not know about, such as a family problem, poor health or difficulty with the task. Listening first shows respect and often solves the problem by itself.
+
+Next, I would suggest that the team divides the remaining work clearly, with one owner and one deadline for each task, written down where everyone can see it. When responsibilities are clear, it is harder for anyone to fall behind without being noticed, and easier to help someone who is struggling.
+
+If the situation still does not improve, I would inform the team lead or teacher. I would explain the facts, such as which tasks were missed and when, rather than making it personal.
+
+In the end, the goal is to finish the project well, not to blame someone. Handling the problem early, honestly and politely protects both the work and the relationship within the team.`,
+  },
+  {
+    id: 'deadline-and-mistake',
+    title: 'You find a serious mistake in your work one day before the deadline. How would you handle it?',
+    outline: ['Introduction: the situation', 'Do not hide it: tell your manager early', 'Explain the impact and propose a fix with a new estimate', 'Fix it carefully and test properly', 'Conclusion: honesty builds trust'],
+    sample: `Finding a serious mistake in my own work just before a deadline would be stressful. However, the way I respond would matter more than the mistake itself.
+
+The first thing I would do is tell my manager immediately. Hiding the problem and hoping nobody notices is risky, because the mistake could cause much bigger trouble later, for example for a customer. When a manager knows early, they can plan around it.
+
+When I report it, I would explain three things clearly: what the mistake is, how it affects the work, and what I suggest doing about it. If it can be fixed in a few hours, I would say so. If it needs more time, I would ask whether the deadline can move slightly or whether a part of the work can be delivered first.
+
+Then I would fix the mistake carefully and test the result properly, instead of rushing and creating a new problem. I might also ask a colleague to review the change, because a fresh pair of eyes often spots what I have missed.
+
+Finally, I would think about why the mistake happened and how to avoid it next time, such as testing earlier. Owning a mistake honestly builds more trust than pretending to be perfect.`,
+  },
+  {
+    id: 'technology-in-villages',
+    title: 'How can technology improve life in Indian villages?',
+    outline: ['Introduction: the gap between cities and villages', 'Education: online classes and digital libraries', 'Health: telemedicine and health records', 'Farming and money: weather, prices, UPI and government services', 'Challenges and conclusion'],
+    sample: `Most Indians still live in villages, but many villages lack the schools, hospitals and jobs that cities have. Technology can help close this gap if it is used well.
+
+In education, online classes and digital libraries can bring good teachers to students in remote areas. A student in a small village can now watch lessons from experts and prepare for competitive exams without moving to a city.
+
+In health care, telemedicine allows a patient to consult a doctor by video, saving long and costly journeys. Simple digital health records can also help local health workers track pregnant women, children and patients with long-term illnesses.
+
+For farmers, mobile apps give weather forecasts, crop advice and market prices, helping them decide when to sow and where to sell. Digital payments such as UPI and online access to government schemes reduce the need for middlemen and make sure benefits reach the right people.
+
+However, technology only helps if villages have reliable internet, electricity and basic digital skills. Training programmes in local languages are just as important as the devices themselves, especially for older people and women who may not have used a smartphone before.
+
+In conclusion, with the right infrastructure and training, technology can give villages much better access to education, health care and income.`,
+  },
+);
 
 export const ESSAY_CHECKLIST = [
   'An introduction that states the topic and your view',
   'Two or three main points, each in its own paragraph',
   'A reason or example for every point',
   'A short conclusion that repeats your view in new words',
-  'At least 150 words, in simple, correct sentences',
+  'At least 150 words for Infosys or 200 for Wipro, in simple, correct sentences',
   'No spelling mistakes; a quick read-through before submitting',
 ];

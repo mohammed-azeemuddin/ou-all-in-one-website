@@ -7,6 +7,7 @@ import { EXTRA_REASONING, logicalArithmetic } from './reasoning-more.mjs';
 import { cryptarithmetic, dataSufficiency, numericalPuzzles } from './reasoning-infosys.mjs';
 import { cubesPaperFolding, logicalDeduction, mostLogicalChoice, symbolsNotations } from './reasoning-extra2.mjs';
 import { cubeNets, vennDiagrams, visualReasoning } from './visual.mjs';
+import { decisionTables, logicalWordSequence } from './reasoning-wipro.mjs';
 
 const NAMES = ['Asha', 'Bilal', 'Chetan', 'Deepa', 'Esha', 'Farhan', 'Gopal', 'Hina', 'Irfan', 'Jaya', 'Kunal', 'Lata', 'Manoj', 'Nida'];
 const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -407,6 +408,8 @@ export const REASONING_TOPICS = [
   ['visual-reasoning', 'Visual Reasoning', visualReasoning, 'Figure series, mirror images, odd figure out, paper folding and counting figures.'],
   ['cube-nets', 'Cube Nets', cubeNets, 'Fold a net into a cube: opposite faces, touching faces and which figure forms a cube.'],
   ['venn-diagrams', 'Venn Diagrams', vennDiagrams, 'Read two- and three-circle Venn diagrams.'],
+  ['decision-tables', 'Selection and Decision Tables', decisionTables, 'Apply selection rules and exceptions to a candidate.'],
+  ['logical-word-sequence', 'Logical Word Sequence', logicalWordSequence, 'Meaningful order and dictionary order of words.'],
 ];
 
 // Mix in the extra question types (reasoning-more.mjs) so each topic has many kinds of question.
