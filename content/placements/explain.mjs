@@ -235,6 +235,26 @@ const R = {
     [/pyramid/, 'Each block is the sum of the two below it. Build the pyramid row by row, or use top = a + 3b + 3c + d for a four-number base.', ''],
     [/.*/, 'Try simple rules on the first figure (sum, half the sum, products of opposite numbers), then confirm the rule on the other figures before using it.', 'A rule must fit every example figure, not just one.'],
   ],
+  'symbols-notations': [
+    [/interchanged/, 'Swap the two signs in each option, then work it out with × and ÷ before + and −. Only one option will balance.', 'Check the option with the simplest numbers first.'],
+    [/means P is/, 'Translate each symbol into its relation, then join the relations step by step (A to B, then B to C).', 'Draw a small family tree: it avoids mixing up uncle and father, or aunt and mother.'],
+    [/.*/, 'Rewrite the expression with the real signs first, then apply BODMAS: × and ÷ before + and −, left to right.', 'Write the translated expression down before calculating; most mistakes come from swapping signs in your head.'],
+  ],
+  'cubes-paper-folding': [
+    [/painted/, 'For an n × n × n painted cube: 3 faces = 8 corners; 2 faces = 12(n − 2); 1 face = 6(n − 2)²; no face = (n − 2)³.', 'Check: the four counts always add up to n³.'],
+    [/cuts/, 'To get n pieces along an edge you need n − 1 cuts, in each of the 3 directions: 3(n − 1).', ''],
+    [/folded/, 'Each fold in half doubles the layers: after k folds there are 2^k layers.', ''],
+    [/die/, 'On a standard die, opposite faces add up to 7 (1–6, 2–5, 3–4).', ''],
+    [/.*/, 'Picture the cube or the folded sheet and count layer by layer.', ''],
+  ],
+  'logical-deduction': [
+    [/If .*Fact/, 'From "if P then Q": P true gives Q true; Q false gives P false. Q true or P false tells you nothing for certain.', 'Only two forms are valid: affirming P (modus ponens) and denying Q (modus tollens).'],
+    [/must be true/, 'Write the facts as a chain with > signs. A statement must be true only if the chain connects the two people directly.', 'Two people both above a third are not compared with each other.'],
+    [/.*/, 'Arrange the clues into one ordered chain, then read off the answer.', 'Start with the clue that links to the most other names.'],
+  ],
+  'most-logical-choice': [[/.*/, 'Pick the option that follows from the information given, without adding facts or going to extremes. Words like "always", "never", "all" and "definitely" usually signal a wrong choice.', 'For strengthen or weaken questions, choose the option that gives direct evidence about the claim itself.']],
+  'word-analogies': [[/.*/, 'Make a sentence that links the first pair (for example, "A is used to do B"), then find the option that fits the same sentence with the third word.', 'Check the type of relation first: opposite, synonym, part and whole, worker and workplace, tool and use.']],
+  'sentence-selection': [[/.*/, 'Read what the question asks for (grammatical, concise, formal or clear), then rule out options with errors, extra words or the wrong tone.', 'Among correct options, the shortest one that keeps the full meaning is usually the best.']],
   'sentence-completion': [[/.*/, 'Read the whole sentence first and decide what the blank needs: the right part of speech, the right tense or form, and a word whose meaning fits the rest of the sentence.', 'Grammar removes two options quickly (for example, -ing after "look forward to", an adjective before a noun); meaning decides between the rest.']],
   'data-interpretation': [
     [/total/, 'Add all the values in the table.', 'Add in pairs that make round numbers to avoid slips.'],

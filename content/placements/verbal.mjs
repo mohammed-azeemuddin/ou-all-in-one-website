@@ -4,6 +4,7 @@
  */
 import { mcq, rng, shuffle } from './lib.mjs';
 import { SENTENCE_COMPLETION } from './verbal-tcs.mjs';
+import { SENTENCE_SELECTION, WORD_ANALOGIES } from './verbal-infosys.mjs';
 import { ANT2, IDIOMS2, ONE_WORD, SENTENCE, SPELL, SYN2 } from './verbal-more.mjs';
 import { ERR2, FILL2, JUMBLES2, RC2, SENTENCE2, SPELL2 } from './verbal-more2.mjs';
 
@@ -217,6 +218,8 @@ export function verbalQuestions(seed = 'verbal') {
     spelling: [...SPELL, ...SPELL2].map(([w, ...wr]) => shape(r, 'Choose the correctly spelt word.', w, wr, `The correct spelling is "${w}".`)),
     'sentence-correction': [...SENTENCE, ...SENTENCE2].map(([c, a, b, d, ex]) => shape(r, 'Choose the grammatically correct sentence.', c, [a, b, d], ex)),
     'sentence-completion': SENTENCE_COMPLETION.map(([s, c, a, b, d, ex]) => shape(r, `Complete the sentence: ${s}`, c, [a, b, d], ex)),
+    'word-analogies': WORD_ANALOGIES.map(([a, b, c, d, w1, w2, w3, ex]) => shape(r, `${a} : ${b} :: ${c} : ?`, d, [w1, w2, w3], ex)),
+    'sentence-selection': SENTENCE_SELECTION.map(([ctx, c, a, b, d, ex]) => shape(r, ctx, c, [a, b, d], ex)),
     'reading-comprehension': [...RC, ...RC2].flatMap((p) => p.qs.map(([q, c, a, b, d, ex]) => ({ ...shape(r, q, c, [a, b, d], ex), passage: { title: p.title, text: p.text } }))),
   };
   return topics;
@@ -237,5 +240,7 @@ export const VERBAL_TOPICS = [
   ['sentence-correction', 'Sentence Correction', 'Agreement, tenses, conditionals, voice and punctuation.'],
   ['para-jumbles', 'Para Jumbles', 'Arrange sentences into a logical paragraph.'],
   ['sentence-completion', 'Sentence Completion', 'Choose the word or phrase that completes the sentence (TCS NQT style).'],
+  ['word-analogies', 'Word Analogies', 'Pairs of words with the same relationship (A : B :: C : ?).'],
+  ['sentence-selection', 'Sentence Selection', 'Choose the sentence that is correct, clear and right for the purpose.'],
   ['reading-comprehension', 'Reading Comprehension', 'Short passages with questions.'],
 ];

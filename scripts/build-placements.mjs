@@ -106,11 +106,11 @@ const genFrom = (topics, n, seed) => {
   }
   return shuffle(r, out).slice(0, n);
 };
-const ADV = [...APTITUDE_TOPICS.filter(([id]) => ['permutations-combinations', 'probability', 'data-interpretation', 'statistics', 'compound-interest', 'mixtures-alligation', 'time-and-work'].includes(id)), ...REASONING_TOPICS.filter(([id]) => ['seating-arrangement', 'inequalities', 'syllogisms', 'direction-sense'].includes(id))];
+const ADV = [...APTITUDE_TOPICS.filter(([id]) => ['permutations-combinations', 'probability', 'data-interpretation', 'statistics', 'compound-interest', 'mixtures-alligation', 'time-and-work'].includes(id)), ...REASONING_TOPICS.filter(([id]) => ['seating-arrangement', 'inequalities', 'syllogisms', 'direction-sense', 'data-sufficiency', 'symbols-notations', 'cubes-paper-folding'].includes(id))];
 const PUZZLES = REASONING_TOPICS.filter(([id]) => ['seating-arrangement', 'blood-relations', 'direction-sense', 'ranking-order'].includes(id));
 const NUM_PUZZLES = REASONING_TOPICS.filter(([id]) => id === 'numerical-puzzles');
 // Infosys Logical Reasoning, from the topics preparation sites list for its test (2026).
-const INFY_REASONING = REASONING_TOPICS.filter(([id]) => ['cryptarithmetic', 'data-sufficiency', 'syllogisms', 'coding-decoding', 'number-series', 'seating-arrangement', 'clocks', 'calendars', 'blood-relations', 'inequalities'].includes(id));
+const INFY_REASONING = REASONING_TOPICS.filter(([id]) => ['cryptarithmetic', 'data-sufficiency', 'logical-deduction', 'most-logical-choice', 'syllogisms', 'coding-decoding', 'number-series', 'seating-arrangement', 'clocks', 'calendars', 'blood-relations'].includes(id));
 const sampleDisjoint = (bank, n, seed, used) => {
   const pool = shuffle(rng(seed), bank).filter((q) => !used.has(q.q + (q.code ?? '')));
   const pick = pool.slice(0, n);

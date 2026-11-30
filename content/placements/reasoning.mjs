@@ -5,6 +5,7 @@
 import { int, mcq, numMcq, pick, shuffle, fmtNum } from './lib.mjs';
 import { EXTRA_REASONING, logicalArithmetic } from './reasoning-more.mjs';
 import { cryptarithmetic, dataSufficiency, numericalPuzzles } from './reasoning-infosys.mjs';
+import { cubesPaperFolding, logicalDeduction, mostLogicalChoice, symbolsNotations } from './reasoning-extra2.mjs';
 
 const NAMES = ['Asha', 'Bilal', 'Chetan', 'Deepa', 'Esha', 'Farhan', 'Gopal', 'Hina', 'Irfan', 'Jaya', 'Kunal', 'Lata', 'Manoj', 'Nida'];
 const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -398,6 +399,10 @@ export const REASONING_TOPICS = [
   ['cryptarithmetic', 'Cryptarithmetic', cryptarithmetic, 'Letter additions where each letter stands for a digit.'],
   ['data-sufficiency', 'Data Sufficiency', dataSufficiency, 'Decide which statements are enough to answer the question.'],
   ['numerical-puzzles', 'Numerical Puzzles', numericalPuzzles, 'Magic squares, centre-number figures and number pyramids.'],
+  ['symbols-notations', 'Symbols and Notations', symbolsNotations, 'Coded signs and coded relations.'],
+  ['cubes-paper-folding', 'Cubes and Paper Folding', cubesPaperFolding, 'Painted cubes, cuts, dice and folded paper.'],
+  ['logical-deduction', 'Logical Deduction', logicalDeduction, 'What must be true from a set of statements.'],
+  ['most-logical-choice', 'Most Logical Choice', mostLogicalChoice, 'The best conclusion, action or argument from a situation.'],
 ];
 
 // Mix in the extra question types (reasoning-more.mjs) so each topic has many kinds of question.
