@@ -931,3 +931,5 @@ a.asked-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift)
 /* Figures in picture-based questions (cube nets, figure series, Venn diagrams) */
 .q-figure { margin: 12px 0 4px; overflow-x: auto; color: var(--text, inherit); }
 .q-figure svg.fig { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.speak-audio { width: 100%; }
+.written button[disabled] { opacity: 0.5; cursor: not-allowed; }

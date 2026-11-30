@@ -473,7 +473,7 @@ write('/404', {
       h1: `${c.name} preparation`,
       intro: c.about,
       priority: 0.8,
-      body: `${c.asked ? `<p><a href="/placements/asked/${c.id}">${esc(c.name)} previous year questions with solutions (${c.asked})</a></p>` : ''}<h2>Test pattern</h2><table class="pattern"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>${c.extra ? `<p>${esc(c.extra)}</p>` : ''}${c.written ? `<p><a href="/placements/written">${esc(c.written)} practice</a> (the written part of the test, timed, with sample answers)</p>` : ''}${c.focus ? `<h2>Topics to focus on</h2>${list(c.focus.map(([to, label]) => [`/placements/${to}`, label]))}` : ''}<h2>Tips</h2><ul>${c.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><h2>Mock tests</h2>${mockList(c.mocks)}<h2>Previously asked coding questions</h2>${coding}<p><a href="/placements/coding">All coding practice</a></p>`,
+      body: `${c.asked ? `<p><a href="/placements/asked/${c.id}">${esc(c.name)} previous year questions with solutions (${c.asked})</a></p>` : ''}<h2>Test pattern</h2><table class="pattern"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>${c.extra ? `<p>${esc(c.extra)}</p>` : ''}${c.written ? `<p><a href="/placements/written">${esc(c.written)} practice</a> (the written part of the test, timed, with sample answers)</p>` : ''}${c.focus ? `<h2>Topics to focus on</h2>${list(c.focus.map(([to, label]) => [to.startsWith('/') ? to : `/placements/${to}`, label]))}` : ''}<h2>Tips</h2><ul>${c.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><h2>Mock tests</h2>${mockList(c.mocks)}<h2>Previously asked coding questions</h2>${coding}<p><a href="/placements/coding">All coding practice</a></p>`,
       jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Companies', '/placements/companies'], [c.name, `/placements/companies/${c.id}`]])],
     });
   }
@@ -577,7 +577,7 @@ write('/404', {
       h1: 'Written practice',
       intro: 'The written tasks in company tests, with the same timers: passage recall and email writing for TCS NQT, and the short essay or email in Infosys English Writing.',
       priority: 0.8,
-      body: `<p>In the 2026 TCS NQT, the verbal section is reported to have 20 sentence completion questions, 4 passage recall tasks and 1 email, in 26 minutes. Infosys has an English Writing section: one short essay or formal email in 10 minutes.</p>${list([['/placements/written/passage-recall', 'Passage recall practice (TCS NQT)', `${W.recall.passages.length} passages`], ['/placements/written/email-writing', 'Email writing practice (TCS NQT and Infosys)', `${W.email.tasks.length} tasks with sample answers`], ['/placements/written/essay-writing', 'Essay writing practice (Infosys)', `${W.essay.tasks.length} topics with sample essays`], ['/placements/verbal/sentence-completion', 'Sentence completion questions'], ['/placements/companies/tcs-nqt', 'TCS NQT test pattern and mock tests'], ['/placements/companies/infosys', 'Infosys test pattern and mock tests']])}`,
+      body: `<p>In the 2026 TCS NQT, the verbal section is reported to have 20 sentence completion questions, 4 passage recall tasks and 1 email, in 26 minutes. Infosys has an English Writing section: one short essay or formal email in 10 minutes.</p>${list([['/placements/written/passage-recall', 'Passage recall practice (TCS NQT)', `${W.recall.passages.length} passages`], ['/placements/written/email-writing', 'Email writing practice (TCS NQT and Infosys)', `${W.email.tasks.length} tasks with sample answers`], ['/placements/written/essay-writing', 'Essay writing practice (Wipro and Infosys)', `${W.essay.tasks.length} topics with sample essays`], ['/placements/written/speaking', 'Spoken English practice (Accenture communication assessment)'], ['/placements/verbal/sentence-completion', 'Sentence completion questions'], ['/placements/companies/tcs-nqt', 'TCS NQT test pattern and mock tests'], ['/placements/companies/infosys', 'Infosys test pattern and mock tests']])}`,
       jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Written practice', '/placements/written']])],
     });
     write('/placements/written/passage-recall', {
@@ -597,6 +597,16 @@ write('/404', {
       priority: 0.7,
       body: `<h2>What every email needs</h2><ul>${W.email.checklist.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${W.email.tasks.map((t) => `<h2>${esc(t.title)}</h2><p>${esc(t.situation)}</p><p><b>Include:</b></p><ul>${t.include.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><details><summary>Sample answer</summary><pre class="written-answer sample">${esc(t.sample)}</pre></details>`).join('')}<p><a href="/placements/written">All written practice</a></p>`,
       jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Written practice', '/placements/written'], ['Email writing', '/placements/written/email-writing']])],
+    });
+    const SP = W.speaking;
+    write('/placements/written/speaking', {
+      title: 'Spoken English Practice for the Accenture Communication Assessment | OU All In One',
+      description: 'Practise the spoken English test used by Accenture and other companies: read aloud, listen and repeat, sentence builds, story retelling and open questions. Record yourself and play it back; nothing is uploaded.',
+      h1: 'Spoken English practice',
+      intro: 'For Accenture\'s communication assessment and other AI-graded speaking tests. The page reads prompts aloud; you record yourself and play it back. Recordings stay on your device.',
+      priority: 0.7,
+      body: `<h2>How the test is scored</h2><p>Automated speaking tests listen for pronunciation, fluency (a steady pace without long pauses) and correct, complete sentences. Speak clearly rather than fast, and use headphones in a quiet room.</p><h2>Read aloud</h2><ul>${SP.readAloud.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><h2>Listen and repeat</h2><p>You hear a sentence once and say it back exactly.</p><h2>Sentence builds</h2><p>You hear three phrases in a jumbled order and say them as one sentence.</p><ul>${SP.builds.map(([parts, ans]) => `<li>${esc(parts.join(' / '))} → ${esc(ans)}</li>`).join('')}</ul><h2>Story retelling</h2>${SP.stories.map((s) => `<p>${esc(s.text)}</p>`).join('')}<h2>Open questions</h2><ul>${SP.questions.map((x) => `<li>${esc(x.q)} <span class="muted">${esc(x.tip)}</span></li>`).join('')}</ul><p><a href="/placements/written">All written practice</a></p>`,
+      jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Written practice', '/placements/written'], ['Spoken English', '/placements/written/speaking']])],
     });
     write('/placements/written/essay-writing', {
       title: 'Essay Writing Practice for Wipro and Infosys (with Sample Essays) | OU All In One',

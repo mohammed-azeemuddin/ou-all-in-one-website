@@ -27,7 +27,8 @@ import { AI2, MSOFFICE2, NETSEC2 } from '../content/placements/tech-more.mjs';
 import { OS } from '../content/placements/tech-os.mjs';
 import { SQL } from '../content/placements/tech-sql.mjs';
 import { VERBAL_TOPICS, verbalQuestions } from '../content/placements/verbal.mjs';
-import { EMAIL, EMAIL_CHECKLIST, EMAILS, ESSAY, ESSAY_CHECKLIST, ESSAYS, PASSAGES, RECALL } from '../content/placements/written.mjs';
+import { COMPUTER_FUNDAMENTALS, NETSEC3, OFFICE3 } from '../content/placements/tech-accenture.mjs';
+import { EMAIL, EMAIL_CHECKLIST, EMAILS, ESSAY, ESSAY_CHECKLIST, ESSAYS, PASSAGES, RECALL, SPEAKING } from '../content/placements/written.mjs';
 
 const OUT = 'public/data/placements';
 rmSync(OUT, { recursive: true, force: true });
@@ -89,8 +90,9 @@ const LANGS = [
 const langBank = Object.fromEntries(LANGS.map((l) => [l.id, fromRows(l.rows, l.lang, `lang-${l.id}`)]));
 const extraBank = {
   dbms: [...fromRows(DBMS, null, 'dbms'), ...fromRows(SQL, 'sql', 'sql')],
-  netsec: fromRows([...NETSEC, ...NETSEC2], null, 'netsec'),
-  msoffice: fromRows([...MSOFFICE, ...MSOFFICE2], null, 'msoffice'),
+  netsec: fromRows([...NETSEC, ...NETSEC2, ...NETSEC3], null, 'netsec'),
+  msoffice: fromRows([...MSOFFICE, ...MSOFFICE2, ...OFFICE3], null, 'msoffice'),
+  compfund: fromRows(COMPUTER_FUNDAMENTALS, null, 'compfund'),
   os: fromRows(OS, null, 'os'),
 };
 const verbal = verbalQuestions('verbal-bank');
@@ -166,6 +168,7 @@ function pool(name, n, seed, used) {
     case 'os': return sampleDisjoint(extraBank.os, n, seed, used.os);
     case 'netsec': return sampleDisjoint(extraBank.netsec, n, seed, used.netsec);
     case 'msoffice': return sampleDisjoint(extraBank.msoffice, n, seed, used.msoffice);
+    case 'compfund': return sampleDisjoint(extraBank.compfund, n, seed, used.compfund);
     case 'cs': return sampleDisjoint(CS, n, seed, used.cs);
     default:
       if (langBank[name]) return sampleDisjoint(langBank[name], n, seed, used[name]);
@@ -267,7 +270,8 @@ index.sections.push(topicSection('reasoning', 'Logical Reasoning', 'Series, codi
     ['os', 'Operating Systems', extraBank.os, 'Processes, threads, scheduling, deadlocks, synchronisation and memory.'],
     ['ai', 'Artificial Intelligence and ML', langBank.ai, 'Learning types, algorithms, evaluation metrics and deep learning basics.'],
     ['networking-security-cloud', 'Networking, Security and Cloud', extraBank.netsec, 'OSI, TCP/IP, protocols, security threats and cloud models.'],
-    ['ms-office', 'MS Office', extraBank.msoffice, 'Excel functions, Word and PowerPoint features (asked by Accenture).'],
+    ['ms-office', 'MS Office and Common Applications', extraBank.msoffice, 'Excel functions, Word and PowerPoint features, email and file formats (asked by Accenture).'],
+    ['computer-fundamentals', 'Computer Fundamentals', extraBank.compfund, 'Hardware, memory, software, number systems and internet basics (asked by Accenture).'],
     ['pseudocode', 'Pseudocode', fill(pseudocode, 50, 'practice-pseudo', 3), 'Trace loops and conditions (asked by Infosys, Capgemini and Accenture).'],
   ];
   for (const [tid, ttitle, bank, desc] of SUBJECTS) {
@@ -450,7 +454,7 @@ for (const c of COMPANIES) {
 }
 
 // ---------- written verbal practice (TCS NQT passage recall and email writing) ----------
-write('written.json', { recall: { ...RECALL, passages: PASSAGES }, email: { ...EMAIL, checklist: EMAIL_CHECKLIST, tasks: EMAILS }, essay: { ...ESSAY, checklist: ESSAY_CHECKLIST, tasks: ESSAYS } });
+write('written.json', { recall: { ...RECALL, passages: PASSAGES }, email: { ...EMAIL, checklist: EMAIL_CHECKLIST, tasks: EMAILS }, essay: { ...ESSAY, checklist: ESSAY_CHECKLIST, tasks: ESSAYS }, speaking: SPEAKING });
 index.written = { passages: PASSAGES.length, emails: EMAILS.length, essays: ESSAYS.length, ...RECALL, ...EMAIL };
 
 // ---------- imported set (owner's starter bank) ----------

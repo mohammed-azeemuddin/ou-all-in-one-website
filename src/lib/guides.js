@@ -396,4 +396,57 @@ export const GUIDES = [
       ]],
     ],
   },
+  {
+    id: 'accenture-assessment-guide',
+    title: 'Accenture assessment for freshers: behavioural, game-based, technical, coding and communication rounds',
+    description: 'What each round of the Accenture fresher assessment looks like (as reported for 2026), what is being measured, and how to prepare for the parts you cannot practise as MCQs: the behavioural questionnaire, the cognitive games and the spoken English test.',
+    intro: 'Accenture\'s fresher assessment is unusual: two of its rounds have no right answers to memorise, and one is spoken, not written. Knowing what each round measures removes most of the surprise on the day.',
+    updated: '2026-12-01',
+    sections: [
+      ['The rounds at a glance', [
+        'Preparation sites report this structure for the 2026 hiring: a behavioural assessment (about 54 statements in 20 minutes) and a game-based cognitive assessment (3 games in 20 minutes), then a technical MCQ assessment (about 45 questions in 45 minutes) and coding (3 problems in 60 minutes), and finally a communication assessment in spoken English (about 20 tasks in 30 minutes). There is no negative marking, and each round can eliminate you, so a weak round cannot be made up by a strong one.',
+        'Patterns change between drives and between on-campus and off-campus hiring, so always read the instructions in your own test invitation.',
+      ]],
+      ['The behavioural assessment', [
+        'You see statements about how you work, such as how you handle deadlines, teamwork, change or pressure, and you choose how much you agree, or which of two statements describes you better. There are no marks for "correct" answers. The results are compared with the behaviours the company looks for in the role.',
+        { ul: [
+          'Answer honestly and quickly. Overthinking each statement makes your answers inconsistent.',
+          'Be consistent. The same idea is often asked several times in different words; contradicting yourself looks worse than any single answer.',
+          'Think of yourself at work or in college projects, not at home.',
+          'Do not try to pick the "perfect" answer every time. A profile with only extreme answers can look unrealistic.',
+        ] },
+      ]],
+      ['The game-based cognitive assessment', [
+        'Instead of aptitude questions, you play short games on screen. They typically measure things like working memory, attention, pattern recognition and quick problem solving. Each game explains its rules and usually has a short practice round before the scored part.',
+        { ul: [
+          'Read each game\'s instructions fully and use the practice round. Most mistakes come from misunderstanding the rules.',
+          'Accuracy usually matters as much as speed. Do not rush into wrong answers.',
+          'Take the test on a laptop in a quiet room with a stable connection; some games react badly to lag.',
+          'You cannot memorise games, but you can sharpen the same skills: practise [visual reasoning](/placements/reasoning/visual-reasoning), [cube nets](/placements/reasoning/cube-nets) and [number series](/placements/reasoning/number-series) to get used to spotting patterns quickly.',
+        ] },
+      ]],
+      ['The technical assessment', [
+        'About 45 multiple-choice questions on four areas. Each is a short topic you can revise in a few days:',
+        { ul: [
+          '[Pseudocode](/placements/technical/pseudocode): trace loops, conditions and function calls line by line.',
+          '[Networking, security and cloud](/placements/technical/networking-security-cloud): OSI layers, common protocols and ports, security threats, cloud service models.',
+          '[MS Office and common applications](/placements/technical/ms-office): Excel functions such as SUM, IF, VLOOKUP and COUNTA, Word and PowerPoint features, email and file formats.',
+          '[Computer fundamentals](/placements/technical/computer-fundamentals): memory and storage, CPU parts, software types, number systems.',
+        ] },
+        'Practise all four together in the [Accenture mock tests](/placements/companies/accenture), which follow this section.',
+      ]],
+      ['Coding', [
+        'Three problems in 60 minutes is about 20 minutes each, so they are usually short: arrays, strings, simple maths and conditions. Read all three first and start with the easiest. Make each one pass the sample cases before you try to optimise anything; partial solutions often still score. Practise the [previously asked coding questions](/placements/coding).',
+      ]],
+      ['The communication assessment', [
+        'This is an automated spoken English test. Tasks commonly reported include reading sentences aloud, listening to a sentence and repeating it, putting jumbled phrases into a correct sentence, retelling a short story and answering an open question. It listens for clear pronunciation, a steady pace and complete, correct sentences.',
+        { ul: [
+          'Use headphones with a microphone and a quiet room.',
+          'Speak at a natural, steady pace. Long pauses and very fast speech both lower the score.',
+          'If you make a mistake, keep going; do not restart the sentence.',
+          'Practise with the [spoken English practice](/placements/written/speaking) page: it reads prompts aloud and lets you record yourself and listen back.',
+        ] },
+      ]],
+    ],
+  },
 ];

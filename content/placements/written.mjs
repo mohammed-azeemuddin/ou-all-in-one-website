@@ -354,3 +354,62 @@ export const ESSAY_CHECKLIST = [
   'At least 150 words for Infosys or 200 for Wipro, in simple, correct sentences',
   'No spelling mistakes; a quick read-through before submitting',
 ];
+
+/**
+ * Spoken English practice (Accenture's communication assessment and similar AI-graded speaking
+ * tests). Task types follow what candidates commonly report: reading aloud, listening and repeating,
+ * building a sentence from jumbled phrases, retelling a short story and answering an open question.
+ * The page reads prompts with the browser's speech voice and lets students record themselves; the
+ * recording stays on the device.
+ */
+export const SPEAKING = {
+  readAloud: [
+    'Our team will review the project plan on Monday morning.',
+    'Please make sure every document is signed before the meeting.',
+    'The new software update improves both speed and security.',
+    'Customer feedback helps us understand what we need to change.',
+    'She completed the training programme with excellent results.',
+    'The office will remain closed on Friday because of the festival.',
+    'Regular exercise and enough sleep improve concentration at work.',
+    'We should test the application carefully before we release it.',
+    'The report shows that sales increased in every region last quarter.',
+    'Clear communication saves time and prevents misunderstandings.',
+  ],
+  repeat: [
+    'The meeting has been moved to three o\'clock.',
+    'Please send me the updated file by this evening.',
+    'He has worked in this company for five years.',
+    'Our manager asked us to finish the task quickly.',
+    'The training session starts right after lunch.',
+    'Could you explain the last point once again?',
+    'The client was happy with the final design.',
+    'We need more time to solve this problem properly.',
+    'Turn off the lights when you leave the room.',
+    'The results will be announced next week.',
+  ],
+  builds: [
+    [['to the office', 'she walks', 'every morning'], 'She walks to the office every morning.'],
+    [['the report', 'has finished', 'the team'], 'The team has finished the report.'],
+    [['in the evening', 'the meeting', 'was cancelled'], 'The meeting was cancelled in the evening.'],
+    [['a new phone', 'last week', 'he bought'], 'He bought a new phone last week.'],
+    [['before the deadline', 'we must submit', 'the project'], 'We must submit the project before the deadline.'],
+    [['very helpful', 'the trainer', 'was'], 'The trainer was very helpful.'],
+    [['the email', 'please read', 'carefully'], 'Please read the email carefully.'],
+    [['at the station', 'were waiting', 'the passengers'], 'The passengers were waiting at the station.'],
+  ],
+  stories: [
+    { text: 'Ravi wanted to learn to code, but he had no laptop. He started practising on his phone every evening after college. After six months, he built a small app that helped his classmates share notes. A local company saw the app and offered him an internship.', points: ['Ravi had no laptop', 'He practised on his phone every evening', 'After six months he built an app for sharing notes', 'A company offered him an internship'] },
+    { text: 'On the day of her interview, Priya missed her bus. Instead of panicking, she called the office, explained the situation and asked if she could join thirty minutes late. The interviewer agreed. Later he told her that her calm and honest call had impressed him.', points: ['Priya missed her bus on interview day', 'She called the office and explained', 'She asked to join thirty minutes late and they agreed', 'Her calm, honest call impressed the interviewer'] },
+    { text: 'A small shop near a college was losing customers to a big supermarket. The owner started a delivery service using his son\'s bicycle and took orders on WhatsApp. Students liked the quick delivery, and within a few months his sales were higher than before.', points: ['A small shop was losing customers to a supermarket', 'The owner started deliveries by bicycle', 'He took orders on WhatsApp', 'Within months sales were higher than before'] },
+    { text: 'Arjun\'s team project was almost finished when the files were accidentally deleted. Arjun remembered that he had saved a backup online the night before. The team restored the files, finished the work on time and decided to keep backups every day after that.', points: ['The team\'s project files were accidentally deleted', 'Arjun had saved an online backup the night before', 'They restored the files and finished on time', 'They decided to keep daily backups'] },
+    { text: 'Meena was nervous about speaking in English at work. She began by reading a short news article aloud every morning and recording herself. Each week she noticed fewer mistakes. After three months she volunteered to present her team\'s work to the client.', points: ['Meena was nervous about speaking English at work', 'She read a news article aloud every morning and recorded herself', 'She made fewer mistakes each week', 'After three months she presented to a client'] },
+  ],
+  questions: [
+    { q: 'Tell me about a time you solved a problem in a team.', tip: 'Situation, what you did, the result. Speak for about 45 seconds.' },
+    { q: 'What do you like to do in your free time, and why?', tip: 'Name one activity, say why you enjoy it and what it teaches you.' },
+    { q: 'Why do you want to work in the IT industry?', tip: 'Give two clear reasons and connect them to your skills.' },
+    { q: 'Describe your college and what you have learnt there.', tip: 'Where it is, your course, one or two things you learnt, one memorable moment.' },
+    { q: 'What is one skill you want to improve this year, and how?', tip: 'Name the skill, explain why it matters and your plan to improve it.' },
+    { q: 'Do you prefer working alone or in a team? Explain.', tip: 'Choose one, give a reason and an example, and show you can do both.' },
+  ],
+};

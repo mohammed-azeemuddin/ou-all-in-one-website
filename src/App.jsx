@@ -4,7 +4,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { Footer, Header } from './components/ui';
 import Home from './pages/Home';
 import { About, Contact, CourseList, Folder, Labs, NotFound, SearchPage, Section, SubjectPage, Tools, Viewer } from './pages/Pages';
-import { PrepWritten, PrepWrittenHub, PrepCoding, PrepCodingProblem, PrepCompanies, PrepInterviewCompany, PrepInterviews, PrepInterviewSubject, PrepCompany, PrepGroup, PrepHub, PrepMock, PrepTopic } from './pages/Prep';
+import { PrepSpeaking, PrepWritten, PrepWrittenHub, PrepCoding, PrepCodingProblem, PrepCompanies, PrepInterviewCompany, PrepInterviews, PrepInterviewSubject, PrepCompany, PrepGroup, PrepHub, PrepMock, PrepTopic } from './pages/Prep';
 
 // The admin page is loaded only when /admin is opened, so visitors never download it.
 const Admin = lazy(() => import('./pages/Admin'));
@@ -37,6 +37,7 @@ export default function App() {
           <Route path="/placements/companies/:id" element={<PrepCompany />} />
           <Route path="/placements/mock/:id" element={<PrepMock />} />
           <Route path="/placements/written" element={<PrepWrittenHub />} />
+          <Route path="/placements/written/speaking" element={<PrepSpeaking />} />
           <Route path="/placements/written/:task" element={<PrepWritten />} />
           <Route path="/placements/coding" element={<PrepCoding />} />
           <Route path="/placements/interviews" element={<PrepInterviews />} />

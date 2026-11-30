@@ -974,7 +974,7 @@ export function PrepCompany() {
                 <h2 className="section-title spaced" id="focus">Topics to focus on</h2>
                 <p className="muted small">Topics listed for the {c.name} test that are easy to miss in general practice.</p>
                 <div className="chips wrap-chips">
-                  {c.focus.map(([to, label]) => <Link key={to} to={`/placements/${to}`} className="chip">{label}</Link>)}
+                  {c.focus.map(([to, label]) => <Link key={to} to={to.startsWith('/') ? to : `/placements/${to}`} className="chip">{label}</Link>)}
                 </div>
               </>
             ) : null}
@@ -1314,6 +1314,11 @@ export function PrepWrittenHub() {
             <div><b>Essay writing</b><small className="muted">{data.essay.tasks.length} topics with outlines and sample essays · Infosys: {data.essay.minutes} minutes · Wipro: 20 minutes, 200–400 words</small></div>
             <span className="row-go" aria-hidden="true">→</span>
           </Link>
+          <Link to="/placements/written/speaking" className="mock-card">
+            <span className="mock-num" aria-hidden="true">🎙</span>
+            <div><b>Spoken English</b><small className="muted">Read aloud, listen and repeat, sentence builds, story retelling and open questions (Accenture communication assessment)</small></div>
+            <span className="row-go" aria-hidden="true">→</span>
+          </Link>
           <p className="muted small">In the 2026 <Link to="/placements/companies/tcs-nqt">TCS NQT</Link>, the verbal section is reported to have 20 sentence completion questions, 4 passage recall tasks and 1 email, in 26 minutes. <Link to="/placements/companies/infosys">Infosys</Link> has an English Writing section: one short essay or formal email in 10 minutes.</p>
         </div>
       </section>
@@ -1465,6 +1470,149 @@ function WriteTask({ t, kind, times, minWords: defaultWords, checklist, onBack }
           <div className="written-actions"><button type="button" className="btn btn-small" onClick={onBack}>Try another {kind === 'email' ? 'task' : 'topic'}</button></div>
         </>
       ) : null}
+    </div>
+  );
+}
+
+// ---------- spoken English practice (Accenture communication assessment and similar tests) ----------
+/** Reads text with the browser's speech voice (Indian English if available). Returns false if unsupported. */
+function speak(text, onEnd) {
+  if (typeof window === 'undefined' || !window.speechSynthesis) return false;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const voices = window.speechSynthesis.getVoices();
+  u.voice = voices.find((v) => v.lang === 'en-IN') ?? voices.find((v) => v.lang?.startsWith('en')) ?? null;
+  u.lang = u.voice?.lang ?? 'en-IN';
+  u.rate = 0.95;
+  if (onEnd) u.onend = onEnd;
+  window.speechSynthesis.speak(u);
+  return true;
+}
+/** Records from the microphone for up to `seconds`; the audio stays in the browser as an object URL. */
+function useRecorder(seconds) {
+  const [state, setState] = useState('idle'); // idle | recording | done | blocked | unsupported
+  const [url, setUrl] = useState(null);
+  const [left, setLeft] = useState(seconds);
+  const rec = useRef(null);
+  const timer = useRef(null);
+  const stop = useCallback(() => {
+    clearInterval(timer.current);
+    if (rec.current && rec.current.state !== 'inactive') rec.current.stop();
+  }, []);
+  const start = useCallback(async () => {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return setState('unsupported');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const chunks = [];
+      const r = new MediaRecorder(stream);
+      r.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+      r.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        setUrl((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(new Blob(chunks, { type: r.mimeType })); });
+        setState('done');
+      };
+      rec.current = r;
+      r.start();
+      setLeft(seconds);
+      setState('recording');
+      timer.current = setInterval(() => setLeft((x) => { if (x <= 1) { stop(); return 0; } return x - 1; }), 1000);
+    } catch {
+      setState('blocked');
+    }
+  }, [seconds, stop]);
+  useEffect(() => () => { clearInterval(timer.current); if (rec.current && rec.current.state !== 'inactive') rec.current.stop(); window.speechSynthesis?.cancel(); }, []);
+  return { state, url, left, start, stop };
+}
+
+const SPEAK_TASKS = {
+  read: { title: 'Read aloud', how: 'Read the sentence aloud clearly, at a natural pace.', seconds: 15 },
+  repeat: { title: 'Listen and repeat', how: 'Listen to the sentence, then say exactly the same sentence.', seconds: 12 },
+  build: { title: 'Sentence builds', how: 'Listen to three phrases in a jumbled order, then say them as one correct sentence.', seconds: 12 },
+  retell: { title: 'Story retelling', how: 'Listen to a short story, then retell it in your own words.', seconds: 45 },
+  open: { title: 'Open question', how: 'Answer the question in about 45 seconds.', seconds: 45 },
+};
+
+/** /placements/written/speaking */
+export function PrepSpeaking() {
+  const { data, error } = useJson('written.json');
+  useTitle('Spoken English practice for the Accenture communication assessment');
+  const [task, setTask] = useState(null);
+  const [n, setN] = useState(0);
+  if (error) return <Failed />;
+  if (!data) return <Loading />;
+  const S = data.speaking;
+  const lists = { read: S.readAloud, repeat: S.repeat, build: S.builds, retell: S.stories, open: S.questions };
+  const items = task ? lists[task] : [];
+  const item = items[n % (items.length || 1)];
+  return (
+    <>
+      <PageHero eyebrow={<Link to="/placements/written">← Written practice</Link>} title="Spoken English practice" sub="For Accenture's communication assessment and other AI-graded speaking tests. The page reads prompts aloud; you record yourself and play it back. Recordings stay on your device and are never uploaded." />
+      <section className="section tight">
+        <div className="wrap narrow">
+          {!task ? (
+            <div className="rows">
+              {Object.entries(SPEAK_TASKS).map(([k, t], i) => (
+                <button key={k} type="button" className="mock-card written-pick" onClick={() => { setTask(k); setN(0); }}>
+                  <span className="mock-num">{i + 1}</span>
+                  <div><b>{t.title}</b><small className="muted">{t.how} {lists[k].length} items.</small></div>
+                  <span className="row-go" aria-hidden="true">→</span>
+                </button>
+              ))}
+              <p className="muted small">Use headphones and a quiet room, as in the real test. Speaking is scored on pronunciation, fluency and correct sentences, so speak clearly and steadily rather than fast.</p>
+            </div>
+          ) : (
+            <SpeakItem key={`${task}-${n}`} task={task} item={item} index={n % items.length} total={items.length} onNext={() => setN(n + 1)} onBack={() => setTask(null)} />
+          )}
+        </div>
+      </section>
+    </>
+  );
+}
+
+function SpeakItem({ task, item, index, total, onNext, onBack }) {
+  const t = SPEAK_TASKS[task];
+  const r = useRecorder(t.seconds);
+  const [played, setPlayed] = useState(false);
+  const [noVoice, setNoVoice] = useState(false);
+  const heard = task === 'repeat' || task === 'build' || task === 'retell';
+  const audioText = task === 'repeat' ? item : task === 'build' ? item[0].join('. ') : task === 'retell' ? item.text : task === 'open' ? item.q : null;
+  const play = () => { if (!speak(audioText, () => setPlayed(true))) { setNoVoice(true); setPlayed(true); } };
+  const reveal = r.state === 'done';
+  return (
+    <div className="panel written">
+      <div className="written-head"><b>{t.title} · {index + 1} of {total}</b>{r.state === 'recording' ? <span className={`timer ${r.left <= 5 ? 'urgent' : ''}`}>● {fmtTime(r.left)}</span> : null}</div>
+      <p className="muted small">{t.how}</p>
+      {task === 'read' ? <p className="written-passage">{item}</p> : null}
+      {task === 'open' ? <p className="written-passage">{item.q}</p> : null}
+      {heard ? (
+        <div className="written-actions">
+          <button type="button" className="btn btn-ghost btn-small" onClick={play}>{played ? 'Play again' : 'Play'}</button>
+          <span className="muted small">{noVoice ? 'Your browser cannot read aloud, so the text is shown below.' : 'In the real test you hear it only once.'}</span>
+        </div>
+      ) : null}
+      {heard && noVoice && !reveal ? <p className="written-passage">{task === 'build' ? item[0].join(' / ') : task === 'retell' ? item.text : item}</p> : null}
+      {r.state === 'unsupported' ? <p className="note">This browser cannot record audio. Practise by speaking aloud, then compare with the answer.</p> : null}
+      {r.state === 'blocked' ? <p className="note">Microphone access was blocked. Allow it in your browser settings to record, or just speak aloud and compare.</p> : null}
+      <div className="written-actions">
+        {r.state === 'recording'
+          ? <button type="button" className="btn btn-small" onClick={r.stop}>Stop</button>
+          : <button type="button" className="btn btn-small" disabled={heard && !played && !noVoice} onClick={r.start}>{r.state === 'done' ? 'Record again' : `Record (${t.seconds} s)`}</button>}
+        {r.state === 'unsupported' || r.state === 'blocked' ? <button type="button" className="btn btn-ghost btn-small" onClick={onNext}>Next</button> : null}
+      </div>
+      {reveal ? (
+        <>
+          <h3>Your recording</h3>
+          <audio controls src={r.url} className="speak-audio" />
+          {task === 'repeat' ? <><h3>The sentence</h3><p className="written-passage">{item}</p></> : null}
+          {task === 'build' ? <><h3>Correct sentence</h3><p className="written-passage">{item[1]}</p></> : null}
+          {task === 'retell' ? <><h3>Key points to include</h3><ul className="written-points">{item.points.map((p) => <li key={p}>○ {p}</li>)}</ul><h3>The story</h3><p className="written-passage">{item.text}</p></> : null}
+          {task === 'open' ? <p className="muted small"><b>Tip:</b> {item.tip}</p> : null}
+          <p className="muted small">Listen back: was every word clear, did you pause in the right places, and did you finish complete sentences?</p>
+          <div className="written-actions"><button type="button" className="btn btn-small" onClick={onNext}>Next</button><button type="button" className="btn btn-ghost btn-small" onClick={onBack}>Other tasks</button></div>
+        </>
+      ) : (
+        <div className="written-actions"><button type="button" className="btn btn-ghost btn-small" onClick={onBack}>Other tasks</button></div>
+      )}
     </div>
   );
 }
