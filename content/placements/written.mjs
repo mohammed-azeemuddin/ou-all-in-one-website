@@ -206,3 +206,104 @@ export const EMAIL_CHECKLIST = [
   'A polite closing line and a sign-off (Regards, your name and role)',
   'Correct spelling, capital letters and punctuation; a quick read-through before submitting',
 ];
+
+/**
+ * Essay writing (Infosys English Writing: a short essay or formal email in 10 minutes; Wipro,
+ * Tech Mahindra and others also ask for essays). Each topic has an outline and a sample answer.
+ */
+export const ESSAY = { minutes: 10, minWords: 150 };
+export const ESSAYS = [
+  {
+    id: 'internships-compulsory',
+    title: 'Should internships be compulsory for engineering students?',
+    outline: ['Introduction: what internships are and why the question matters', 'Point for: real work experience, skills colleges cannot teach', 'Point for: helps students choose a career and get jobs', 'Concern: not every student can find a good internship; quality matters', 'Conclusion: your view in one or two sentences'],
+    sample: `Internships give students a chance to work in a real company before they graduate. Many people now ask whether they should be compulsory for every engineering student. I believe they should, as long as colleges help students find good ones.
+
+The biggest benefit is experience. In college we learn theory, but at work we learn to meet deadlines, work in a team and solve problems that have no answer at the back of the book. These skills are hard to teach in a classroom.
+
+Internships also help students decide what they want to do. A student who spends two months in testing or data analysis knows much more about that job than one who has only read about it. Employers also prefer candidates who have worked before.
+
+However, not every student can easily find a good internship, especially in smaller towns. If internships become compulsory, colleges must partner with companies and make sure the work is meaningful, not just photocopying.
+
+In conclusion, compulsory internships would make engineers more ready for work, provided colleges support students in finding them.`,
+  },
+  {
+    id: 'ai-jobs',
+    title: 'Is artificial intelligence creating more jobs than it replaces?',
+    outline: ['Introduction: AI is changing how work is done', 'Jobs being replaced: repetitive tasks such as data entry and basic support', 'Jobs being created: building, training, checking and using AI tools', 'What matters: learning new skills', 'Conclusion: balanced view'],
+    sample: `Artificial intelligence is changing the way many jobs are done. Some people fear that it will take away jobs, while others believe it will create new ones. In my view, AI will change jobs more than it removes them, but only for people who keep learning.
+
+It is true that AI can do some tasks faster than humans. Simple data entry, answering common customer questions and checking documents can now be automated. People whose work is mostly repetitive may find their jobs at risk.
+
+At the same time, AI is creating new kinds of work. Companies need people to build AI systems, prepare and check data, test the results and use these tools to serve customers better. Even in non-technical jobs, a person who knows how to use AI well can do more in less time.
+
+The key is skills. Workers and students who learn to use AI as a helper, and who build skills such as problem solving and communication, will find more opportunities, not fewer.
+
+In conclusion, AI will replace some tasks, but it will also open new jobs for those who are ready to learn.`,
+  },
+  {
+    id: 'online-vs-classroom',
+    title: 'Online learning or classroom learning: which is better?',
+    outline: ['Introduction: both are common now', 'Online: flexible, low cost, learn from anywhere', 'Classroom: discipline, direct doubt clearing, friends and teamwork', 'Best of both: blended learning', 'Conclusion'],
+    sample: `Online learning has grown quickly in recent years, and many students now take courses on their phones and laptops. Yet classrooms are still the main way most of us study. Each has clear strengths, and the best choice is often a mix of both.
+
+Online learning is flexible. Students can study at any time, replay a lesson they did not understand and learn from good teachers in other cities or countries. It is also cheaper, because there is no travel or hostel cost.
+
+Classroom learning, on the other hand, builds discipline. A fixed timetable keeps students regular, and they can ask doubts and get answers immediately. Working with classmates also teaches teamwork and communication, which are important in any job.
+
+For these reasons, many colleges now use blended learning: lectures and projects in class, with recorded lessons and online tests for revision. This gives students the structure of a classroom and the flexibility of online study.
+
+In conclusion, neither method is perfect alone. Combining them gives students the best of both.`,
+  },
+  {
+    id: 'social-media-students',
+    title: 'Is social media good or bad for students?',
+    outline: ['Introduction: most students use social media every day', 'Benefits: learning content, staying in touch, finding opportunities', 'Problems: distraction, comparison, misinformation', 'How to use it well: limits and choosing what to follow', 'Conclusion'],
+    sample: `Almost every student today uses social media for several hours a day. Whether it is good or bad depends mainly on how it is used.
+
+Used well, social media can help students. There are many free videos and posts that explain difficult topics simply. Students can stay in touch with friends and teachers, join study groups and hear about internships and job openings that they might otherwise miss.
+
+However, it also has clear problems. Endless scrolling wastes time that could be spent studying or sleeping. Seeing only the best moments of other people's lives can make students feel that they are not doing well enough. False news also spreads quickly, and students may believe it without checking.
+
+The answer is not to give up social media completely but to use it with control. Setting time limits, turning off unnecessary notifications and following pages that teach something useful can make a big difference.
+
+In conclusion, social media is a tool. It is good for students who control it, and harmful for those who let it control them.`,
+  },
+  {
+    id: 'clean-cities',
+    title: 'How can we keep our cities clean?',
+    outline: ['Introduction: why clean cities matter (health, tourism, pride)', 'Role of the government: regular collection, dustbins, recycling', 'Role of citizens: segregate waste, do not litter', 'Role of schools and colleges: awareness, cleanliness drives', 'Conclusion'],
+    sample: `A clean city is healthier and more pleasant to live in. It also attracts visitors and businesses. Yet many Indian cities still struggle with garbage on roads and in drains. Keeping cities clean needs effort from both the government and citizens.
+
+The government must provide the basics. Garbage should be collected every day, there should be enough dustbins in public places, and waste should be sent for recycling instead of being dumped in open land. Fines for littering can also help if they are applied fairly.
+
+Citizens have an equally important role. If every household separates wet and dry waste, recycling becomes much easier. Simple habits, such as not throwing wrappers on the road and carrying a cloth bag, add up when millions of people follow them.
+
+Schools and colleges can spread awareness. Cleanliness drives, competitions and lessons on waste management teach young people habits that they carry for life.
+
+In conclusion, clean cities are possible when the government provides the system and every citizen does their part.`,
+  },
+  {
+    id: 'work-from-home',
+    title: 'Work from home: advantages and disadvantages',
+    outline: ['Introduction: common since the pandemic', 'Advantages: no travel, flexible hours, better focus for some', 'Disadvantages: less team contact, hard for new joiners, long hours', 'Hybrid model as a middle path', 'Conclusion'],
+    sample: `Working from home became common during the pandemic, and many companies still allow it. It has clear advantages and disadvantages for both employees and employers.
+
+The biggest advantage is time. Employees save hours every week that they would otherwise spend travelling. Many also find that they can concentrate better at home, away from office noise, and they have more flexibility to look after their families.
+
+However, working from home has drawbacks. It is harder to ask a colleague a quick question or to build friendships at work. New employees in particular may learn more slowly without seeing how experienced colleagues work. Some people also find it difficult to separate work from home life and end up working longer hours.
+
+Because of this, many companies now follow a hybrid model, with a few days in the office and the rest at home. This keeps the benefits of flexibility while still giving teams time together.
+
+In conclusion, work from home is useful, but a balance with office days works best for most people.`,
+  },
+];
+
+export const ESSAY_CHECKLIST = [
+  'An introduction that states the topic and your view',
+  'Two or three main points, each in its own paragraph',
+  'A reason or example for every point',
+  'A short conclusion that repeats your view in new words',
+  'At least 150 words, in simple, correct sentences',
+  'No spelling mistakes; a quick read-through before submitting',
+];

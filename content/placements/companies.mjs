@@ -26,7 +26,7 @@ export const COMPANIES = [
       ['Advanced Quantitative and Reasoning', null, 15, 25],
       ['Advanced Coding', null, 2, 90],
     ],
-    written: true,
+    written: 'Passage recall and email writing',
     extra: 'The Foundation part (65 questions, 76 minutes) decides Ninja; the Advanced part (about 14–16 questions plus 2 coding problems, 115 minutes) opens Digital and Prime. The mock tests here cover the multiple-choice sections, with verbal limited to sentence completion; practise passage recall and email writing on their own timed page, and the coding problems below in C, C++, Java or Python.',
     tips: [
       'There is no negative marking, so answer every question.',
@@ -43,14 +43,39 @@ export const COMPANIES = [
     full: 'Infosys online test (Systems Engineer)',
     about: 'Infosys hires Systems Engineers through an online test with reasoning, maths, verbal, pseudocode and puzzle sections. Specialist Programmer (SP) and Digital Specialist Engineer (DSE) roles add harder coding rounds such as HackWithInfy.',
     careers: 'https://www.infosys.com/careers/',
+    // 2026 pattern as reported by preparation sites (checked against PrepInsta's Infosys syllabus,
+    // 30 Nov 2026): 7 sections, 60 questions, 120 minutes. English Grammar and English Writing are
+    // the newer sections; the Puzzle section is numerical puzzles. The mocks hold the six
+    // multiple-choice sections; English Writing (essay or email) is on /placements/written.
     sections: [
-      ['Logical Reasoning', 'reasoning', 15, 25],
+      ['Logical Reasoning', 'infosys-reasoning', 15, 25],
       ['Mathematical Ability', 'quant', 10, 35],
       ['Verbal Ability', 'verbal', 20, 20],
       ['Pseudocode', 'pseudocode', 5, 10],
-      ['Puzzle Solving', 'puzzles', 4, 10],
+      ['Puzzle Solving', 'numpuzzles', 4, 10],
+      ['English Grammar', 'grammar', 5, 10],
     ],
-    tips: ['Maths has few questions but a long timer; they are lengthier problems.', 'Pseudocode carries more marks per question; trace loops carefully on paper.', 'Verbal is fast: about a minute per question.'],
+    pattern: [
+      ['Logical Reasoning', null, 15, 25],
+      ['Mathematical Ability', null, 10, 35],
+      ['Verbal Ability', null, 20, 20],
+      ['Pseudocode', null, 5, 10],
+      ['Puzzle Solving (numerical puzzles)', null, 4, 10],
+      ['English Grammar', null, 5, 10],
+      ['English Writing (short essay or formal email)', null, 1, 10],
+    ],
+    written: 'Essay and email writing',
+    extra: 'Each section has its own timer and a cut-off, so a very weak section can stop you even with a good total. The mock tests here cover the six multiple-choice sections (59 questions, 110 minutes); practise the English Writing task on the essay and email page. Specialist Programmer and Digital Specialist Engineer roles add harder coding rounds.',
+    tips: [
+      'There is no negative marking, so answer every question.',
+      'Every section has its own cut-off: do not leave any section weak, even the 5-question ones.',
+      'Logical Reasoning is reported as the hardest section. Cryptarithmetic, data sufficiency, puzzles and syllogisms come up often.',
+      'Maths has only 10 questions in 35 minutes, so the problems are long. Write the working neatly to avoid slips.',
+      'Pseudocode carries more weight per question: trace loops and variable values on paper, line by line.',
+      'Puzzle Solving is numerical: magic squares, number figures and pyramids. Find the rule from the examples and check it on every figure.',
+      'English Writing: plan for one minute, then write a short essay (introduction, two or three points, conclusion) or a formal email. Leave a minute to check spelling.',
+      'Log in within 15 minutes of your slot\'s start time; the login window closes after that.',
+    ],
   },
   {
     id: 'infytq',

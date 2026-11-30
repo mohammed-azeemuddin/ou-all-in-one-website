@@ -228,6 +228,13 @@ const R = {
     [/added to every value|multiplied by/, 'Adding a constant shifts the mean but not the spread. Multiplying scales both the mean and the SD.', 'Variance scales by the square of the multiplier.'],
     [/.*/, 'Use the definition: mean = total ÷ count; median = middle of the sorted list; mode = most frequent.', ''],
   ],
+  cryptarithmetic: [[/.*/, 'Start with the carry: when the answer has one more digit than both numbers, its first letter must be 1. Then work column by column from the right, keeping track of carries.', 'Each letter is a different digit, and a number cannot start with 0; use these to rule out options quickly.']],
+  'data-sufficiency': [[/.*/, 'Do not solve fully. For each statement alone, ask only: does it give exactly one answer? Then, if neither does, check them together.', 'A statement with two unknowns (and no second equation) is almost never enough on its own.']],
+  'numerical-puzzles': [
+    [/grid/, 'In a magic square every row, column and diagonal has the same total. Find that total from a complete row, then subtract the known numbers.', ''],
+    [/pyramid/, 'Each block is the sum of the two below it. Build the pyramid row by row, or use top = a + 3b + 3c + d for a four-number base.', ''],
+    [/.*/, 'Try simple rules on the first figure (sum, half the sum, products of opposite numbers), then confirm the rule on the other figures before using it.', 'A rule must fit every example figure, not just one.'],
+  ],
   'sentence-completion': [[/.*/, 'Read the whole sentence first and decide what the blank needs: the right part of speech, the right tense or form, and a word whose meaning fits the rest of the sentence.', 'Grammar removes two options quickly (for example, -ing after "look forward to", an adjective before a noun); meaning decides between the rest.']],
   'data-interpretation': [
     [/total/, 'Add all the values in the table.', 'Add in pairs that make round numbers to avoid slips.'],

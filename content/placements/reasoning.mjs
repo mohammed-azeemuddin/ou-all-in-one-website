@@ -4,6 +4,7 @@
  */
 import { int, mcq, numMcq, pick, shuffle, fmtNum } from './lib.mjs';
 import { EXTRA_REASONING, logicalArithmetic } from './reasoning-more.mjs';
+import { cryptarithmetic, dataSufficiency, numericalPuzzles } from './reasoning-infosys.mjs';
 
 const NAMES = ['Asha', 'Bilal', 'Chetan', 'Deepa', 'Esha', 'Farhan', 'Gopal', 'Hina', 'Irfan', 'Jaya', 'Kunal', 'Lata', 'Manoj', 'Nida'];
 const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -394,6 +395,9 @@ export const REASONING_TOPICS = [
   ['ranking-order', 'Ranking and Order', ranking, 'Positions from the left, right, top and bottom.'],
   ['alphabet-test', 'Alphabet Test', alphabetPosition, 'Letter positions in the alphabet.'],
   ['logical-arithmetic', 'Logical Arithmetic', logicalArithmetic, 'Quick everyday reasoning with numbers.'],
+  ['cryptarithmetic', 'Cryptarithmetic', cryptarithmetic, 'Letter additions where each letter stands for a digit.'],
+  ['data-sufficiency', 'Data Sufficiency', dataSufficiency, 'Decide which statements are enough to answer the question.'],
+  ['numerical-puzzles', 'Numerical Puzzles', numericalPuzzles, 'Magic squares, centre-number figures and number pyramids.'],
 ];
 
 // Mix in the extra question types (reasoning-more.mjs) so each topic has many kinds of question.

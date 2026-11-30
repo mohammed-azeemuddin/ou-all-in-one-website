@@ -27,7 +27,7 @@ import { AI2, MSOFFICE2, NETSEC2 } from '../content/placements/tech-more.mjs';
 import { OS } from '../content/placements/tech-os.mjs';
 import { SQL } from '../content/placements/tech-sql.mjs';
 import { VERBAL_TOPICS, verbalQuestions } from '../content/placements/verbal.mjs';
-import { EMAIL, EMAIL_CHECKLIST, EMAILS, PASSAGES, RECALL } from '../content/placements/written.mjs';
+import { EMAIL, EMAIL_CHECKLIST, EMAILS, ESSAY, ESSAY_CHECKLIST, ESSAYS, PASSAGES, RECALL } from '../content/placements/written.mjs';
 
 const OUT = 'public/data/placements';
 rmSync(OUT, { recursive: true, force: true });
@@ -61,7 +61,7 @@ const fill = (gen, n, seed, cap = PER_TEMPLATE) => {
   return best;
 };
 // Topics where every question needs fresh working even if the wording is alike: no template cap.
-const NO_CAP = new Set(['seating-arrangement', 'direction-sense']); // every question is its own puzzle; the others now have many question types
+const NO_CAP = new Set(['seating-arrangement', 'direction-sense', 'cryptarithmetic']); // every question is its own puzzle; the others now have many question types
 // Stable question ids (from the content), so a student's saved progress survives rebuilds.
 const qkey = (q) => `q${hash(`${q.q}|${q.code ?? ''}|${q.options.join('|')}`).toString(36)}`;
 const tag = (q, src) => ({ ...q, id: qkey(q), src });
@@ -108,6 +108,9 @@ const genFrom = (topics, n, seed) => {
 };
 const ADV = [...APTITUDE_TOPICS.filter(([id]) => ['permutations-combinations', 'probability', 'data-interpretation', 'statistics', 'compound-interest', 'mixtures-alligation', 'time-and-work'].includes(id)), ...REASONING_TOPICS.filter(([id]) => ['seating-arrangement', 'inequalities', 'syllogisms', 'direction-sense'].includes(id))];
 const PUZZLES = REASONING_TOPICS.filter(([id]) => ['seating-arrangement', 'blood-relations', 'direction-sense', 'ranking-order'].includes(id));
+const NUM_PUZZLES = REASONING_TOPICS.filter(([id]) => id === 'numerical-puzzles');
+// Infosys Logical Reasoning, from the topics preparation sites list for its test (2026).
+const INFY_REASONING = REASONING_TOPICS.filter(([id]) => ['cryptarithmetic', 'data-sufficiency', 'syllogisms', 'coding-decoding', 'number-series', 'seating-arrangement', 'clocks', 'calendars', 'blood-relations', 'inequalities'].includes(id));
 const sampleDisjoint = (bank, n, seed, used) => {
   const pool = shuffle(rng(seed), bank).filter((q) => !used.has(q.q + (q.code ?? '')));
   const pick = pool.slice(0, n);
@@ -123,6 +126,10 @@ function pool(name, n, seed, used) {
     case 'reasoning': return genFrom(REASONING_TOPICS, n, seed);
     case 'advanced': return genFrom(ADV, n, seed);
     case 'puzzles': return genFrom(PUZZLES, n, seed);
+    case 'numpuzzles': return genFrom(NUM_PUZZLES, n, seed);
+    case 'infosys-reasoning': return genFrom(INFY_REASONING, n, seed);
+    // English Grammar (Infosys): error spotting, sentence correction and fill in the blanks.
+    case 'grammar': return sampleDisjoint(verbalAll.filter((q) => ['error-spotting', 'sentence-correction', 'fill-in-the-blanks'].includes(q.topic)), n, seed, used.verbal);
     case 'pseudocode': return many(pseudocode, n, seed).map((q) => ({ ...q, topic: 'pseudocode' }));
     case 'verbal': return sampleDisjoint(verbalAll, n, seed, used.verbal);
     case 'sentence-completion': return sampleDisjoint(verbalAll.filter((q) => q.topic === 'sentence-completion'), n, seed, used.verbal);
@@ -414,8 +421,8 @@ for (const c of COMPANIES) {
 }
 
 // ---------- written verbal practice (TCS NQT passage recall and email writing) ----------
-write('written.json', { recall: { ...RECALL, passages: PASSAGES }, email: { ...EMAIL, checklist: EMAIL_CHECKLIST, tasks: EMAILS } });
-index.written = { passages: PASSAGES.length, emails: EMAILS.length, ...RECALL, ...EMAIL };
+write('written.json', { recall: { ...RECALL, passages: PASSAGES }, email: { ...EMAIL, checklist: EMAIL_CHECKLIST, tasks: EMAILS }, essay: { ...ESSAY, checklist: ESSAY_CHECKLIST, tasks: ESSAYS } });
+index.written = { passages: PASSAGES.length, emails: EMAILS.length, essays: ESSAYS.length, ...RECALL, ...EMAIL };
 
 // ---------- imported set (owner's starter bank) ----------
 // The bank repeats ~29 question patterns thousands of times, so only a few examples of each

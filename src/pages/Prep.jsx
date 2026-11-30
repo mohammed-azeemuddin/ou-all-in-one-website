@@ -948,8 +948,8 @@ export function PrepCompany() {
               <Link to="/placements/written" className="mock-card">
                 <span className="mock-num" aria-hidden="true">✉</span>
                 <div>
-                  <b>Passage recall and email writing</b>
-                  <small className="muted">The written part of the verbal section, with the real timers</small>
+                  <b>{c.written}</b>
+                  <small className="muted">Timed practice for the written part of the test, with sample answers</small>
                 </div>
                 <span className="row-go" aria-hidden="true">→</span>
               </Link>
@@ -1240,6 +1240,7 @@ export function PrepMock() {
 const WRITTEN = {
   'passage-recall': { title: 'Passage recall practice', short: 'Passage recall' },
   'email-writing': { title: 'Email writing practice', short: 'Email writing' },
+  'essay-writing': { title: 'Essay writing practice', short: 'Essay writing' },
 };
 const wordCount = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0);
 /** Counts down while `on`; calls `done` once at zero. Returns seconds left. */
@@ -1277,12 +1278,12 @@ function covered(point, text) {
 /** /placements/written  Hub for the two written tasks. */
 export function PrepWrittenHub() {
   const { data, error } = useJson('written.json');
-  useTitle('TCS NQT passage recall and email writing practice');
+  useTitle('Written practice: passage recall, email and essay');
   if (error) return <Failed />;
   if (!data) return <Loading />;
   return (
     <>
-      <PageHero eyebrow={<Link to="/placements/companies/tcs-nqt">← TCS NQT preparation</Link>} title="Passage recall and email writing" sub="The written part of the TCS NQT verbal section, with the same timers. Write your answer, then check it against the key points or a sample email." />
+      <PageHero eyebrow={<Link to="/placements/companies">← Company-wise preparation</Link>} title="Written practice" sub="The written tasks in company tests, with the same timers: passage recall and email writing for TCS NQT, and the short essay or email in Infosys English Writing. Write your answer, then check it against key points or a sample answer." />
       <section className="section tight">
         <div className="wrap narrow rows">
           <Link to="/placements/written/passage-recall" className="mock-card">
@@ -1292,10 +1293,15 @@ export function PrepWrittenHub() {
           </Link>
           <Link to="/placements/written/email-writing" className="mock-card">
             <span className="mock-num" aria-hidden="true">✉</span>
-            <div><b>Email writing</b><small className="muted">{data.email.tasks.length} tasks · at least {data.email.minWords} words in {data.email.minutes} minutes</small></div>
+            <div><b>Email writing</b><small className="muted">{data.email.tasks.length} tasks · TCS NQT: {data.email.minWords}+ words in {data.email.minutes} minutes · Infosys: 10 minutes</small></div>
             <span className="row-go" aria-hidden="true">→</span>
           </Link>
-          <p className="muted small">In the 2026 TCS NQT, the verbal section is reported to have 20 sentence completion questions, 4 passage recall tasks and 1 email, in 26 minutes. Practise sentence completion in the <Link to="/placements/verbal/sentence-completion">sentence completion</Link> topic and the <Link to="/placements/companies/tcs-nqt">TCS NQT mock tests</Link>.</p>
+          <Link to="/placements/written/essay-writing" className="mock-card">
+            <span className="mock-num" aria-hidden="true">✎</span>
+            <div><b>Essay writing</b><small className="muted">{data.essay.tasks.length} topics · {data.essay.minWords}+ words in {data.essay.minutes} minutes, with outlines and sample essays</small></div>
+            <span className="row-go" aria-hidden="true">→</span>
+          </Link>
+          <p className="muted small">In the 2026 <Link to="/placements/companies/tcs-nqt">TCS NQT</Link>, the verbal section is reported to have 20 sentence completion questions, 4 passage recall tasks and 1 email, in 26 minutes. <Link to="/placements/companies/infosys">Infosys</Link> has an English Writing section: one short essay or formal email in 10 minutes.</p>
         </div>
       </section>
     </>
@@ -1312,23 +1318,25 @@ export function PrepWritten() {
   if (!meta) return <Empty title="Page not found" action={<Link className="btn btn-small" to="/placements/written">Written practice</Link>} />;
   if (error) return <Failed />;
   if (!data) return <Loading />;
-  const items = task === 'passage-recall' ? data.recall.passages : data.email.tasks;
+  const items = task === 'passage-recall' ? data.recall.passages : task === 'email-writing' ? data.email.tasks : data.essay.tasks;
   const item = items.find((x) => x.id === pick);
   return (
     <>
-      <PageHero eyebrow={<Link to="/placements/written">← Written practice</Link>} title={meta.title} sub={task === 'passage-recall' ? `Read a passage for ${data.recall.readSeconds} seconds. It then disappears, and you have ${data.recall.writeSeconds} seconds to write it in your own words.` : `Write a formal email of at least ${data.email.minWords} words in ${data.email.minutes} minutes, then compare it with the checklist and a sample answer.`} />
+      <PageHero eyebrow={<Link to="/placements/written">← Written practice</Link>} title={meta.title} sub={task === 'passage-recall' ? `Read a passage for ${data.recall.readSeconds} seconds. It then disappears, and you have ${data.recall.writeSeconds} seconds to write it in your own words.` : task === 'email-writing' ? `Write a formal email of at least ${data.email.minWords} words in ${data.email.minutes} minutes (TCS NQT) or 10 minutes (Infosys), then compare it with the checklist and a sample answer.` : `Write a short essay of at least ${data.essay.minWords} words in ${data.essay.minutes} minutes, then compare it with the checklist and a sample essay.`} />
       <section className="section tight">
         <div className="wrap narrow">
           {item ? (
             task === 'passage-recall'
               ? <RecallTask key={item.id} p={item} cfg={data.recall} onBack={() => setPick(null)} />
-              : <EmailTask key={item.id} t={item} cfg={data.email} onBack={() => setPick(null)} />
+              : task === 'email-writing'
+                ? <WriteTask key={item.id} t={item} kind="email" times={[[data.email.minutes, 'TCS NQT'], [10, 'Infosys']]} minWords={data.email.minWords} checklist={data.email.checklist} onBack={() => setPick(null)} />
+                : <WriteTask key={item.id} t={item} kind="essay" times={[[data.essay.minutes, 'Infosys']]} minWords={data.essay.minWords} checklist={data.essay.checklist} onBack={() => setPick(null)} />
           ) : (
             <div className="rows">
               {items.map((x, i) => (
                 <button key={x.id} type="button" className="mock-card written-pick" onClick={() => setPick(x.id)}>
                   <span className="mock-num">{i + 1}</span>
-                  <div><b>{x.title}</b><small className="muted">{task === 'passage-recall' ? `${wordCount(x.text)} words` : x.situation.slice(0, 90) + '…'}</small></div>
+                  <div><b>{x.title}</b><small className="muted">{task === 'passage-recall' ? `${wordCount(x.text)} words` : task === 'email-writing' ? x.situation.slice(0, 90) + '…' : 'Outline and sample essay'}</small></div>
                   <span className="row-go" aria-hidden="true">→</span>
                 </button>
               ))}
@@ -1386,43 +1394,61 @@ function RecallTask({ p, cfg, onBack }) {
   );
 }
 
-function EmailTask({ t, cfg, onBack }) {
+/** Timed email or essay: write, then compare with a checklist and a sample answer. */
+function WriteTask({ t, kind, times, minWords, checklist, onBack }) {
   const [phase, setPhase] = useState('ready'); // ready → write → review
+  const [minutes, setMinutes] = useState(times[0][0]);
   const [text, setText] = useState('');
   const [ticks, setTicks] = useState({});
   const toReview = useCallback(() => setPhase('review'), []);
-  const left = useCountdown(cfg.minutes * 60, phase === 'write', toReview);
+  const left = useCountdown(minutes * 60, phase === 'write', toReview);
   const words = wordCount(text);
+  const what = kind === 'email' ? 'email' : 'essay';
   return (
     <div className="panel written">
       <div className="written-head"><b>{t.title}</b>{phase === 'write' ? <span className={`timer ${left < 60 ? 'urgent' : ''}`}>{fmtTime(left)}</span> : null}</div>
-      <p>{t.situation}</p>
-      <p className="muted small"><b>Include:</b></p>
-      <ul className="tips">{t.include.map((x) => <li key={x}>{x}</li>)}</ul>
+      {kind === 'email' ? (
+        <>
+          <p>{t.situation}</p>
+          <p className="muted small"><b>Include:</b></p>
+          <ul className="tips">{t.include.map((x) => <li key={x}>{x}</li>)}</ul>
+        </>
+      ) : (
+        <>
+          <p>Write a short essay on this topic.</p>
+          <p className="muted small"><b>A possible outline:</b></p>
+          <ul className="tips">{t.outline.map((x) => <li key={x}>{x}</li>)}</ul>
+        </>
+      )}
       {phase === 'ready' ? (
-        <div className="written-actions"><button type="button" className="btn btn-small" onClick={() => setPhase('write')}>Start ({cfg.minutes} minutes)</button><button type="button" className="btn btn-ghost btn-small" onClick={onBack}>Choose another</button></div>
+        <div className="written-actions">
+          {times.map(([m, label]) => (
+            <button key={label} type="button" className="btn btn-small" onClick={() => { setMinutes(m); setPhase('write'); }}>Start: {label} ({m} min)</button>
+          ))}
+          <button type="button" className="btn btn-ghost btn-small" onClick={onBack}>Choose another</button>
+        </div>
       ) : null}
       {phase === 'write' ? (
         <>
-          <label className="muted small" htmlFor="email-text">Your email</label>
-          <textarea id="email-text" className="written-box" rows={12} value={text} onChange={(e) => setText(e.target.value)} autoFocus placeholder={'Subject: …\n\nDear …,'} />
-          <div className="written-actions"><span className={`small ${words >= cfg.minWords ? 'ok' : 'muted'}`}>{words} / {cfg.minWords} words</span><button type="button" className="btn btn-small" onClick={toReview}>Submit</button></div>
+          <label className="muted small" htmlFor="write-text">Your {what}</label>
+          <textarea id="write-text" className="written-box" rows={12} value={text} onChange={(e) => setText(e.target.value)} autoFocus placeholder={kind === 'email' ? 'Subject: …\n\nDear …,' : ''} />
+          <div className="written-actions"><span className={`small ${words >= minWords ? 'ok' : 'muted'}`}>{words} / {minWords} words</span><button type="button" className="btn btn-small" onClick={toReview}>Submit</button></div>
         </>
       ) : null}
       {phase === 'review' ? (
         <>
-          <h3>Your email <span className={`small ${words >= cfg.minWords ? 'ok' : 'warn'}`}>({words} words{words < cfg.minWords ? `, below the ${cfg.minWords}-word minimum` : ''})</span></h3>
+          <h3>Your {what} <span className={`small ${words >= minWords ? 'ok' : 'warn'}`}>({words} words{words < minWords ? `, below the ${minWords}-word target` : ''})</span></h3>
           <pre className="written-answer">{text.trim() || '(nothing written)'}</pre>
-          <h3>Check your email</h3>
+          <h3>Check your {what}</h3>
           <ul className="written-points">
-            {cfg.checklist.map((x) => (
+            {checklist.map((x) => (
               <li key={x}><label><input type="checkbox" checked={!!ticks[x]} onChange={(e) => setTicks({ ...ticks, [x]: e.target.checked })} /> {x}</label></li>
             ))}
           </ul>
           <h3>A sample answer</h3>
           <pre className="written-answer sample">{t.sample}</pre>
-          <p className="muted small">Yours does not need to match it. Any clear, polite email that covers every point and has at least {cfg.minWords} words is a good answer.</p>
-          <div className="written-actions"><button type="button" className="btn btn-small" onClick={onBack}>Try another task</button></div>
+          <p className="muted small">Yours does not need to match it. Any clear, well-organised {what} that covers the points and reaches about {minWords} words is a good answer.</p>
+          <div className="written-actions"><button type="button" className="btn btn-small" onClick={onBack}>Try another {kind === 'email' ? 'task' : 'topic'}</button></div>
         </>
       ) : null}
     </div>
