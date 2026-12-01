@@ -345,7 +345,7 @@ function QuestionBody({ q, n }) {
   return (
     <>
       {q.asked?.length ? (
-        <span className="asked-flag" title="Reported by candidates from recent tests (memory-based), rewritten with our own worked solution">★ Asked in {q.asked.map((c) => COMPANY_NAME[c] ?? c).join(', ')} · memory-based</span>
+        <span className="asked-flag" title="Reported by candidates from recent tests (memory-based), rewritten with our own worked solution">★ Asked in {q.asked.map((c) => COMPANY_NAME[c] ?? c).join(', ')}{q.askedWhen ? ` (${q.askedWhen})` : ''} · memory-based</span>
       ) : null}
       {q.passage ? (
         <details className="passage">

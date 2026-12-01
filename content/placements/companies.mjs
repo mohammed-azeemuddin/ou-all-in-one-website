@@ -30,7 +30,7 @@ export const COMPANIES = [
     // Advanced Coding group holds coding papers (content/placements/coding-papers.mjs), not MCQ mocks.
     // Each full mock is the whole NQT in one go, like the real test: the four multiple-choice sections
     // (Foundation, then Advanced), then its Advanced Coding paper (content/placements/coding-papers.mjs).
-    mockPlans: [1, 2, 3].map((n) => [`TCS NQT Full Mock ${n}`, [['Numerical Ability', 'tcs-quant', 20, 25], ['Verbal Ability: Sentence Completion', 'sentence-completion', 20, 9], ['Reasoning Ability', 'tcs-reasoning', 20, 25], ['Advanced Quantitative and Reasoning', 'tcs-advanced', 15, 25]], { next: `tcs-nqt-advanced-coding-${n}`, nextLabel: 'Advanced Coding: 2 problems, 90 min' }]),
+    mockPlans: [1, 2, 3].map((n) => [`TCS NQT Full Mock ${n}`, [['Numerical Ability', 'tcs-quant-pyq', 20, 25], ['Verbal Ability: Sentence Completion', 'sentence-completion', 20, 9], ['Reasoning Ability', 'tcs-reasoning-pyq', 20, 25], ['Advanced Quantitative and Reasoning', 'tcs-advanced-pyq', 15, 25]], { next: `tcs-nqt-advanced-coding-${n}`, nextLabel: 'Advanced Coding: 2 problems, 90 min' }]),
     pattern: [
       ['Numerical Ability (Foundation)', null, 20, 25],
       ['Verbal Ability (Foundation): 20 sentence completion, 4 passage recall, 1 email', null, 25, 26],

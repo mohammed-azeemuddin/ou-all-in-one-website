@@ -154,6 +154,16 @@ const byQuota = (bank, quotas, n, seed, used) => {
   if (out.length !== n) throw new Error(`InfyTQ section wants ${n} questions but the quotas give ${out.length}`);
   return out;
 };
+// Previously asked questions as objects carrying the company and, when known, the test they came
+// from (`askedWhen`, the optional 9th column in asked.mjs).
+const askedQs = (company, seed) => fromRows(ASKED[company] ?? [], null, seed).map((q, i) => ({ ...q, section: ASKED[company][i][7], asked: [company], ...(ASKED[company][i][8] ? { askedWhen: ASKED[company][i][8] } : {}) }));
+const TCS_ASKED = askedQs('tcs-nqt', 'asked-mock-tcs');
+// A mock section that opens with up to k previously asked questions (different ones in each mock),
+// topped up from the usual pool.
+const withAsked = (sections, k, base, n, seed, used) => {
+  const pyq = sampleDisjoint(TCS_ASKED.filter((q) => sections.includes(q.section)), Math.min(k, n), `${seed}-pyq`, used.tcsPyq);
+  return [...pyq, ...base(n - pyq.length)];
+};
 const CS = [...langBank.c, ...langBank.cpp, ...langBank.java, ...langBank.python, ...extraBank.dbms, ...extraBank.os, ...extraBank.netsec];
 
 function pool(name, n, seed, used) {
@@ -171,6 +181,9 @@ function pool(name, n, seed, used) {
     case 'wipro-reasoning': return genFrom(WIPRO_REASONING, n, seed);
     case 'wipro-verbal': return sampleDisjoint(verbalAll.filter((q) => WIPRO_VERBAL.includes(q.topic)), n, seed, used.verbal);
     case 'tcs-reasoning': return genFrom(TCS_REASONING, n, seed);
+    case 'tcs-quant-pyq': return withAsked(['Numerical Ability'], 4, (m) => genFrom(TCS_QUANT, m, seed), n, seed, used);
+    case 'tcs-reasoning-pyq': return withAsked(['Reasoning Ability'], 3, (m) => genFrom(TCS_REASONING, m, seed), n, seed, used);
+    case 'tcs-advanced-pyq': return withAsked(['Advanced Quantitative'], 3, (m) => genFrom(TCS_ADVANCED, m, seed), n, seed, used);
     case 'tcs-advanced': return genFrom(TCS_ADVANCED, n, seed);
     // English Grammar (Infosys): error spotting, sentence correction and fill in the blanks.
     case 'grammar': return sampleDisjoint(verbalAll.filter((q) => ['error-spotting', 'sentence-correction', 'fill-in-the-blanks'].includes(q.topic)), n, seed, used.verbal);
@@ -195,12 +208,20 @@ function pool(name, n, seed, used) {
 }
 const freshUsed = () => new Proxy({}, { get: (t, k) => (t[k] ??= new Set()) });
 
+// Same question = same prompt, code, figure and options (prompts such as "Choose the grammatically
+// correct sentence" repeat with different options, so the prompt alone is not enough).
+const sameKey = (q) => `${q.q}|${q.code ?? ''}|${q.svg ?? ''}|${[...q.options].map(String).sort().join('~')}`;
 function writeMock(id, title, sections, used = freshUsed(), extra = {}) {
-  const secs = sections.map(([stitle, poolName, n, minutes], i) => ({
-    title: stitle,
-    minutes,
-    questions: pool(poolName, n, `${id}-${i}`, used).map((q) => tag(q, poolName)),
-  }));
+  const inMock = new Set();
+  const secs = sections.map(([stitle, poolName, n, minutes], i) => {
+    // Draw the section, then swap out any question already in this mock for a fresh one.
+    let qs = pool(poolName, n, `${id}-${i}`, used).filter((q) => !inMock.has(sameKey(q)) && inMock.add(sameKey(q)));
+    for (let t = 1; qs.length < n && t <= 8; t++) {
+      const more = pool(poolName, n, `${id}-${i}-refill-${t}`, freshUsed()).filter((q) => !inMock.has(sameKey(q)) && inMock.add(sameKey(q)));
+      qs = [...qs, ...more.slice(0, n - qs.length)];
+    }
+    return { title: stitle, minutes, questions: qs.map((q) => tag(q, poolName)) };
+  });
   const seen = new Set();
   for (const sec of secs) for (const q of sec.questions) { while (seen.has(q.id)) q.id += 'x'; seen.add(q.id); }
   const total = secs.reduce((s, x) => s + x.questions.length, 0);
@@ -487,7 +508,7 @@ for (const c of COMPANIES) {
     mocks.push(writeMock(`${c.id}-mock-${i + 1}`, title, sections ?? c.sections, used, extra));
   });
   else for (let m = 1; m <= 3; m++) mocks.push(writeMock(`${c.id}-mock-${m}`, `${c.name} Mock Test ${m}`, c.sections, used));
-  const asked = ASKED[c.id] ? fromRows(ASKED[c.id], null, `asked-${c.id}`).map((q) => tag(q, 'asked')) : [];
+  const asked = ASKED[c.id] ? askedQs(c.id, `asked-${c.id}`).map(({ section, ...q }) => tag(q, 'asked')) : [];
   if (asked.length) write(`t/asked/${c.id}.json`, { title: `${c.name} previously asked`, desc: `Problems candidates reported from recent ${c.name} tests, rewritten with worked solutions (memory-based).`, company: c.id, questions: asked });
   const logoId = c.id === 'infytq' ? 'infosys' : c.id;
   const logo = existsSync(`public/img/companies/${logoId}.svg`) ? `/img/companies/${logoId}.svg` : null;
@@ -692,7 +713,7 @@ for (const g of index.sections) {
       if (!hit) return;
       const k = `${hit[0]}/${hit[1]}`;
       if (!byTopic.has(k)) byTopic.set(k, []);
-      byTopic.get(k).push({ ...tag(qs[i], 'asked'), asked: [company] });
+      byTopic.get(k).push({ ...tag(qs[i], 'asked'), asked: [company], ...(row[8] ? { askedWhen: row[8] } : {}) });
       askedTopic.set(`${company}|${qs[i].q}`, hit[1]);
     });
   }

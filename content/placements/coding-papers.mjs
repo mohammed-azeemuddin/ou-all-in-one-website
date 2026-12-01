@@ -79,7 +79,7 @@ export const CODING_PAPERS = [
   ...[
     ['date-after-days', 'stock-k-trades'],
     ['railway-platforms', 'grid-paths-blocked'],
-    ['subarrays-sum-k', 'weighted-jobs'],
+    ['subarray-sum-k', 'weighted-jobs'],
   ].map((problems, i) => ({
     id: `tcs-nqt-advanced-coding-${i + 1}`,
     kind: 'mock', company: 'tcs-nqt', date: null, prev: `tcs-nqt-mock-${i + 1}`,

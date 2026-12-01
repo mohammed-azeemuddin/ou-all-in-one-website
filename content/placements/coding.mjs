@@ -166,6 +166,13 @@ export const PROBLEMS = [
   ],
   "asked": [
    {
+    "company": "tcs-nqt",
+    "sources": [
+     "https://github.com/Arjunpolen/TCS-NQT-PYQ-QUESTIONS"
+    ],
+    "when": "2026"
+   },
+   {
     "company": "hcltech",
     "sources": [
      "https://hynts.in/preparation/company-wise-dsa-sheet/hcl-dsa-interview-questions/"
@@ -490,6 +497,13 @@ export const PROBLEMS = [
    }
   ],
   "asked": [
+   {
+    "company": "tcs-nqt",
+    "sources": [
+     "https://github.com/Arjunpolen/TCS-NQT-PYQ-QUESTIONS"
+    ],
+    "when": "26 Apr and 6 May 2024"
+   },
    {
     "company": "hcltech",
     "sources": [
@@ -1004,6 +1018,13 @@ export const PROBLEMS = [
    }
   ],
   "asked": [
+   {
+    "company": "tcs-nqt",
+    "sources": [
+     "https://github.com/Arjunpolen/TCS-NQT-PYQ-QUESTIONS"
+    ],
+    "when": "6 May 2024"
+   },
    {
     "company": "wipro-elite-nth",
     "sources": [
@@ -3139,33 +3160,6 @@ export const PROBLEMS = [
   "solution": "import sys\nt=sys.stdin.read().split(); R,C=int(t[0]),int(t[1]); g=t[2:2+R]; M=10**9+7\nw=[[0]*(C+1) for _ in range(R+1)]\nfor r in range(1,R+1):\n    for c in range(1,C+1):\n        if g[r-1][c-1]=='#': continue\n        if r==1 and c==1: w[r][c]=1\n        else: w[r][c]=(w[r-1][c]+w[r][c-1]+w[r-1][c-1])%M\nprint(w[R][C])"
  },
  {
-  "id": "subarrays-sum-k",
-  "title": "Count subarrays with sum K",
-  "topic": "Arrays",
-  "level": "Medium",
-  "statement": "Count the contiguous subarrays (one or more neighbouring elements) whose sum is exactly K. Values may be negative.",
-  "input": "First line: N and K. Second line: N integers.",
-  "output": "The number of subarrays.",
-  "constraints": "1 ≤ N ≤ 10^5; −10^4 ≤ values ≤ 10^4; |K| ≤ 10^9.",
-  "hint": "Keep a running prefix sum and a count of how many times each prefix sum has appeared (starting with 0 once). At each element add the count of prefix sums equal to current − K.",
-  "samples": [
-   {
-    "in": "5 5\n1 2 3 4 -2",
-    "out": "2"
-   },
-   {
-    "in": "4 0\n1 -1 1 -1",
-    "out": "4"
-   },
-   {
-    "in": "3 7\n1 2 3",
-    "out": "0"
-   }
-  ],
-  "asked": [],
-  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n,k=t[0],t[1]; a=t[2:2+n]\nseen={0:1}; s=0; c=0\nfor x in a:\n    s+=x; c+=seen.get(s-k,0); seen[s]=seen.get(s,0)+1\nprint(c)"
- },
- {
   "id": "weighted-jobs",
   "title": "Most profitable set of jobs",
   "topic": "Dynamic programming",
@@ -3191,5 +3185,370 @@ export const PROBLEMS = [
   ],
   "asked": [],
   "solution": "import sys, bisect\nt=list(map(int,sys.stdin.read().split())); n=t[0]\njobs=sorted((t[2+3*i],t[1+3*i],t[3+3*i]) for i in range(n))\nends=[e for e,_,_ in jobs]; best=[0]*(n+1)\nfor i,(e,s,p) in enumerate(jobs):\n    j=bisect.bisect_right(ends,s,0,i)\n    best[i+1]=max(best[i],p+best[j])\nprint(best[n])"
+ },
+ {
+  "id": "average-sales",
+  "title": "Average sales value",
+  "topic": "Maths",
+  "level": "Easy",
+  "statement": "A shop has N items. Each item has a name, a price per unit and a quantity sold. Print the average sales value per item, that is (sum of price × quantity) ÷ N, with exactly two decimal places.",
+  "input": "First line: N. Next N lines: name, price and quantity.",
+  "output": "The average, with two decimal places.",
+  "constraints": "1 ≤ N ≤ 1000; 0 ≤ price ≤ 10^4; 0 ≤ quantity ≤ 10^4.",
+  "hint": "Add price × quantity for every item, divide by N using floating-point division, and print with two decimals.",
+  "samples": [
+   {
+    "in": "3\napple 1.0 5\norange 10.0 5\nkiwi 10.0 2",
+    "out": "25.00"
+   },
+   {
+    "in": "2\npen 12.5 4\nbook 40 1",
+    "out": "45.00"
+   }
+  ],
+  "asked": [
+   {
+    "company": "tcs-nqt",
+    "sources": [
+     "https://github.com/Arjunpolen/TCS-NQT-PYQ-QUESTIONS"
+    ],
+    "when": "26 Apr 2024"
+   }
+  ],
+  "solution": "import sys\nt=sys.stdin.read().split(); n=int(t[0]); tot=0.0\nfor i in range(n): tot+=float(t[2+3*i])*float(t[3+3*i])\nprint(f\"{tot/n:.2f}\")"
+ },
+ {
+  "id": "interleaved-series",
+  "title": "Nth term of two mixed series",
+  "topic": "Maths",
+  "level": "Easy",
+  "statement": "Two series are mixed term by term: the natural numbers 1, 2, 3, … and the squares 1, 4, 9, …, giving 1, 1, 2, 4, 3, 9, 4, 16, … Print the Nth term of the mixed series.",
+  "input": "One line: N.",
+  "output": "The Nth term.",
+  "constraints": "1 ≤ N ≤ 10^9.",
+  "hint": "Odd positions hold the natural numbers and even positions the squares: for odd N the term is (N + 1) / 2, for even N it is (N / 2)².",
+  "samples": [
+   {
+    "in": "7",
+    "out": "4"
+   },
+   {
+    "in": "8",
+    "out": "16"
+   },
+   {
+    "in": "1",
+    "out": "1"
+   }
+  ],
+  "asked": [
+   {
+    "company": "tcs-nqt",
+    "sources": [
+     "https://github.com/Arjunpolen/TCS-NQT-PYQ-QUESTIONS"
+    ],
+    "when": "26 Apr 2024"
+   }
+  ],
+  "solution": "n=int(input()); print((n+1)//2 if n%2 else (n//2)**2)"
+ },
+ {
+  "id": "bubble-sort",
+  "title": "Sort with bubble sort",
+  "topic": "Sorting and searching",
+  "level": "Easy",
+  "statement": "Sort N integers in ascending order using bubble sort (compare neighbours and swap them when they are out of order), and print the sorted list. Also print how many swaps were made.",
+  "input": "First line: N. Second line: N integers.",
+  "output": "First line: the sorted numbers. Second line: the number of swaps.",
+  "constraints": "1 ≤ N ≤ 1000.",
+  "hint": "Repeat passes over the list, swapping neighbours that are out of order and counting the swaps; stop when a pass makes no swap.",
+  "samples": [
+   {
+    "in": "5\n64 25 12 22 11",
+    "out": "11 12 22 25 64\n9"
+   },
+   {
+    "in": "4\n1 2 3 4",
+    "out": "1 2 3 4\n0"
+   }
+  ],
+  "asked": [
+   {
+    "company": "tcs-nqt",
+    "sources": [
+     "https://github.com/Arjunpolen/TCS-NQT-PYQ-QUESTIONS"
+    ],
+    "when": "3 May 2024"
+   }
+  ],
+  "solution": "n=int(input()); a=list(map(int,input().split())); sw=0\nfor i in range(n-1):\n    done=True\n    for j in range(n-1-i):\n        if a[j]>a[j+1]: a[j],a[j+1]=a[j+1],a[j]; sw+=1; done=False\n    if done: break\nprint(*a); print(sw)"
+ },
+ {
+  "id": "prime-check",
+  "title": "Is the number prime?",
+  "topic": "Maths",
+  "level": "Easy",
+  "statement": "Print YES if N is a prime number and NO otherwise (1 is not prime).",
+  "input": "One line: N.",
+  "output": "YES or NO.",
+  "constraints": "1 ≤ N ≤ 10^12.",
+  "hint": "Try dividing by every number from 2 up to √N; if none divides N (and N > 1), it is prime.",
+  "samples": [
+   {
+    "in": "17",
+    "out": "YES"
+   },
+   {
+    "in": "1",
+    "out": "NO"
+   },
+   {
+    "in": "91",
+    "out": "NO"
+   }
+  ],
+  "asked": [
+   {
+    "company": "tcs-nqt",
+    "sources": [
+     "https://github.com/Arjunpolen/TCS-NQT-PYQ-QUESTIONS"
+    ],
+    "when": "8 May 2024"
+   }
+  ],
+  "solution": "n=int(input()); ok=n>1; d=2\nwhile ok and d*d<=n:\n    if n%d==0: ok=False\n    d+=1\nprint('YES' if ok else 'NO')"
+ },
+ {
+  "id": "remove-duplicates",
+  "title": "Remove duplicates, keep the order",
+  "topic": "Arrays",
+  "level": "Easy",
+  "statement": "Print the elements of the array without duplicates, keeping each value where it first appeared.",
+  "input": "First line: N. Second line: N integers.",
+  "output": "The unique values in order of first appearance.",
+  "constraints": "1 ≤ N ≤ 10^5.",
+  "hint": "Keep a set of values already printed; print a value only the first time you meet it.",
+  "samples": [
+   {
+    "in": "7\n1 3 2 1 4 3 5",
+    "out": "1 3 2 4 5"
+   },
+   {
+    "in": "4\n9 9 9 9",
+    "out": "9"
+   }
+  ],
+  "asked": [
+   {
+    "company": "tcs-nqt",
+    "sources": [
+     "https://github.com/Arjunpolen/TCS-NQT-PYQ-QUESTIONS"
+    ],
+    "when": "9 May 2024"
+   }
+  ],
+  "solution": "n=int(input()); seen=set(); out=[]\nfor x in input().split():\n    if x not in seen: seen.add(x); out.append(x)\nprint(*out)"
+ },
+ {
+  "id": "fibonacci-nth-sum",
+  "title": "Nth Fibonacci number and the sum so far",
+  "topic": "Maths",
+  "level": "Easy",
+  "statement": "With F(1) = F(2) = 1 and F(n) = F(n − 1) + F(n − 2), print F(N) and the sum F(1) + F(2) + … + F(N), separated by a space.",
+  "input": "One line: N.",
+  "output": "F(N) and the sum of the first N terms.",
+  "constraints": "1 ≤ N ≤ 90.",
+  "hint": "Walk through the series with two variables, adding each term to a running total.",
+  "samples": [
+   {
+    "in": "7",
+    "out": "13 33"
+   },
+   {
+    "in": "10",
+    "out": "55 143"
+   },
+   {
+    "in": "1",
+    "out": "1 1"
+   }
+  ],
+  "asked": [
+   {
+    "company": "tcs-nqt",
+    "sources": [
+     "https://github.com/Arjunpolen/TCS-NQT-PYQ-QUESTIONS"
+    ],
+    "when": "29 Apr and 14 May 2024"
+   }
+  ],
+  "solution": "n=int(input()); a,b=1,1; s=0\nfor i in range(n):\n    s+=a; last=a; a,b=b,a+b\nprint(last, s)"
+ },
+ {
+  "id": "number-triangle",
+  "title": "Number triangle pattern",
+  "topic": "Maths",
+  "level": "Easy",
+  "statement": "Print N rows: row i holds the numbers 1 to i separated by spaces.",
+  "input": "One line: N.",
+  "output": "The N rows of the triangle.",
+  "constraints": "1 ≤ N ≤ 50.",
+  "hint": "An outer loop over the rows and an inner loop printing 1 to the row number.",
+  "samples": [
+   {
+    "in": "4",
+    "out": "1\n1 2\n1 2 3\n1 2 3 4"
+   },
+   {
+    "in": "1",
+    "out": "1"
+   }
+  ],
+  "asked": [
+   {
+    "company": "tcs-nqt",
+    "sources": [
+     "https://github.com/Arjunpolen/TCS-NQT-PYQ-QUESTIONS"
+    ],
+    "when": "14 May 2024"
+   }
+  ],
+  "solution": "n=int(input())\nfor i in range(1,n+1): print(*range(1,i+1))"
+ },
+ {
+  "id": "closest-multiple",
+  "title": "Closest multiple of Y",
+  "topic": "Maths",
+  "level": "Easy",
+  "statement": "Print the multiple of Y that is closest to X. If two multiples are equally close, print the larger one.",
+  "input": "First line: X. Second line: Y.",
+  "output": "The closest multiple of Y.",
+  "constraints": "−10^5 < X < 10^5; 1 ≤ Y ≤ 10^5.",
+  "hint": "The candidates are the multiple just below X, ⌊X/Y⌋ × Y, and the next one up; compare their distances from X (use floor division that rounds down for negative X).",
+  "samples": [
+   {
+    "in": "15\n4",
+    "out": "16"
+   },
+   {
+    "in": "14\n4",
+    "out": "16"
+   },
+   {
+    "in": "-7\n5",
+    "out": "-5"
+   }
+  ],
+  "asked": [
+   {
+    "company": "tcs-nqt",
+    "sources": [
+     "https://github.com/Arjunpolen/TCS-NQT-PYQ-QUESTIONS"
+    ],
+    "when": "8 May 2024"
+   }
+  ],
+  "solution": "x=int(input()); y=int(input()); lo=(x//y)*y; hi=lo+y\nprint(hi if hi-x<=x-lo else lo)"
+ },
+ {
+  "id": "password-encrypt",
+  "title": "Check a password, then encrypt it",
+  "topic": "Strings",
+  "level": "Medium",
+  "statement": "A password is valid if it has at least 8 characters, a digit, an uppercase letter, a lowercase letter and a special character (anything that is not a letter or digit). If it is not valid, print Error!. Otherwise shift every letter and digit forward by N places, wrapping around (Z → A, z → a, 9 → 0), leave other characters as they are, and print the result.",
+  "input": "First line: the password. Second line: N.",
+  "output": "The encrypted password, or Error!",
+  "constraints": "1 ≤ length ≤ 100; 1 ≤ N ≤ 25; no spaces.",
+  "hint": "Check each rule with a flag while scanning the string. To shift a letter, work with its position in the alphabet modulo 26; for a digit, modulo 10.",
+  "samples": [
+   {
+    "in": "T@nuJ@in13\n2",
+    "out": "V@pwL@kp35"
+   },
+   {
+    "in": "password1\n3",
+    "out": "Error!"
+   },
+   {
+    "in": "Ab#12345\n25",
+    "out": "Za#67890"
+   }
+  ],
+  "asked": [
+   {
+    "company": "tcs-nqt",
+    "sources": [
+     "https://github.com/Arjunpolen/TCS-NQT-PYQ-QUESTIONS"
+    ],
+    "when": "8 May 2024"
+   }
+  ],
+  "solution": "s=input().strip(); n=int(input())\nok=len(s)>=8 and any(c.isdigit() for c in s) and any(c.isupper() for c in s) and any(c.islower() for c in s) and any(not c.isalnum() for c in s)\nif not ok: print('Error!')\nelse:\n    out=''\n    for c in s:\n        if c.isupper(): out+=chr((ord(c)-65+n)%26+65)\n        elif c.islower(): out+=chr((ord(c)-97+n)%26+97)\n        elif c.isdigit(): out+=chr((ord(c)-48+n)%10+48)\n        else: out+=c\n    print(out)"
+ },
+ {
+  "id": "distinct-subarray-or",
+  "title": "Distinct OR values of subarrays",
+  "topic": "Bits",
+  "level": "Hard",
+  "statement": "For every contiguous subarray, take the bitwise OR of its elements. How many different values do you get?",
+  "input": "First line: N. Second line: N integers.",
+  "output": "The number of distinct OR values.",
+  "constraints": "1 ≤ N ≤ 10^5; 0 ≤ values ≤ 10^9.",
+  "hint": "Keep the set of OR values of subarrays that end at the current element. Extending them by the next element can only add bits, so the set never has more than about 30 values; add each set to a global set.",
+  "samples": [
+   {
+    "in": "4\n1 2 3 2",
+    "out": "3"
+   },
+   {
+    "in": "3\n1 2 4",
+    "out": "6"
+   },
+   {
+    "in": "3\n0 0 0",
+    "out": "1"
+   }
+  ],
+  "asked": [
+   {
+    "company": "tcs-nqt",
+    "sources": [
+     "https://github.com/Arjunpolen/TCS-NQT-PYQ-QUESTIONS"
+    ],
+    "when": "29 Apr 2024"
+   }
+  ],
+  "solution": "n=int(input()); a=list(map(int,input().split())); cur=set(); allv=set()\nfor x in a:\n    cur={x|v for v in cur}|{x}; allv|=cur\nprint(len(allv))"
+ },
+ {
+  "id": "sort-012",
+  "title": "Sort 0s, 1s and 2s in one pass",
+  "topic": "Sorting and searching",
+  "level": "Medium",
+  "statement": "The array holds only 0s, 1s and 2s. Sort it in a single pass without a sorting function (all 0s, then 1s, then 2s) and print it.",
+  "input": "First line: N. Second line: N values (0, 1 or 2).",
+  "output": "The sorted array.",
+  "constraints": "1 ≤ N ≤ 10^5.",
+  "hint": "Keep three pointers: low (next place for a 0), mid (current) and high (next place for a 2). Swap a 0 to low, skip a 1, swap a 2 to high (without moving mid).",
+  "samples": [
+   {
+    "in": "6\n0 1 2 1 0 2",
+    "out": "0 0 1 1 2 2"
+   },
+   {
+    "in": "5\n2 2 1 0 0",
+    "out": "0 0 1 2 2"
+   }
+  ],
+  "asked": [
+   {
+    "company": "tcs-nqt",
+    "sources": [
+     "https://github.com/Arjunpolen/TCS-NQT-PYQ-QUESTIONS"
+    ],
+    "when": "2026"
+   }
+  ],
+  "solution": "n=int(input()); a=list(map(int,input().split())); lo=mid=0; hi=n-1\nwhile mid<=hi:\n    if a[mid]==0: a[lo],a[mid]=a[mid],a[lo]; lo+=1; mid+=1\n    elif a[mid]==1: mid+=1\n    else: a[mid],a[hi]=a[hi],a[mid]; hi-=1\nprint(*a)"
  }
 ];

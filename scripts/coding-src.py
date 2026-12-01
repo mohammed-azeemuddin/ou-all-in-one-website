@@ -33,6 +33,7 @@ S = {
     'lti_lc': 'https://leetcode.com/discuss/post/8495039/ltimindtree-interview-experience-2025-ba-bles/',
     'lti_fp': 'https://faceprep.in/article/mindtree-placement-papers-with-solutions-for-mindtree-online-test/',
     'lti_ci': 'https://www.crackinterviewai.in/blog/ltimindtree-interview-questions-freshers',
+    'tcs_gh': 'https://github.com/Arjunpolen/TCS-NQT-PYQ-QUESTIONS',
     'inf_sp_29': 'Candidate posts (r/infosys) after the SP/DSE in-person coding round, 29 Nov 2026 (shared by the site owner)',
     'inf_sp_22': 'Candidate posts after the SP/DSE coding rounds of 22 Nov 2026, incl. KLU Bachupally morning shift (shared by the site owner)',
     'inf_sp_old': 'Infosys SP & DSE Java coding practice set (shared by the site owner)',
@@ -79,7 +80,7 @@ add(id='move-zeros', title='Move zeros to the end', topic='Arrays', level='Easy'
     constraints='1 ≤ N ≤ 10^5.',
     samples=['6\n0 1 0 3 12 0', '3\n0 0 5'],
     hint='Copy non-zero values forward with a write pointer, then fill the rest with zeros.',
-    asked=[('hcltech', None, S['hcl_hy']), ('deloitte', None, S['del_lc'])],
+    asked=[('tcs-nqt', '2026', S['tcs_gh']), ('hcltech', None, S['hcl_hy']), ('deloitte', None, S['del_lc'])],
     solution='''n=int(input()); a=list(map(int,input().split()))
 b=[x for x in a if x]; print(*(b+[0]*(n-len(b))))''')
 
@@ -204,7 +205,7 @@ add(id='subarray-sum-k', title='Subarrays with sum K', topic='Arrays', level='Me
     constraints='1 ≤ N ≤ 10^5.',
     samples=['5\n1 2 3 -2 2\n3', '3\n1 1 1\n2'],
     hint='Use prefix sums and a dictionary counting how often each prefix sum has appeared.',
-    asked=[('hcltech', None, S['hcl_hy'])],
+    asked=[('tcs-nqt', '26 Apr and 6 May 2024', S['tcs_gh']), ('hcltech', None, S['hcl_hy'])],
     solution='''n=int(input()); a=list(map(int,input().split())); k=int(input())
 from collections import defaultdict
 seen=defaultdict(int); seen[0]=1; s=c=0
@@ -382,7 +383,7 @@ add(id='first-unique-char', title='First non-repeating character', topic='String
     constraints='1 ≤ length ≤ 10^5.',
     samples=['swiss', 'aabb'],
     hint='Count every character first, then scan again from the left.',
-    asked=[('wipro-elite-nth', None, S['wip_fp']), ('infosys', '2021–25', S['inf_cm']), ('accenture', None, S['acc_pp'])],
+    asked=[('tcs-nqt', '6 May 2024', S['tcs_gh']), ('wipro-elite-nth', None, S['wip_fp']), ('infosys', '2021–25', S['inf_cm']), ('accenture', None, S['acc_pp'])],
     solution='''s=input().strip(); from collections import Counter
 c=Counter(s); print(next((ch for ch in s if c[ch]==1),-1))''')
 
@@ -1336,20 +1337,6 @@ for r in range(1,R+1):
         else: w[r][c]=(w[r-1][c]+w[r][c-1]+w[r-1][c-1])%M
 print(w[R][C])''')
 
-add(id='subarrays-sum-k', title='Count subarrays with sum K', topic='Arrays', level='Medium',
-    statement='Count the contiguous subarrays (one or more neighbouring elements) whose sum is exactly K. Values may be negative.',
-    input='First line: N and K. Second line: N integers.', output='The number of subarrays.',
-    constraints='1 ≤ N ≤ 10^5; −10^4 ≤ values ≤ 10^4; |K| ≤ 10^9.',
-    samples=['5 5\n1 2 3 4 -2', '4 0\n1 -1 1 -1', '3 7\n1 2 3'],
-    hint='Keep a running prefix sum and a count of how many times each prefix sum has appeared (starting with 0 once). At each element add the count of prefix sums equal to current − K.',
-    asked=[],
-    solution='''import sys
-t=list(map(int,sys.stdin.read().split())); n,k=t[0],t[1]; a=t[2:2+n]
-seen={0:1}; s=0; c=0
-for x in a:
-    s+=x; c+=seen.get(s-k,0); seen[s]=seen.get(s,0)+1
-print(c)''')
-
 add(id='weighted-jobs', title='Most profitable set of jobs', topic='Dynamic programming', level='Hard',
     statement='N jobs each have a start time, an end time and a profit. Choose jobs that do not overlap (a job ending at time t allows another to start at t) to make the total profit as large as possible.',
     input='First line: N. Next N lines: start, end and profit.', output='The largest total profit.',
@@ -1365,6 +1352,148 @@ for i,(e,s,p) in enumerate(jobs):
     j=bisect.bisect_right(ends,s,0,i)
     best[i+1]=max(best[i],p+best[j])
 print(best[n])''')
+
+# ---------------- TCS NQT coding questions reported from 2024 and 2026 drives ----------------
+# From the dated entries in the public Arjunpolen/TCS-NQT-PYQ-QUESTIONS collection, rewritten in our
+# own words with our own examples (where a reported example was inconsistent, the rule is fixed clearly).
+TCS24 = lambda when: ('tcs-nqt', when, S['tcs_gh'])
+add(id='average-sales', title='Average sales value', topic='Maths', level='Easy',
+    statement='A shop has N items. Each item has a name, a price per unit and a quantity sold. Print the average sales value per item, that is (sum of price × quantity) ÷ N, with exactly two decimal places.',
+    input='First line: N. Next N lines: name, price and quantity.', output='The average, with two decimal places.',
+    constraints='1 ≤ N ≤ 1000; 0 ≤ price ≤ 10^4; 0 ≤ quantity ≤ 10^4.',
+    samples=['3\napple 1.0 5\norange 10.0 5\nkiwi 10.0 2', '2\npen 12.5 4\nbook 40 1'],
+    hint='Add price × quantity for every item, divide by N using floating-point division, and print with two decimals.',
+    asked=[TCS24('26 Apr 2024')],
+    solution='''import sys
+t=sys.stdin.read().split(); n=int(t[0]); tot=0.0
+for i in range(n): tot+=float(t[2+3*i])*float(t[3+3*i])
+print(f"{tot/n:.2f}")''')
+
+add(id='interleaved-series', title='Nth term of two mixed series', topic='Maths', level='Easy',
+    statement='Two series are mixed term by term: the natural numbers 1, 2, 3, … and the squares 1, 4, 9, …, giving 1, 1, 2, 4, 3, 9, 4, 16, … Print the Nth term of the mixed series.',
+    input='One line: N.', output='The Nth term.',
+    constraints='1 ≤ N ≤ 10^9.',
+    samples=['7', '8', '1'],
+    hint='Odd positions hold the natural numbers and even positions the squares: for odd N the term is (N + 1) / 2, for even N it is (N / 2)².',
+    asked=[TCS24('26 Apr 2024')],
+    solution='''n=int(input()); print((n+1)//2 if n%2 else (n//2)**2)''')
+
+add(id='bubble-sort', title='Sort with bubble sort', topic='Sorting and searching', level='Easy',
+    statement='Sort N integers in ascending order using bubble sort (compare neighbours and swap them when they are out of order), and print the sorted list. Also print how many swaps were made.',
+    input='First line: N. Second line: N integers.', output='First line: the sorted numbers. Second line: the number of swaps.',
+    constraints='1 ≤ N ≤ 1000.',
+    samples=['5\n64 25 12 22 11', '4\n1 2 3 4'],
+    hint='Repeat passes over the list, swapping neighbours that are out of order and counting the swaps; stop when a pass makes no swap.',
+    asked=[TCS24('3 May 2024')],
+    solution='''n=int(input()); a=list(map(int,input().split())); sw=0
+for i in range(n-1):
+    done=True
+    for j in range(n-1-i):
+        if a[j]>a[j+1]: a[j],a[j+1]=a[j+1],a[j]; sw+=1; done=False
+    if done: break
+print(*a); print(sw)''')
+
+add(id='prime-check', title='Is the number prime?', topic='Maths', level='Easy',
+    statement='Print YES if N is a prime number and NO otherwise (1 is not prime).',
+    input='One line: N.', output='YES or NO.',
+    constraints='1 ≤ N ≤ 10^12.',
+    samples=['17', '1', '91'],
+    hint='Try dividing by every number from 2 up to √N; if none divides N (and N > 1), it is prime.',
+    asked=[TCS24('8 May 2024')],
+    solution='''n=int(input()); ok=n>1; d=2
+while ok and d*d<=n:
+    if n%d==0: ok=False
+    d+=1
+print('YES' if ok else 'NO')''')
+
+add(id='remove-duplicates', title='Remove duplicates, keep the order', topic='Arrays', level='Easy',
+    statement='Print the elements of the array without duplicates, keeping each value where it first appeared.',
+    input='First line: N. Second line: N integers.', output='The unique values in order of first appearance.',
+    constraints='1 ≤ N ≤ 10^5.',
+    samples=['7\n1 3 2 1 4 3 5', '4\n9 9 9 9'],
+    hint='Keep a set of values already printed; print a value only the first time you meet it.',
+    asked=[TCS24('9 May 2024')],
+    solution='''n=int(input()); seen=set(); out=[]
+for x in input().split():
+    if x not in seen: seen.add(x); out.append(x)
+print(*out)''')
+
+add(id='fibonacci-nth-sum', title='Nth Fibonacci number and the sum so far', topic='Maths', level='Easy',
+    statement='With F(1) = F(2) = 1 and F(n) = F(n − 1) + F(n − 2), print F(N) and the sum F(1) + F(2) + … + F(N), separated by a space.',
+    input='One line: N.', output='F(N) and the sum of the first N terms.',
+    constraints='1 ≤ N ≤ 90.',
+    samples=['7', '10', '1'],
+    hint='Walk through the series with two variables, adding each term to a running total.',
+    asked=[TCS24('29 Apr and 14 May 2024')],
+    solution='''n=int(input()); a,b=1,1; s=0
+for i in range(n):
+    s+=a; last=a; a,b=b,a+b
+print(last, s)''')
+
+add(id='number-triangle', title='Number triangle pattern', topic='Maths', level='Easy',
+    statement='Print N rows: row i holds the numbers 1 to i separated by spaces.',
+    input='One line: N.', output='The N rows of the triangle.',
+    constraints='1 ≤ N ≤ 50.',
+    samples=['4', '1'],
+    hint='An outer loop over the rows and an inner loop printing 1 to the row number.',
+    asked=[TCS24('14 May 2024')],
+    solution='''n=int(input())
+for i in range(1,n+1): print(*range(1,i+1))''')
+
+add(id='closest-multiple', title='Closest multiple of Y', topic='Maths', level='Easy',
+    statement='Print the multiple of Y that is closest to X. If two multiples are equally close, print the larger one.',
+    input='First line: X. Second line: Y.', output='The closest multiple of Y.',
+    constraints='−10^5 < X < 10^5; 1 ≤ Y ≤ 10^5.',
+    samples=['15\n4', '14\n4', '-7\n5'],
+    hint='The candidates are the multiple just below X, ⌊X/Y⌋ × Y, and the next one up; compare their distances from X (use floor division that rounds down for negative X).',
+    asked=[TCS24('8 May 2024')],
+    solution='''x=int(input()); y=int(input()); lo=(x//y)*y; hi=lo+y
+print(hi if hi-x<=x-lo else lo)''')
+
+add(id='password-encrypt', title='Check a password, then encrypt it', topic='Strings', level='Medium',
+    statement='A password is valid if it has at least 8 characters, a digit, an uppercase letter, a lowercase letter and a special character (anything that is not a letter or digit). If it is not valid, print Error!. Otherwise shift every letter and digit forward by N places, wrapping around (Z → A, z → a, 9 → 0), leave other characters as they are, and print the result.',
+    input='First line: the password. Second line: N.', output='The encrypted password, or Error!',
+    constraints='1 ≤ length ≤ 100; 1 ≤ N ≤ 25; no spaces.',
+    samples=['T@nuJ@in13\n2', 'password1\n3', 'Ab#12345\n25'],
+    hint='Check each rule with a flag while scanning the string. To shift a letter, work with its position in the alphabet modulo 26; for a digit, modulo 10.',
+    asked=[TCS24('8 May 2024')],
+    solution='''s=input().strip(); n=int(input())
+ok=len(s)>=8 and any(c.isdigit() for c in s) and any(c.isupper() for c in s) and any(c.islower() for c in s) and any(not c.isalnum() for c in s)
+if not ok: print('Error!')
+else:
+    out=''
+    for c in s:
+        if c.isupper(): out+=chr((ord(c)-65+n)%26+65)
+        elif c.islower(): out+=chr((ord(c)-97+n)%26+97)
+        elif c.isdigit(): out+=chr((ord(c)-48+n)%10+48)
+        else: out+=c
+    print(out)''')
+
+add(id='distinct-subarray-or', title='Distinct OR values of subarrays', topic='Bits', level='Hard',
+    statement='For every contiguous subarray, take the bitwise OR of its elements. How many different values do you get?',
+    input='First line: N. Second line: N integers.', output='The number of distinct OR values.',
+    constraints='1 ≤ N ≤ 10^5; 0 ≤ values ≤ 10^9.',
+    samples=['4\n1 2 3 2', '3\n1 2 4', '3\n0 0 0'],
+    hint='Keep the set of OR values of subarrays that end at the current element. Extending them by the next element can only add bits, so the set never has more than about 30 values; add each set to a global set.',
+    asked=[TCS24('29 Apr 2024')],
+    solution='''n=int(input()); a=list(map(int,input().split())); cur=set(); allv=set()
+for x in a:
+    cur={x|v for v in cur}|{x}; allv|=cur
+print(len(allv))''')
+
+add(id='sort-012', title='Sort 0s, 1s and 2s in one pass', topic='Sorting and searching', level='Medium',
+    statement='The array holds only 0s, 1s and 2s. Sort it in a single pass without a sorting function (all 0s, then 1s, then 2s) and print it.',
+    input='First line: N. Second line: N values (0, 1 or 2).', output='The sorted array.',
+    constraints='1 ≤ N ≤ 10^5.',
+    samples=['6\n0 1 2 1 0 2', '5\n2 2 1 0 0'],
+    hint='Keep three pointers: low (next place for a 0), mid (current) and high (next place for a 2). Swap a 0 to low, skip a 1, swap a 2 to high (without moving mid).',
+    asked=[TCS24('2026')],
+    solution='''n=int(input()); a=list(map(int,input().split())); lo=mid=0; hi=n-1
+while mid<=hi:
+    if a[mid]==0: a[lo],a[mid]=a[mid],a[lo]; lo+=1; mid+=1
+    elif a[mid]==1: mid+=1
+    else: a[mid],a[hi]=a[hi],a[mid]; hi-=1
+print(*a)''')
 
 def run(sol, text):
     out = io.StringIO()

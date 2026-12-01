@@ -307,7 +307,24 @@ def b_grid():
 
 def b_subk():
     n = R.randint(1, 8); a = arr(n, -3, 3); k = R.randint(-4, 4)
-    return f'{n} {k}\n{j(a)}', sum(1 for i in range(n) for e in range(i + 1, n + 1) if sum(a[i:e]) == k)
+    return f'{n}\n{j(a)}\n{k}', sum(1 for i in range(n) for e in range(i + 1, n + 1) if sum(a[i:e]) == k)
+
+def b_or():
+    n = R.randint(1, 7); a = arr(n, 0, 20)
+    vals = set()
+    for i in range(n):
+        v = 0
+        for e in range(i, n): v |= a[e]; vals.add(v)
+    return f'{n}\n{j(a)}', len(vals)
+
+def b_closest():
+    x = R.randint(-60, 60); y = R.randint(1, 12)
+    best = min((m for m in range(-200, 201) if m % y == 0), key=lambda m: (abs(m - x), -m))
+    return f'{x}\n{y}', best
+
+def b_sort012():
+    n = R.randint(1, 9); a = arr(n, 0, 2)
+    return f'{n}\n{j(a)}', j(sorted(a))
 
 def b_jobs():
     n = R.randint(1, 7); js = []
@@ -328,7 +345,7 @@ CHECKS = {
     'same-digit-base': b_base, 'vacation-days': b_vacation, 'terrain-digging': b_terrain, 'mountain-array': b_mountain,
     'gym-tired': b_gym, 'heroes-villains': b_heroes,
     'date-after-days': b_date, 'stock-k-trades': b_stock, 'railway-platforms': b_platforms, 'grid-paths-blocked': b_grid,
-    'subarrays-sum-k': b_subk, 'weighted-jobs': b_jobs,
+    'subarray-sum-k': b_subk, 'distinct-subarray-or': b_or, 'closest-multiple': b_closest, 'sort-012': b_sort012, 'weighted-jobs': b_jobs,
 }
 bad = 0
 for pid, gen in CHECKS.items():
