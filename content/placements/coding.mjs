@@ -1967,5 +1967,1067 @@ export const PROBLEMS = [
    }
   ],
   "solution": "n=int(input()); print('Buzz' if n%10==7 or n%7==0 else 'Not Buzz')"
+ },
+ {
+  "id": "clothes-on-rope",
+  "title": "Clothes on a rope",
+  "topic": "Greedy",
+  "level": "Easy",
+  "statement": "A rope is L units long and you have N clothes; cloth i is A[i] units wide. Clothes hang side by side, and each cloth needs a clip at both ends, but two neighbouring clothes share the clip between them, so K clothes need K + 1 clips. Every clip also takes 1 unit of rope. What is the largest number of clothes you can hang?",
+  "input": "First line: N and L. Second line: N widths.",
+  "output": "The largest number of clothes that fit.",
+  "constraints": "1 ≤ N ≤ 10^5; 1 ≤ L, A[i] ≤ 10^9.",
+  "hint": "K clothes use (sum of their widths) + K + 1 units of rope. To fit as many as possible, take the narrowest clothes first and stop when the next one does not fit.",
+  "samples": [
+   {
+    "in": "5 10\n2 3 5 4 6",
+    "out": "2"
+   },
+   {
+    "in": "4 12\n4 3 2 1",
+    "out": "3"
+   },
+   {
+    "in": "3 4\n3 5 6",
+    "out": "0"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate posts (r/infosys) after the SP/DSE in-person coding round, 29 Nov 2026 (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 29 Nov 2026"
+   }
+  ],
+  "solution": "import sys\nd=list(map(int,sys.stdin.read().split())); n,L=d[0],d[1]; a=sorted(d[2:2+n])\nused=0; k=0\nfor x in a:\n    if used+x+(k+2)<=L: used+=x; k+=1\n    else: break\nprint(k)"
+ },
+ {
+  "id": "hallway-tiling",
+  "title": "Hallway tiling",
+  "topic": "Dynamic programming",
+  "level": "Medium",
+  "statement": "A hallway is L metres long. You cover it, end to end, with tiles 1 metre and 3 metres long. Every 3-metre tile must have a 1-metre tile right next to it (just before it or just after it). Count the different tile sequences, modulo 10^9 + 7. For L = 5 there are 4: [1, 1, 1, 1, 1], [1, 1, 3], [1, 3, 1] and [3, 1, 1].",
+  "input": "One line: L.",
+  "output": "The number of valid tile sequences modulo 10^9 + 7.",
+  "constraints": "1 ≤ L ≤ 10^6.",
+  "hint": "Build the row left to right and remember what the last tile is: a 1, a 3 that already has a 1 before it, or a 3 that still needs a 1 after it. A 3 may not follow a 3 that is still waiting for its 1, and the row may not end with one.",
+  "samples": [
+   {
+    "in": "4",
+    "out": "3"
+   },
+   {
+    "in": "5",
+    "out": "4"
+   },
+   {
+    "in": "7",
+    "out": "7"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate posts (r/infosys) after the SP/DSE in-person coding round, 29 Nov 2026 (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 29 Nov 2026"
+   }
+  ],
+  "solution": "import sys\nL=int(sys.stdin.read().split()[0]); M=10**9+7\none=[0]*(L+1); ok=[0]*(L+1); need=[0]*(L+1)\nfor i in range(1,L+1):\n    one[i]=1 if i==1 else (one[i-1]+ok[i-1]+need[i-1])%M\n    if i>3: ok[i]=one[i-3]; need[i]=ok[i-3]\n    elif i==3: need[i]=1\nprint((one[L]+ok[L])%M)"
+ },
+ {
+  "id": "birdsong-subsequences",
+  "title": "Birdsong recordings",
+  "topic": "Dynamic programming",
+  "level": "Hard",
+  "statement": "A bird sings the notes of a string S, one note after another. You record exactly M of the notes, keeping their order. Between two recorded notes you may skip at most G notes, and two recorded notes in a row must be different letters. Count the ways to choose which M notes to record, modulo 10^9 + 7.",
+  "input": "First line: S. Second line: M. Third line: G.",
+  "output": "The number of ways modulo 10^9 + 7.",
+  "constraints": "1 ≤ M ≤ |S| ≤ 2000; 0 ≤ G ≤ |S|; S has lowercase letters.",
+  "hint": "Let ways[j][i] be the number of ways to record j notes ending at position i. It is the sum of ways[j − 1][p] for p from i − G − 1 to i − 1, minus the p where S[p] equals S[i]. Prefix sums (one overall, one per letter) make each step O(1), so the whole count is O(M·|S|).",
+  "samples": [
+   {
+    "in": "abca\n3\n1",
+    "out": "4"
+   },
+   {
+    "in": "aab\n2\n0",
+    "out": "1"
+   },
+   {
+    "in": "banana\n3\n1",
+    "out": "5"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate posts (r/infosys) after the SP/DSE in-person coding round, 29 Nov 2026 (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 29 Nov 2026"
+   }
+  ],
+  "solution": "import sys\nt=sys.stdin.read().split(); s=t[0]; m=int(t[1]); g=int(t[2]); n=len(s); MOD=10**9+7\ndp=[1]*n\nfor _ in range(m-1):\n    pre=[0]*(n+1)\n    for i in range(n): pre[i+1]=pre[i]+dp[i]\n    cp={}\n    for c in set(s):\n        a=[0]*(n+1)\n        for i in range(n): a[i+1]=a[i]+(dp[i] if s[i]==c else 0)\n        cp[c]=a\n    nd=[0]*n\n    for i in range(n):\n        lo=max(0,i-g-1)\n        nd[i]=(pre[i]-pre[lo]-(cp[s[i]][i]-cp[s[i]][lo]))%MOD\n    dp=nd\nprint(sum(dp)%MOD)"
+ },
+ {
+  "id": "paper-folding",
+  "title": "Minimum cost paper folding",
+  "topic": "Dynamic programming",
+  "level": "Hard",
+  "statement": "A strip of paper has N squares in a row; square i weighs W[i]. You fold it along a line between two squares: the shorter side is lifted and laid over the longer side (if both sides are equal, the left side is lifted). A fold costs the total weight of the lifted side, and each square of the longer side then carries the weight that landed on it. Keep folding until the paper is a single stack one square wide. Print the minimum total cost.",
+  "input": "First line: N. Second line: N weights.",
+  "output": "The minimum total folding cost.",
+  "constraints": "1 ≤ N ≤ 14; 1 ≤ W[i] ≤ 1000.",
+  "hint": "Each fold leaves a shorter strip of stacked weights, and N is small. Try every fold line, recurse on the strip it leaves, and memoise the answer for each strip of weights you have already solved.",
+  "samples": [
+   {
+    "in": "2\n3 5",
+    "out": "3"
+   },
+   {
+    "in": "3\n1 2 3",
+    "out": "4"
+   },
+   {
+    "in": "4\n4 1 1 4",
+    "out": "7"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate posts (r/infosys) after the SP/DSE in-person coding round, 29 Nov 2026 (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 29 Nov 2026"
+   }
+  ],
+  "solution": "import sys\nfrom functools import lru_cache\nt=list(map(int,sys.stdin.read().split())); n=t[0]; w=tuple(t[1:1+n])\n@lru_cache(None)\ndef f(w):\n    if len(w)==1: return 0\n    best=None\n    for k in range(1,len(w)):\n        L,R=list(w[:k]),list(w[k:])\n        if len(L)<=len(R):\n            cost=sum(L)\n            for d in range(len(L)): R[d]+=L[len(L)-1-d]\n            rest=tuple(R)\n        else:\n            cost=sum(R)\n            for d in range(len(R)): L[len(L)-1-d]+=R[d]\n            rest=tuple(L)\n        c=cost+f(rest)\n        if best is None or c<best: best=c\n    return best\nprint(f(w))"
+ },
+ {
+  "id": "sandwich-profit",
+  "title": "Maximum profit from sandwiches",
+  "topic": "Greedy",
+  "level": "Easy",
+  "statement": "You have B slices of bread and F fillings. A plain sandwich uses 2 slices and 1 filling and sells for X; a club sandwich uses 3 slices and 2 fillings and sells for Y. Make any number of each so that the total money is as large as possible.",
+  "input": "One line: B F X Y.",
+  "output": "The largest total money.",
+  "constraints": "0 ≤ B, F ≤ 10^6; 1 ≤ X, Y ≤ 10^6.",
+  "hint": "Try every possible number of club sandwiches c, from 0 to min(B/3, F/2). With the bread and fillings left, make as many plain ones as you can, and keep the best total.",
+  "samples": [
+   {
+    "in": "6 4 3 5",
+    "out": "10"
+   },
+   {
+    "in": "10 5 4 7",
+    "out": "20"
+   },
+   {
+    "in": "5 1 10 20",
+    "out": "10"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate posts (r/infosys) after the SP/DSE in-person coding round, 29 Nov 2026 (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 29 Nov 2026"
+   }
+  ],
+  "solution": "import sys\nb,f,x,y=map(int,sys.stdin.read().split()[:4])\nbest=0\nfor c in range(min(b//3,f//2)+1):\n    p=min((b-3*c)//2,f-2*c); best=max(best,p*x+c*y)\nprint(best)"
+ },
+ {
+  "id": "loose-stones",
+  "title": "Loose stones",
+  "topic": "Dynamic programming",
+  "level": "Medium",
+  "statement": "Stones 1 to N lie in a line between the near bank (position 0) and the far bank (position N + 1). In the string S, 0 marks a solid stone and 1 a loose one. You can jump 1 place forward for X coins or 2 places for Y coins, but never past N + 1. If you land on a loose stone you slip back one place and stay there. Find the minimum cost to reach N + 1, or print -1 if it is impossible.",
+  "input": "First line: N. Second line: S. Third line: X and Y.",
+  "output": "The minimum cost, or -1.",
+  "constraints": "1 ≤ N ≤ 10^5; 1 ≤ X, Y ≤ 10^4.",
+  "hint": "A move never takes you backwards past where you started, so find the cheapest cost for positions 0, 1, 2, … in order: from p try both jumps, apply the slip, and update the place you end up.",
+  "samples": [
+   {
+    "in": "3\n010\n1 3",
+    "out": "5"
+   },
+   {
+    "in": "4\n0110\n2 3",
+    "out": "10"
+   },
+   {
+    "in": "2\n11\n1 1",
+    "out": "2"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate posts (r/infosys) after the SP/DSE in-person coding round, 29 Nov 2026 (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 29 Nov 2026"
+   }
+  ],
+  "solution": "import sys\nt=sys.stdin.read().split(); n=int(t[0]); s=t[1]; x=int(t[2]); y=int(t[3])\nINF=float('inf'); d=[INF]*(n+2); d[0]=0\nfor p in range(n+1):\n    if d[p]==INF: continue\n    for step,c in ((1,x),(2,y)):\n        q=p+step\n        if q>n+1: continue\n        if 1<=q<=n and s[q-1]=='1': q-=1\n        if q>p and d[p]+c<d[q]: d[q]=d[p]+c\nprint(d[n+1] if d[n+1]<INF else -1)"
+ },
+ {
+  "id": "common-substrings",
+  "title": "Count common substrings",
+  "topic": "Strings",
+  "level": "Medium",
+  "statement": "Count the pairs (a substring of A, a substring of B) that are equal. Substrings at different positions count separately. For A = aba and B = ab the equal pairs are a–a (twice), b–b and ab–ab, so the answer is 4.",
+  "input": "First line: A. Second line: B.",
+  "output": "The number of equal pairs.",
+  "constraints": "1 ≤ |A|, |B| ≤ 2000; lowercase letters.",
+  "hint": "Let L[i][j] be the length of the longest common piece ending at A[i] and B[j]: L[i − 1][j − 1] + 1 when the letters match, else 0. Each (i, j) adds L[i][j] equal pairs, so add them all up.",
+  "samples": [
+   {
+    "in": "aba\nab",
+    "out": "4"
+   },
+   {
+    "in": "aaa\naa",
+    "out": "8"
+   },
+   {
+    "in": "abc\nxyz",
+    "out": "0"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate posts (r/infosys) after the SP/DSE in-person coding round, 29 Nov 2026 (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 29 Nov 2026"
+   }
+  ],
+  "solution": "import sys\na,b=sys.stdin.read().split()[:2]\nprev=[0]*(len(b)+1); tot=0\nfor i in range(1,len(a)+1):\n    cur=[0]*(len(b)+1)\n    for j in range(1,len(b)+1):\n        if a[i-1]==b[j-1]: cur[j]=prev[j-1]+1; tot+=cur[j]\n    prev=cur\nprint(tot)"
+ },
+ {
+  "id": "cut-the-strips",
+  "title": "Cut the strips",
+  "topic": "Greedy",
+  "level": "Medium",
+  "statement": "You have N strips with the given lengths. You may make at most K cuts in total, each cut splitting one strip into two. Find the largest number of pieces of length exactly L you can end up with.",
+  "input": "First line: N K L. Second line: N strip lengths.",
+  "output": "The largest number of pieces of length L.",
+  "constraints": "1 ≤ N ≤ 10^5; 0 ≤ K ≤ 10^9; 1 ≤ L, lengths ≤ 10^9.",
+  "hint": "Each cut gives one piece of length L, except that a strip whose length is an exact multiple of L gives its last piece free (a strip of exactly L needs no cut at all). Finish those strips first, shortest first, then spend the cuts that are left anywhere.",
+  "samples": [
+   {
+    "in": "3 3 4\n8 4 6",
+    "out": "4"
+   },
+   {
+    "in": "2 1 3\n9 7",
+    "out": "1"
+   },
+   {
+    "in": "4 0 5\n5 10 3 5",
+    "out": "2"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate posts after the SP/DSE coding rounds of 22 Nov 2026, incl. KLU Bachupally morning shift (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 22 Nov 2026"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n,k,L=t[0],t[1],t[2]; a=t[3:3+n]\nmult=sorted(x//L for x in a if x%L==0)\npool=sum(x//L for x in a if x%L)\ntot=0; cuts=k\nfor m in mult:\n    if m-1<=cuts: cuts-=m-1; tot+=m\n    else: pool+=m-1\nprint(tot+min(cuts,pool))"
+ },
+ {
+  "id": "pick-cards-ends",
+  "title": "Pick cards from both ends",
+  "topic": "Arrays",
+  "level": "Medium",
+  "statement": "Cards with values lie in a row. Take exactly K cards, each time from the left end or the right end, with at most R cards taken from the right. Find the largest possible sum of the cards you take.",
+  "input": "First line: N K R. Second line: N card values.",
+  "output": "The largest sum.",
+  "constraints": "1 ≤ K ≤ N ≤ 10^5; 0 ≤ R ≤ K; −10^4 ≤ values ≤ 10^4.",
+  "hint": "If r cards come from the right, the other K − r come from the left. Try every r from 0 to R and use prefix sums to get each total in O(1).",
+  "samples": [
+   {
+    "in": "6 3 1\n1 2 3 4 5 6",
+    "out": "9"
+   },
+   {
+    "in": "5 2 0\n9 1 1 1 8",
+    "out": "10"
+   },
+   {
+    "in": "4 4 2\n-1 5 -2 3",
+    "out": "5"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate posts after the SP/DSE coding rounds of 22 Nov 2026, incl. KLU Bachupally morning shift (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 22 Nov 2026"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n,k,r=t[0],t[1],t[2]; a=t[3:3+n]\npre=[0]\nfor x in a: pre.append(pre[-1]+x)\nprint(max(pre[k-j]+pre[n]-pre[n-j] for j in range(min(r,k)+1)))"
+ },
+ {
+  "id": "bike-gears",
+  "title": "Cycling the segments with gears",
+  "topic": "Dynamic programming",
+  "level": "Hard",
+  "statement": "A route has N segments; segment i has a slope and a length. Your bike has gears 1 to G. Riding a segment in gear g costs |slope − g| × length. Between segments you may change gear from g to h for s × |g − h|. The starting gear is free. Find the minimum total cost.",
+  "input": "First line: N G s. Next N lines: slope and length.",
+  "output": "The minimum total cost.",
+  "constraints": "1 ≤ N, G ≤ 2000; 0 ≤ slope, length, s ≤ 10^4.",
+  "hint": "dp[g] is the cheapest cost so far finishing a segment in gear g. The cheapest way to start the next segment in gear h is the minimum of dp[g] + s·|g − h| over all g; one sweep left to right and one right to left give all of these in O(G).",
+  "samples": [
+   {
+    "in": "3 5 2\n1 10\n5 6\n2 3",
+    "out": "14"
+   },
+   {
+    "in": "2 3 100\n1 5\n3 5",
+    "out": "10"
+   },
+   {
+    "in": "1 4 1\n9 2",
+    "out": "10"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate posts after the SP/DSE coding rounds of 22 Nov 2026, incl. KLU Bachupally morning shift (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 22 Nov 2026"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n,G,s=t[0],t[1],t[2]\nseg=[(t[3+2*i],t[4+2*i]) for i in range(n)]\ndp=[abs(seg[0][0]-g)*seg[0][1] for g in range(1,G+1)]\nfor sl,ln in seg[1:]:\n    b=dp[:]\n    for g in range(1,G): b[g]=min(b[g],b[g-1]+s)\n    for g in range(G-2,-1,-1): b[g]=min(b[g],b[g+1]+s)\n    dp=[b[g]+abs(sl-(g+1))*ln for g in range(G)]\nprint(min(dp))"
+ },
+ {
+  "id": "pond-stones",
+  "title": "Stepping down the pond stones",
+  "topic": "Graphs",
+  "level": "Medium",
+  "statement": "An N × N grid of stones: stone (r, c) has a height and a colour. You start on any stone in the top row and want to reach any stone in the bottom row. In one jump you move to a neighbouring stone (up, down, left or right) that is strictly lower and of a different colour. Print the fewest jumps needed, or -1 if the bottom row cannot be reached.",
+  "input": "First line: N. Next N lines: the heights. Next N lines: the colours.",
+  "output": "The fewest jumps, or -1.",
+  "constraints": "1 ≤ N ≤ 500; heights and colours are integers up to 10^9.",
+  "hint": "All jumps cost the same, so this is a shortest path by breadth-first search. Start the search from every top-row stone at once and only follow jumps that go strictly lower onto a different colour.",
+  "samples": [
+   {
+    "in": "3\n9 8 7\n6 5 4\n3 2 1\n1 2 1\n2 1 2\n1 2 1",
+    "out": "2"
+   },
+   {
+    "in": "2\n5 5\n5 5\n1 2\n2 1",
+    "out": "-1"
+   },
+   {
+    "in": "3\n9 1 9\n8 9 9\n7 9 9\n1 1 1\n2 1 1\n1 1 1",
+    "out": "2"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate posts after the SP/DSE coding rounds of 22 Nov 2026, incl. KLU Bachupally morning shift (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 22 Nov 2026"
+   }
+  ],
+  "solution": "import sys\nfrom collections import deque\nt=list(map(int,sys.stdin.read().split())); n=t[0]\nH=[t[1+i*n:1+(i+1)*n] for i in range(n)]; o=1+n*n; C=[t[o+i*n:o+(i+1)*n] for i in range(n)]\nd=[[-1]*n for _ in range(n)]; q=deque()\nfor c in range(n): d[0][c]=0; q.append((0,c))\nwhile q:\n    r,c=q.popleft()\n    for rr,cc in ((r+1,c),(r-1,c),(r,c+1),(r,c-1)):\n        if 0<=rr<n and 0<=cc<n and d[rr][cc]<0 and H[rr][cc]<H[r][c] and C[rr][cc]!=C[r][c]:\n            d[rr][cc]=d[r][c]+1; q.append((rr,cc))\nres=[x for x in d[n-1] if x>=0]\nprint(min(res) if res else -1)"
+ },
+ {
+  "id": "painter-buckets",
+  "title": "Painter buying paint",
+  "topic": "Greedy",
+  "level": "Medium",
+  "statement": "A painter paints one room a day; room i needs liters[i] litres of paint. Paint costs a per litre, or b for a big bucket of S litres. You may buy more than you need, but leftover paint cannot be used on another day. Find the minimum total cost for all the rooms.",
+  "input": "First line: N. Second line: N litre amounts. Third line: S a b.",
+  "output": "The minimum total cost.",
+  "constraints": "1 ≤ N ≤ 10^5; 1 ≤ litres, S, a, b ≤ 10^9.",
+  "hint": "Each room is its own problem because paint cannot be carried over. For l litres the best plan is no buckets, ⌊l/S⌋ buckets plus single litres, or one more bucket than that; take the cheapest and add up the rooms.",
+  "samples": [
+   {
+    "in": "1\n7\n4 1 5",
+    "out": "7"
+   },
+   {
+    "in": "1\n10\n6 2 1",
+    "out": "2"
+   },
+   {
+    "in": "3\n5 9 12\n4 3 10",
+    "out": "66"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate posts after the SP/DSE coding rounds of 22 Nov 2026, incl. KLU Bachupally morning shift (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 22 Nov 2026"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n=t[0]; L=t[1:1+n]; S,a,b=t[1+n],t[2+n],t[3+n]\ntot=0\nfor l in L:\n    q=l//S; best=l*a\n    for k in (q,q+1): best=min(best,k*b+max(0,l-k*S)*a)\n    tot+=best\nprint(tot)"
+ },
+ {
+  "id": "saplings-pots",
+  "title": "Saplings and pots",
+  "topic": "Greedy",
+  "level": "Medium",
+  "statement": "You have N saplings and M pots with the given widths. A sapling of width r fits a pot of width p when r ≤ p ≤ 2r. Each pot holds at most one sapling. Find the largest number of saplings you can pot.",
+  "input": "First line: N M. Second line: N sapling widths. Third line: M pot widths.",
+  "output": "The largest number of potted saplings.",
+  "constraints": "1 ≤ N, M ≤ 10^5; 1 ≤ widths ≤ 10^9.",
+  "hint": "Sort both lists. Go through the saplings from narrowest. Pots narrower than the current sapling are too narrow for every later sapling too, so skip them; use the next pot if it is at most twice the width.",
+  "samples": [
+   {
+    "in": "3 3\n2 3 5\n4 6 11",
+    "out": "2"
+   },
+   {
+    "in": "2 3\n1 4\n3 2 1",
+    "out": "1"
+   },
+   {
+    "in": "3 2\n5 5 5\n5 10",
+    "out": "2"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate posts after the SP/DSE coding rounds of 22 Nov 2026, incl. KLU Bachupally morning shift (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 22 Nov 2026"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n,m=t[0],t[1]; r=sorted(t[2:2+n]); p=sorted(t[2+n:2+n+m])\nj=0; c=0\nfor x in r:\n    while j<m and p[j]<x: j+=1\n    if j<m and p[j]<=2*x: c+=1; j+=1\nprint(c)"
+ },
+ {
+  "id": "loyalty-stickers",
+  "title": "Café loyalty stickers",
+  "topic": "Greedy",
+  "level": "Medium",
+  "statement": "A café gives a free coffee to every customer with at least R stickers. Customer i has s[i] stickers and may be given at most e[i] bonus stickers. The café has B bonus stickers in total. Find the largest number of customers who can get a free coffee.",
+  "input": "First line: N. Next N lines: s[i] and e[i]. Last line: R and B.",
+  "output": "The largest number of free coffees.",
+  "constraints": "1 ≤ N ≤ 10^5; 0 ≤ s[i], e[i] ≤ 10^9; 1 ≤ R, B ≤ 10^14.",
+  "hint": "Customers who already have R stickers cost nothing. Any other customer costs R − s[i] bonus stickers, or cannot be helped if that is more than e[i]. Help the cheapest ones first until the bonus stickers run out. Use 64-bit integers.",
+  "samples": [
+   {
+    "in": "4\n5 2\n3 1\n8 0\n1 9\n6 5",
+    "out": "2"
+   },
+   {
+    "in": "3\n0 10\n0 10\n0 10\n4 9",
+    "out": "2"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate posts after the SP/DSE coding rounds of 22 Nov 2026, incl. KLU Bachupally morning shift (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 22 Nov 2026"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n=t[0]\nR,B=t[1+2*n],t[2+2*n]; cnt=0; need=[]\nfor i in range(n):\n    s,e=t[1+2*i],t[2+2*i]\n    if s>=R: cnt+=1\n    elif R-s<=e: need.append(R-s)\nfor x in sorted(need):\n    if x>B: break\n    B-=x; cnt+=1\nprint(cnt)"
+ },
+ {
+  "id": "domino-squares",
+  "title": "Dominoes with separated squares",
+  "topic": "Dynamic programming",
+  "level": "Hard",
+  "statement": "Tile a 2 × N board completely with 1 × 2 dominoes (placed either way) and 1 × 1 squares, so that no two 1 × 1 squares share a side. Count the tilings modulo 10^9 + 7.",
+  "input": "One line: N.",
+  "output": "The number of tilings modulo 10^9 + 7.",
+  "constraints": "1 ≤ N ≤ 10^5.",
+  "hint": "Fill the board column by column. Remember which cells of the next column are already covered by horizontal dominoes, and which rows of the current column hold a square: a square may not sit beside a square in the previous column, and the two cells of one column may not both be squares.",
+  "samples": [
+   {
+    "in": "1",
+    "out": "1"
+   },
+   {
+    "in": "2",
+    "out": "2"
+   },
+   {
+    "in": "3",
+    "out": "5"
+   },
+   {
+    "in": "5",
+    "out": "24"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate posts after the SP/DSE coding rounds of 22 Nov 2026, incl. KLU Bachupally morning shift (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 22 Nov 2026"
+   }
+  ],
+  "solution": "import sys\nn=int(sys.stdin.read().split()[0]); MOD=10**9+7\ndp={(0,0):1}\nfor col in range(n):\n    nd={}\n    for (inc,pm),w in dp.items():\n        free=[r for r in (0,1) if not inc>>r&1]\n        opts=[(0,0)] if len(free)==2 else []\n        stack=[(0,0,0)]\n        while stack:\n            i,out,mono=stack.pop()\n            if i==len(free): opts.append((out,mono)); continue\n            r=free[i]\n            if not pm>>r&1: stack.append((i+1,out,mono|1<<r))\n            if col<n-1: stack.append((i+1,out|1<<r,mono))\n        for st in opts:\n            if st[1]==3: continue\n            nd[st]=(nd.get(st,0)+w)%MOD\n    dp=nd\nprint(sum(w for (o,m),w in dp.items() if o==0)%MOD)"
+ },
+ {
+  "id": "speaker-selection",
+  "title": "Choosing conference speakers",
+  "topic": "Greedy",
+  "level": "Medium",
+  "statement": "N people want to speak at a conference; each has a rating and a topic. Choose at most K speakers so that no topic is chosen more than Q times and the total rating is as large as possible.",
+  "input": "First line: N. Next N lines: rating and topic. Last line: K and Q.",
+  "output": "The largest total rating.",
+  "constraints": "1 ≤ N ≤ 10^5; 1 ≤ K, Q ≤ N; 1 ≤ rating ≤ 10^9.",
+  "hint": "Go from the highest rating down, skipping anyone whose topic is already used Q times, until you have K speakers. Both limits only count people, so this greedy choice is always optimal.",
+  "samples": [
+   {
+    "in": "5\n9 1\n8 1\n7 2\n5 1\n4 3\n3 1",
+    "out": "20"
+   },
+   {
+    "in": "4\n10 1\n9 1\n8 1\n1 2\n3 2",
+    "out": "20"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate posts after the SP/DSE coding rounds of 22 Nov 2026, incl. KLU Bachupally morning shift (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 22 Nov 2026"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n=t[0]; sp=[(t[1+2*i],t[2+2*i]) for i in range(n)]; k,q=t[1+2*n],t[2+2*n]\nused={}; tot=0; c=0\nfor r,tp in sorted(sp,reverse=True):\n    if c==k: break\n    if used.get(tp,0)<q: used[tp]=used.get(tp,0)+1; tot+=r; c+=1\nprint(tot)"
+ },
+ {
+  "id": "two-ships",
+  "title": "Loading two ships",
+  "topic": "Dynamic programming",
+  "level": "Hard",
+  "statement": "N containers with the given weights are loaded one by one, each onto ship A or ship B. Ship A can carry at most CA and ship B at most CB. When everything is loaded, the difference between the two ships' totals must be less than D. Count the ways to load the containers, modulo 10^9 + 7.",
+  "input": "First line: N. Second line: N weights. Third line: CA CB D.",
+  "output": "The number of ways modulo 10^9 + 7.",
+  "constraints": "1 ≤ N ≤ 100; 1 ≤ weights ≤ 1000; 1 ≤ CA, CB ≤ 10^5; 1 ≤ D ≤ 10^5.",
+  "hint": "Loads only grow, so the capacity limits just have to hold at the end. Let ways[a] be the number of ways to load the first i containers with ship A carrying a (ship B carries the rest); then add up the a whose difference from the other ship is under D.",
+  "samples": [
+   {
+    "in": "3\n1 2 3\n4 4 1",
+    "out": "2"
+   },
+   {
+    "in": "4\n2 2 2 2\n6 6 3",
+    "out": "6"
+   },
+   {
+    "in": "2\n5 1\n3 10 100",
+    "out": "2"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate posts after the SP/DSE coding rounds of 22 Nov 2026, incl. KLU Bachupally morning shift (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 22 Nov 2026"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n=t[0]; w=t[1:1+n]; ca,cb,d=t[1+n],t[2+n],t[3+n]\nMOD=10**9+7; tot=sum(w)\ndp=[0]*(ca+1); dp[0]=1; pre=0\nfor x in w:\n    nd=[0]*(ca+1)\n    for a in range(ca+1):\n        if dp[a]:\n            if a+x<=ca: nd[a+x]=(nd[a+x]+dp[a])%MOD\n            if pre-a+x<=cb: nd[a]=(nd[a]+dp[a])%MOD\n    dp=nd; pre+=x\nprint(sum(dp[a] for a in range(ca+1) if abs(2*a-tot)<d)%MOD)"
+ },
+ {
+  "id": "defeat-monsters",
+  "title": "Maximum monsters defeated",
+  "topic": "Greedy",
+  "level": "Medium",
+  "statement": "You start with E experience points. Monster i needs at least power[i] points to beat, and beating it gives you bonus[i] more points. If you fight a monster you cannot beat, you lose. You may fight the monsters in any order. What is the largest number you can defeat?",
+  "input": "First line: N and E. Second line: N powers. Third line: N bonuses.",
+  "output": "The largest number of monsters defeated.",
+  "constraints": "1 ≤ N ≤ 10^5; 0 ≤ E, power[i], bonus[i] ≤ 10^9.",
+  "hint": "Bonuses never lower your points, so fight the weakest monsters first: sort by power and stop at the first one you cannot beat. Use 64-bit integers for the points.",
+  "samples": [
+   {
+    "in": "3 1\n1 2 10\n1 1 5",
+    "out": "2"
+   },
+   {
+    "in": "2 5\n6 5\n3 4",
+    "out": "2"
+   },
+   {
+    "in": "1 0\n1\n5",
+    "out": "0"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Infosys SP & DSE Java coding practice set (shared by the site owner)"
+    ],
+    "when": "SP / DSE · earlier papers"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n,e=t[0],t[1]\nms=sorted(zip(t[2:2+n],t[2+n:2+2*n])); c=0\nfor p,b in ms:\n    if e<p: break\n    e+=b; c+=1\nprint(c)"
+ },
+ {
+  "id": "divisor-chains",
+  "title": "Arrays where each element divides the next",
+  "topic": "Dynamic programming",
+  "level": "Medium",
+  "statement": "Count the arrays of length K whose values are all between 1 and N and in which every element divides the next one. Print the count modulo 10^9 + 7.",
+  "input": "One line: N and K.",
+  "output": "The number of arrays modulo 10^9 + 7.",
+  "constraints": "1 ≤ N ≤ 10^5; 1 ≤ K ≤ 100.",
+  "hint": "Let ways[v] be the number of arrays so far that end in v. To add an element, add ways[v] to every multiple of v. That loop costs about N·log N, so the whole count is about K·N·log N.",
+  "samples": [
+   {
+    "in": "3 2",
+    "out": "5"
+   },
+   {
+    "in": "2 3",
+    "out": "4"
+   },
+   {
+    "in": "6 3",
+    "out": "25"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Infosys SP & DSE Java coding practice set (shared by the site owner)"
+    ],
+    "when": "SP / DSE · earlier papers"
+   }
+  ],
+  "solution": "import sys\nn,k=map(int,sys.stdin.read().split()[:2]); MOD=10**9+7\ndp=[0]+[1]*n\nfor _ in range(k-1):\n    nd=[0]*(n+1)\n    for v in range(1,n+1):\n        if dp[v]:\n            for m in range(v,n+1,v): nd[m]=(nd[m]+dp[v])%MOD\n    dp=nd\nprint(sum(dp)%MOD)"
+ },
+ {
+  "id": "lis-bitwise",
+  "title": "Longest increasing subsequence with a bit rule",
+  "topic": "Dynamic programming",
+  "level": "Medium",
+  "statement": "Find the length of the longest strictly increasing subsequence of A in which every two neighbouring chosen values x and y satisfy (x AND y) × 2 < (x OR y), where AND and OR are bitwise.",
+  "input": "First line: N. Second line: N integers.",
+  "output": "The length of the longest such subsequence.",
+  "constraints": "1 ≤ N ≤ 2000; 0 ≤ A[i] ≤ 10^9.",
+  "hint": "Use the classic O(N²) method: best[i] = 1 + the largest best[j] over j < i where A[j] < A[i] and the bit rule holds for A[j] and A[i].",
+  "samples": [
+   {
+    "in": "5\n15 6 5 12 1",
+    "out": "2"
+   },
+   {
+    "in": "4\n1 2 3 4",
+    "out": "3"
+   },
+   {
+    "in": "3\n7 7 7",
+    "out": "1"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Infosys SP & DSE Java coding practice set (shared by the site owner)"
+    ],
+    "when": "SP / DSE · earlier papers"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n=t[0]; a=t[1:1+n]\nbest=[1]*n\nfor i in range(n):\n    for j in range(i):\n        if a[j]<a[i] and (a[j]&a[i])*2<(a[j]|a[i]) and best[j]+1>best[i]: best[i]=best[j]+1\nprint(max(best))"
+ },
+ {
+  "id": "binary-ugliness",
+  "title": "Make a binary string as small as possible",
+  "topic": "Greedy",
+  "level": "Hard",
+  "statement": "A binary string S of length N stands for a number. You have CASH coins. Swapping any two characters costs A coins and flipping one character costs B coins; you can only do an operation you can pay for. Make the number as small as possible and print it modulo 10^9 + 7.",
+  "input": "First line: N. Second line: S. Third line: CASH A B.",
+  "output": "The smallest number modulo 10^9 + 7.",
+  "constraints": "1 ≤ N ≤ 1000; 0 ≤ CASH ≤ 10^9; 1 ≤ A, B ≤ 10^9.",
+  "hint": "Only the highest 1s matter. With w swaps and f flips (w·A + f·B ≤ CASH), the best you can do is clear the top w + f ones and drop the w swapped ones onto the lowest 0s. For each w, use as many flips as the coins allow, and keep the smallest result.",
+  "samples": [
+   {
+    "in": "5\n11010\n4 1 3",
+    "out": "3"
+   },
+   {
+    "in": "4\n1000\n2 1 5",
+    "out": "1"
+   },
+   {
+    "in": "3\n111\n0 1 1",
+    "out": "7"
+   },
+   {
+    "in": "6\n101101\n5 2 3",
+    "out": "7"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Infosys SP & DSE Java coding practice set (shared by the site owner)"
+    ],
+    "when": "SP / DSE · earlier papers"
+   }
+  ],
+  "solution": "import sys\nt=sys.stdin.read().split(); n=int(t[0]); s=t[1]; cash,A,B=int(t[2]),int(t[3]),int(t[4])\nones=[i for i,ch in enumerate(s) if ch=='1']; zeros=[i for i,ch in enumerate(s) if ch=='0']\nbest=None\nfor w in range(len(ones)+1):\n    if w*A>cash or w>len(zeros): break\n    f=min(len(ones)-w,(cash-w*A)//B)\n    gone=set(ones[:w+f]); bits=[1 if ch=='1' and i not in gone else 0 for i,ch in enumerate(s)]\n    for i in zeros[len(zeros)-w:]: bits[i]=1\n    v=int(''.join(map(str,bits)),2)\n    if best is None or v<best: best=v\nprint(best%(10**9+7))"
+ },
+ {
+  "id": "max-xor-half",
+  "title": "Largest XOR using at most half the numbers",
+  "topic": "Bits",
+  "level": "Hard",
+  "statement": "You are given N numbers, where N is even. Choose at most N/2 of them (from any positions) so that the XOR of the chosen numbers is as large as possible. Print that XOR.",
+  "input": "First line: N. Second line: N integers.",
+  "output": "The largest XOR.",
+  "constraints": "2 ≤ N ≤ 120, N even; 1 ≤ A[i] < 2^14.",
+  "hint": "For every XOR value you can make, keep the fewest numbers needed to make it, adding the numbers one at a time like a 0/1 knapsack (the values fit in 2^14 slots). At the end take the largest value that needs at most N/2 numbers.",
+  "samples": [
+   {
+    "in": "2\n1 2",
+    "out": "2"
+   },
+   {
+    "in": "4\n2 4 6 8",
+    "out": "14"
+   },
+   {
+    "in": "6\n1 2 4 8 16 3",
+    "out": "28"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Infosys SP & DSE Java coding practice set (shared by the site owner)"
+    ],
+    "when": "SP / DSE · earlier papers"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n=t[0]; a=t[1:1+n]\nbest={0:0}\nfor x in a:\n    nb=dict(best)\n    for v,c in best.items():\n        u=v^x\n        if nb.get(u,10**9)>c+1: nb[u]=c+1\n    best=nb\nprint(max(v for v,c in best.items() if c<=n//2))"
+ },
+ {
+  "id": "max-xor-sum",
+  "title": "Best x for the largest XOR-sum",
+  "topic": "Bits",
+  "level": "Hard",
+  "statement": "Given an array A and a limit K, find the x between 0 and K that makes (x XOR A[1]) + (x XOR A[2]) + … + (x XOR A[N]) as large as possible, and print that largest sum.",
+  "input": "First line: N and K. Second line: N integers.",
+  "output": "The largest XOR-sum.",
+  "constraints": "1 ≤ N ≤ 10^5; 0 ≤ K, A[i] ≤ 10^9.",
+  "hint": "Bit b of x adds 2^b times the number of A values that differ from x in that bit. Without a limit you set bit b exactly when most A values have a 0 there. With the limit, try x = K and, for each 1 bit of K, x = K’s higher bits, a 0 at that bit, and the best free choice below it.",
+  "samples": [
+   {
+    "in": "3 7\n1 2 3",
+    "out": "18"
+   },
+   {
+    "in": "2 0\n5 9",
+    "out": "14"
+   },
+   {
+    "in": "4 10\n8 8 1 0",
+    "out": "43"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Infosys SP & DSE Java coding practice set (shared by the site owner)"
+    ],
+    "when": "SP / DSE · earlier papers"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n,k=t[0],t[1]; a=t[2:2+n]\nB=31; ones=[sum(x>>b&1 for x in a) for b in range(B)]\ndef val(x): return sum(((n-ones[b]) if x>>b&1 else ones[b])<<b for b in range(B))\nfree=sum(1<<b for b in range(B) if n-ones[b]>ones[b])\ncands=[k]+[((k>>(i+1))<<(i+1))|(free&((1<<i)-1)) for i in range(B) if k>>i&1]\nprint(max(val(x) for x in cands))"
+ },
+ {
+  "id": "same-digit-base",
+  "title": "Smallest base with all digits equal",
+  "topic": "Maths",
+  "level": "Medium",
+  "statement": "For a number M, find the smallest base B ≥ 2 in which every digit of M is the same. For example, 63 is 333 in base 4.",
+  "input": "One line: M.",
+  "output": "The smallest such base.",
+  "constraints": "1 ≤ M ≤ 10^12.",
+  "hint": "If M has three or more digits in base B then B² ≤ M, so only about √M bases need checking one by one. Beyond that M has two equal digits, M = d·(B + 1) with d < B, so try the divisors d of M; if nothing works, base M + 1 makes M a single digit.",
+  "samples": [
+   {
+    "in": "63",
+    "out": "2"
+   },
+   {
+    "in": "41",
+    "out": "40"
+   },
+   {
+    "in": "7",
+    "out": "2"
+   },
+   {
+    "in": "2",
+    "out": "3"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Infosys SP & DSE Java coding practice set (shared by the site owner)"
+    ],
+    "when": "SP / DSE · earlier papers"
+   }
+  ],
+  "solution": "import sys\nm=int(sys.stdin.read().split()[0])\ndef same(m,b):\n    d=m%b\n    while m:\n        if m%b!=d: return False\n        m//=b\n    return True\nans=None; b=2\nwhile b*b<=m:\n    if same(m,b): ans=b; break\n    b+=1\nif ans is None:\n    c=[m//d-1 for d in range(1,int(m**0.5)+2) if m%d==0 and m//d-1>d and (m//d-1)**2>m]\n    ans=min(c) if c else m+1\nprint(ans)"
+ },
+ {
+  "id": "vacation-days",
+  "title": "Longest holiday after cancelling",
+  "topic": "Arrays",
+  "level": "Medium",
+  "statement": "Days are numbered 1 to N, and M of them have an appointment. You may cancel at most K appointments. Find the longest run of consecutive days without an appointment you can get.",
+  "input": "First line: N M K. Second line: the M appointment days.",
+  "output": "The longest run of free days.",
+  "constraints": "1 ≤ N ≤ 10^9; 1 ≤ M ≤ 10^5; 0 ≤ K ≤ M; days are distinct.",
+  "hint": "Cancel K appointments that sit next to each other in sorted order. Add day 0 and day N + 1 as walls; the run between p[i] and p[i + K + 1] then has p[i + K + 1] − p[i] − 1 free days. Take the largest.",
+  "samples": [
+   {
+    "in": "10 3 1\n3 6 8",
+    "out": "5"
+   },
+   {
+    "in": "7 2 0\n1 7",
+    "out": "5"
+   },
+   {
+    "in": "5 2 2\n2 4",
+    "out": "5"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Infosys SP & DSE Java coding practice set (shared by the site owner)"
+    ],
+    "when": "SP / DSE · earlier papers"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n,m,k=t[0],t[1],t[2]; p=[0]+sorted(t[3:3+m])+[n+1]\nprint(n if k>=m else max(p[i+k+1]-p[i]-1 for i in range(len(p)-k-1)))"
+ },
+ {
+  "id": "terrain-digging",
+  "title": "Digging the road downhill",
+  "topic": "Greedy",
+  "level": "Medium",
+  "statement": "A road crosses N segments with heights L[1..N]. The heights must become strictly decreasing from left to right, and they can only be lowered. On day d (d = 1, 2, 3, …) the team lowers every segment you choose that day by 2^(d − 1) metres. Find the minimum number of days needed.",
+  "input": "First line: N. Second line: N heights.",
+  "output": "The minimum number of days.",
+  "constraints": "1 ≤ N ≤ 10^5; heights fit in a 32-bit integer.",
+  "hint": "Lower each segment only as much as you must: going left to right, the new height is min(its height, the previous new height − 1). If the largest drop is R, the answer is the smallest T with 2^T − 1 ≥ R, because any drop up to 1 + 2 + … + 2^(T − 1) is a sum of different days.",
+  "samples": [
+   {
+    "in": "3\n3 3 3",
+    "out": "2"
+   },
+   {
+    "in": "4\n9 5 7 1",
+    "out": "2"
+   },
+   {
+    "in": "3\n5 4 1",
+    "out": "0"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Infosys SP & DSE Java coding practice set (shared by the site owner)"
+    ],
+    "when": "SP / DSE · earlier papers"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n=t[0]; h=t[1:1+n]\nneed=0; cur=h[0]\nfor x in h[1:]:\n    nx=min(x,cur-1); need=max(need,x-nx); cur=nx\ndays=0\nwhile (1<<days)-1<need: days+=1\nprint(days)"
+ },
+ {
+  "id": "mountain-array",
+  "title": "Fewest changes to make a mountain",
+  "topic": "Arrays",
+  "level": "Medium",
+  "statement": "A mountain array rises by exactly 1 per step from both ends towards the middle, with equal values at matching distances from the two ends, for example 1 2 3 2 1 or 6 7 8 8 7 6. Find the fewest elements you must change to turn the array into a mountain (values may become zero or negative).",
+  "input": "First line: N. Second line: N integers.",
+  "output": "The fewest changes.",
+  "constraints": "1 ≤ N ≤ 10^5; |A[i]| ≤ 10^9.",
+  "hint": "In a mountain, A[i] = base + min(i, N − 1 − i). Work out the base each element implies; keep the base that the most elements agree on, and the answer is N minus that count.",
+  "samples": [
+   {
+    "in": "5\n1 2 3 2 1",
+    "out": "0"
+   },
+   {
+    "in": "5\n1 2 4 2 1",
+    "out": "1"
+   },
+   {
+    "in": "6\n3 4 5 9 4 3",
+    "out": "1"
+   },
+   {
+    "in": "4\n1 1 1 1",
+    "out": "2"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Infosys SP & DSE Java coding practice set (shared by the site owner)"
+    ],
+    "when": "SP / DSE · earlier papers"
+   }
+  ],
+  "solution": "import sys\nfrom collections import Counter\nt=list(map(int,sys.stdin.read().split())); n=t[0]; a=t[1:1+n]\nc=Counter(a[i]-min(i,n-1-i) for i in range(n))\nprint(n-max(c.values()))"
+ },
+ {
+  "id": "equal-pieces",
+  "title": "Most identical pieces",
+  "topic": "Strings",
+  "level": "Easy",
+  "statement": "You may rearrange the letters of S in any order, then cut it into pieces that are all identical. What is the largest number of pieces you can get?",
+  "input": "One line: S.",
+  "output": "The largest number of identical pieces.",
+  "constraints": "1 ≤ |S| ≤ 10^5; lowercase letters.",
+  "hint": "Every piece must hold the same number of each letter, so the number of pieces divides every letter count. The answer is the GCD of the letter counts.",
+  "samples": [
+   {
+    "in": "aabbcc",
+    "out": "2"
+   },
+   {
+    "in": "abcabcabc",
+    "out": "3"
+   },
+   {
+    "in": "zzzz",
+    "out": "4"
+   },
+   {
+    "in": "ab",
+    "out": "1"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Infosys SP & DSE Java coding practice set (shared by the site owner)"
+    ],
+    "when": "SP / DSE · earlier papers"
+   }
+  ],
+  "solution": "import sys\nfrom math import gcd\nfrom collections import Counter\ng=0\nfor v in Counter(sys.stdin.read().split()[0]).values(): g=gcd(g,v)\nprint(g)"
+ },
+ {
+  "id": "gym-tired",
+  "title": "Fewest exercises to get tired",
+  "topic": "Greedy",
+  "level": "Easy",
+  "statement": "You start with E energy. Exercise i uses A[i] energy, and each exercise can be done at most twice. You are tired when your energy reaches 0 or less. Find the fewest exercises needed to get tired, or -1 if doing every exercise twice is not enough.",
+  "input": "First line: E. Second line: N. Third line: N values.",
+  "output": "The fewest exercises, or -1.",
+  "constraints": "1 ≤ N ≤ 10^5; 1 ≤ E, A[i] ≤ 10^9.",
+  "hint": "Do the most draining exercise first (twice), then the next one, and so on, until the total reaches E.",
+  "samples": [
+   {
+    "in": "6\n2\n1 2",
+    "out": "4"
+   },
+   {
+    "in": "10\n3\n1 5 2",
+    "out": "2"
+   },
+   {
+    "in": "100\n2\n3 4",
+    "out": "-1"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Infosys SP & DSE Java coding practice set (shared by the site owner)"
+    ],
+    "when": "SP / DSE · earlier papers"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); e,n=t[0],t[1]; a=sorted(t[2:2+n],reverse=True)\nc=0; ans=-1\nfor x in a:\n    for _ in range(2):\n        e-=x; c+=1\n        if e<=0 and ans<0: ans=c\nprint(ans)"
+ },
+ {
+  "id": "heroes-villains",
+  "title": "Heroes against villains",
+  "topic": "Sorting and searching",
+  "level": "Medium",
+  "statement": "M heroes each start with health H; N villains stand in a line with healths V[1..N]. The heroes fight the villains in order, one hero at a time. If the hero's health is more than the villain's, the villain is defeated and the hero loses that much health. If it is less, the hero is out and the villain stays. If they are equal, both are out. Remove the fewest villains from the front so that every remaining villain is defeated.",
+  "input": "First line: N M H. Second line: N villain healths.",
+  "output": "The fewest villains to remove from the front.",
+  "constraints": "1 ≤ N, M ≤ 10^5; 1 ≤ H, V[i] ≤ 10^9.",
+  "hint": "Removing more villains from the front never hurts, so binary-search the number removed and simulate the fights for each guess. That is O(N log N) in all.",
+  "samples": [
+   {
+    "in": "4 2 10\n5 7 3 4",
+    "out": "1"
+   },
+   {
+    "in": "3 1 5\n10 1 1",
+    "out": "1"
+   },
+   {
+    "in": "2 3 4\n1 2",
+    "out": "0"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Infosys SP & DSE Java coding practice set (shared by the site owner)"
+    ],
+    "when": "SP / DSE · earlier papers"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n,m,H=t[0],t[1],t[2]; v=t[3:3+n]\ndef win(s):\n    heroes=m; h=H; i=s\n    while i<n:\n        if heroes==0: return False\n        if h>v[i]: h-=v[i]; i+=1\n        elif h==v[i]: heroes-=1; h=H; i+=1\n        else: heroes-=1; h=H\n    return True\nlo,hi=0,n\nwhile lo<hi:\n    mid=(lo+hi)//2\n    if win(mid): hi=mid\n    else: lo=mid+1\nprint(lo)"
  }
 ];

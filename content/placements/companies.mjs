@@ -49,7 +49,7 @@ export const COMPANIES = [
     id: 'infosys',
     name: 'Infosys',
     full: 'Infosys online test (Systems Engineer)',
-    about: 'Infosys hires Systems Engineers through an online test with reasoning, maths, verbal, pseudocode and puzzle sections. Specialist Programmer (SP) and Digital Specialist Engineer (DSE) roles add harder coding rounds such as HackWithInfy.',
+    about: 'Infosys hires Systems Engineers through an online test with reasoning, maths, verbal, pseudocode and puzzle sections (the same on campus and off campus). Students can also come through the InfyTQ certification, and Specialist Programmer (SP) and Digital Specialist Engineer (DSE) roles have a harder coding round. Everything for all three is on this page.',
     careers: 'https://www.infosys.com/careers/',
     // 2026 pattern as reported by preparation sites (checked against PrepInsta's Infosys syllabus,
     // 30 Nov 2026): 7 sections, 60 questions, 120 minutes. English Grammar and English Writing are
@@ -59,10 +59,12 @@ export const COMPANIES = [
       ['Logical Reasoning', 'infosys-reasoning', 15, 25],
       ['Mathematical Ability', 'infosys-quant', 10, 35],
       ['Verbal Ability', 'infosys-verbal', 20, 20],
-      ['Pseudocode', 'pseudocode', 5, 10],
+      ['Pseudocode', 'infosys-pseudocode', 5, 10],
       ['Puzzle Solving', 'numpuzzles', 4, 10],
       ['English Grammar', 'grammar', 5, 10],
     ],
+    // Three mocks of the Systems Engineer test, which is the same for on-campus and off-campus drives.
+    mockPlans: [1, 2, 3].map((n) => [`Infosys On-Campus Mock Test ${n}`, null]),
     pattern: [
       ['Logical Reasoning', null, 15, 25],
       ['Mathematical Ability', null, 10, 35],
@@ -79,7 +81,7 @@ export const COMPANIES = [
       ['aptitude/progressions', 'Series and progressions'], ['aptitude/permutations-combinations', 'Permutations and combinations'], ['verbal/word-analogies', 'Word analogies'],
       ['verbal/sentence-selection', 'Sentence selection'], ['verbal/error-spotting', 'Error spotting (English Grammar)'], ['written/essay-writing', 'Essay writing'],
     ],
-    extra: 'Each section has its own timer and a cut-off, so a very weak section can stop you even with a good total. The mock tests here cover the six multiple-choice sections (59 questions, 110 minutes); practise the English Writing task on the essay and email page. Specialist Programmer and Digital Specialist Engineer roles add harder coding rounds.',
+    extra: 'Each section has its own timer and a cut-off, so a very weak section can stop you even with a good total. The mock tests here cover the six multiple-choice sections (59 questions, 110 minutes); practise the English Writing task on the essay and email page. The same pattern is used for on-campus, off-campus and referral drives (PrepInsta, January 2026). Reported cut-offs are about 65% in each section, or the 70th–80th percentile depending on the college and drive. Specialist Programmer and Digital Specialist Engineer roles have a separate coding round (see below).',
     tips: [
       'There is no negative marking, so answer every question.',
       'Every section has its own cut-off: do not leave any section weak, even the 5-question ones.',
@@ -93,16 +95,43 @@ export const COMPANIES = [
   },
   {
     id: 'infytq',
+    // Shown inside the Infosys page (its own group of mocks), not as a separate company.
+    partOf: 'infosys',
     name: 'InfyTQ',
-    full: 'InfyTQ certification (Python and DBMS)',
-    about: 'InfyTQ was Infosys\'s certification route for engineering students, testing Python programming and databases. It now runs through Infosys Springboard and its rules change, so check the current details before you rely on it. The practice here covers the same skills.',
+    full: 'InfyTQ certification (Python or Java, and DBMS)',
+    about: 'InfyTQ is Infosys\'s certification route for engineering students: a certification round of language and DBMS MCQs with hands-on coding (65% to clear, which makes you eligible for a Systems Engineer interview), and an optional Advantage round of harder coding for Digital Specialist Engineer and Specialist Programmer roles. The pattern here is from PrepInsta\'s 2024 pages; check Infosys Springboard for the current rules.',
     careers: 'https://infyspringboard.onwingspan.com/',
+    // Pattern from PrepInsta's InfyTQ syllabus and interview-experience pages (read 1 Dec 2026; pages
+    // dated 2023-24): Certification round, 3 hours in all: 10 MCQs on the chosen language (Python or
+    // Java), 10 DBMS MCQs and 2 hands-on coding problems; 65% to clear. Advantage round: 3 coding
+    // problems (50, 75, 100 marks) in 3 hours. The mocks hold the MCQ part, topic by topic.
     sections: [
-      ['Python Programming', 'python', 10, 15],
-      ['Database Management (DBMS/SQL)', 'dbms', 10, 15],
+      ['Python MCQs', 'infytq-python', 10, 20],
+      ['DBMS MCQs', 'infytq-dbms', 10, 20],
     ],
-    extra: 'The certification round also has two hands-on coding problems (the whole round is about 3 hours). Try the coding problems below in Python.',
-    tips: ['Know Python lists, dictionaries, slicing and string methods well.', 'Revise SQL joins, GROUP BY with HAVING, keys and normal forms.'],
+    mockPlans: [
+      ['InfyTQ Python Mock 1', [['Python MCQs', 'infytq-python', 10, 20], ['DBMS MCQs', 'infytq-dbms', 10, 20]]],
+      ['InfyTQ Python Mock 2', [['Python MCQs', 'infytq-python', 10, 20], ['DBMS MCQs', 'infytq-dbms', 10, 20]]],
+      ['InfyTQ Java Mock 1', [['Java MCQs', 'infytq-java', 10, 20], ['DBMS MCQs', 'infytq-dbms', 10, 20]]],
+      ['InfyTQ Java Mock 2', [['Java MCQs', 'infytq-java', 10, 20], ['DBMS MCQs', 'infytq-dbms', 10, 20]]],
+    ],
+    pattern: [
+      ['Certification round: language MCQs (Python or Java)', null, 10, 20],
+      ['Certification round: DBMS MCQs', null, 10, 20],
+      ['Certification round: hands-on coding (your language)', null, 2, 140],
+    ],
+    extra: 'The certification round has 3 hours in all, shared across its parts; the split above is a suggested plan (about 40 minutes for the 20 MCQs, the rest for coding). You need 65% to clear it. The Advantage round (optional, for DSE and SP) is 3 coding problems worth 50, 75 and 100 marks in 3 hours, on data structures and competitive coding; the Infosys SP / DSE coding papers are good practice for it. The mock tests here hold the 20 MCQs: two in Python and two in Java, each with questions from every syllabus topic.',
+    focus: [
+      ['technical/infytq-python', 'InfyTQ Python'], ['technical/infytq-java', 'InfyTQ Java'], ['technical/infytq-dbms', 'InfyTQ DBMS and SQL'],
+      ['/placements/companies/infosys#sp-dse', 'Advantage round practice (SP / DSE coding papers)'], ['/placements/coding?company=infosys', 'Infosys coding questions'],
+    ],
+    tips: [
+      'Pick the language you code fastest in; the MCQs and the hands-on problems both use it.',
+      'Python MCQs: trace loops, slicing, dictionaries, default arguments and class variables on paper. Java MCQs: integer division, String vs ==, overloading vs overriding, static and final.',
+      'DBMS has one question from almost every topic: revise DDL vs DML, joins, GROUP BY with HAVING, subqueries, ACID, normal forms and the kinds of NoSQL databases.',
+      'Leave most of the 3 hours for the two coding problems. Get each one passing the sample cases before improving it.',
+      'Clearing 65% gives a Systems Engineer interview; aim higher and take the Advantage round if you want DSE or SP.',
+    ],
   },
   {
     id: 'wipro-elite-nth',

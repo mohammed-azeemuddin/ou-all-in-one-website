@@ -4,7 +4,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { Footer, Header } from './components/ui';
 import Home from './pages/Home';
 import { About, Contact, CourseList, Folder, Labs, NotFound, SearchPage, Section, SubjectPage, Tools, Viewer } from './pages/Pages';
-import { PrepSpeaking, PrepWritten, PrepWrittenHub, PrepCoding, PrepCodingProblem, PrepCompanies, PrepInterviewCompany, PrepInterviews, PrepInterviewSubject, PrepCompany, PrepGroup, PrepHub, PrepMock, PrepTopic } from './pages/Prep';
+import { PrepSpeaking, PrepWritten, PrepWrittenHub, PrepCoding, PrepCodingPaper, PrepCodingProblem, PrepCompanies, PrepInterviewCompany, PrepInterviews, PrepInterviewSubject, PrepCompany, PrepGroup, PrepHub, PrepMock, PrepTopic } from './pages/Prep';
 
 // The admin page is loaded only when /admin is opened, so visitors never download it.
 const Admin = lazy(() => import('./pages/Admin'));
@@ -43,6 +43,7 @@ export default function App() {
           <Route path="/placements/interviews" element={<PrepInterviews />} />
           <Route path="/placements/interviews/:company" element={<PrepInterviewCompany />} />
           <Route path="/placements/interview-questions/:subject" element={<PrepInterviewSubject />} />
+          <Route path="/placements/coding/papers/:id" element={<PrepCodingPaper />} />
           <Route path="/placements/coding/:id" element={<PrepCodingProblem />} />
           <Route path="/placements/:group" element={<PrepGroup />} />
           <Route path="/placements/:group/:topic" element={<PrepTopic />} />

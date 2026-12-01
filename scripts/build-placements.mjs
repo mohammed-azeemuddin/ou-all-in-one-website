@@ -14,6 +14,7 @@ import { APTITUDE_TOPICS } from '../content/placements/aptitude.mjs';
 import { ASKED } from '../content/placements/asked.mjs';
 import { COMPANIES } from '../content/placements/companies.mjs';
 import { PROBLEMS } from '../content/placements/coding.mjs';
+import { CODING_PAPERS, INFOSYS_SP_DSE } from '../content/placements/coding-papers.mjs';
 import { fullExplanation } from '../content/placements/explain.mjs';
 import { makeTechExplainer } from '../content/placements/tech-explain/index.mjs';
 import { INTERVIEWS } from '../content/placements/interviews.mjs';
@@ -28,6 +29,8 @@ import { OS } from '../content/placements/tech-os.mjs';
 import { SQL } from '../content/placements/tech-sql.mjs';
 import { VERBAL_TOPICS, verbalQuestions } from '../content/placements/verbal.mjs';
 import { COMPUTER_FUNDAMENTALS, NETSEC3, OFFICE3 } from '../content/placements/tech-accenture.mjs';
+import { infosysPseudocode } from '../content/placements/pseudocode-infosys.mjs';
+import { INFYTQ_DBMS, INFYTQ_JAVA, INFYTQ_PYTHON, INFYTQ_QUOTAS } from '../content/placements/tech-infytq.mjs';
 import { EMAIL, EMAIL_CHECKLIST, EMAILS, ESSAY, ESSAY_CHECKLIST, ESSAYS, PASSAGES, RECALL, SPEAKING } from '../content/placements/written.mjs';
 
 const OUT = 'public/data/placements';
@@ -140,6 +143,17 @@ const sampleDisjoint = (bank, n, seed, used) => {
   if (pick.length < n) pick.push(...shuffle(rng(`${seed}-refill`), bank).slice(0, n - pick.length));
   return pick;
 };
+// InfyTQ certification MCQs: each mock takes questions topic by topic, in the counts PrepInsta lists.
+const infytqBank = { python: fromRows(INFYTQ_PYTHON, 'python', 'infytq-py'), java: fromRows(INFYTQ_JAVA, 'java', 'infytq-java'), dbms: fromRows(INFYTQ_DBMS, null, 'infytq-dbms') };
+const byQuota = (bank, quotas, n, seed, used) => {
+  const out = quotas.flatMap(([topic, k]) => {
+    const list = bank.filter((q) => q.topic === topic);
+    if (!list.length) throw new Error(`InfyTQ quota topic with no questions: ${topic}`);
+    return sampleDisjoint(list, k, `${seed}-${topic}`, used);
+  });
+  if (out.length !== n) throw new Error(`InfyTQ section wants ${n} questions but the quotas give ${out.length}`);
+  return out;
+};
 const CS = [...langBank.c, ...langBank.cpp, ...langBank.java, ...langBank.python, ...extraBank.dbms, ...extraBank.os, ...extraBank.netsec];
 
 function pool(name, n, seed, used) {
@@ -161,9 +175,13 @@ function pool(name, n, seed, used) {
     // English Grammar (Infosys): error spotting, sentence correction and fill in the blanks.
     case 'grammar': return sampleDisjoint(verbalAll.filter((q) => ['error-spotting', 'sentence-correction', 'fill-in-the-blanks'].includes(q.topic)), n, seed, used.verbal);
     case 'pseudocode': return many(pseudocode, n, seed).map((q) => ({ ...q, topic: 'pseudocode' }));
+    case 'infosys-pseudocode': return many(infosysPseudocode, n, seed).map((q) => ({ ...q, topic: 'pseudocode' }));
     case 'verbal': return sampleDisjoint(verbalAll, n, seed, used.verbal);
     case 'sentence-completion': return sampleDisjoint(verbalAll.filter((q) => q.topic === 'sentence-completion'), n, seed, used.verbal);
     case 'python': return sampleDisjoint(langBank.python, n, seed, used.python);
+    case 'infytq-python': return byQuota(infytqBank.python, INFYTQ_QUOTAS.python, n, seed, used.infytqPython);
+    case 'infytq-java': return byQuota(infytqBank.java, INFYTQ_QUOTAS.java, n, seed, used.infytqJava);
+    case 'infytq-dbms': return byQuota(infytqBank.dbms, INFYTQ_QUOTAS.dbms, n, seed, used.infytqDbms);
     case 'dbms': return sampleDisjoint(extraBank.dbms, n, seed, used.dbms);
     case 'os': return sampleDisjoint(extraBank.os, n, seed, used.os);
     case 'netsec': return sampleDisjoint(extraBank.netsec, n, seed, used.netsec);
@@ -229,6 +247,20 @@ index.interviews = {
   subjects: SUBJECTS.map((s) => ({ id: s.id, title: s.title, blurb: s.blurb, count: s.qs.length, asked: s.qs.filter((q) => askedBy.has(q.id)).length })),
 };
 for (const { solution, asked, ...p } of PROBLEMS) write(`coding/${p.id}.json`, { ...p, asked: asked.map(({ company, when }) => (when ? { company, when } : { company })) });
+
+// Timed coding papers (reported rounds by date, and mocks): each paper file carries its problems in full.
+const publicProblem = ({ solution, asked, ...p }) => ({ ...p, asked: asked.map(({ company, when }) => (when ? { company, when } : { company })) });
+index.codingPapers = CODING_PAPERS.map((paper) => {
+  const probs = paper.problems.map((pid) => {
+    const prob = PROBLEMS.find((x) => x.id === pid);
+    if (!prob) throw new Error(`coding paper ${paper.id} lists missing problem ${pid}`);
+    return prob;
+  });
+  const marks = paper.marks ?? probs.map((_, i) => Math.floor(100 / probs.length) + (i === probs.length - 1 ? 100 % probs.length : 0));
+  const minutes = paper.minutes ?? INFOSYS_SP_DSE.minutes;
+  write(`coding-papers/${paper.id}.json`, { ...paper, minutes, marks, problems: probs.map(publicProblem) });
+  return { id: paper.id, kind: paper.kind, company: paper.company, date: paper.date, title: paper.title, minutes, levels: probs.map((x) => x.level) };
+});
 const V2 = []; // filled below if the owner's v2 bank is switched on
 
 function topicSection(id, title, blurb, topics, makeQs, mockSpec) {
@@ -272,7 +304,10 @@ index.sections.push(topicSection('reasoning', 'Logical Reasoning', 'Series, codi
     ['networking-security-cloud', 'Networking, Security and Cloud', extraBank.netsec, 'OSI, TCP/IP, protocols, security threats and cloud models.'],
     ['ms-office', 'MS Office and Common Applications', extraBank.msoffice, 'Excel functions, Word and PowerPoint features, email and file formats (asked by Accenture).'],
     ['computer-fundamentals', 'Computer Fundamentals', extraBank.compfund, 'Hardware, memory, software, number systems and internet basics (asked by Accenture).'],
-    ['pseudocode', 'Pseudocode', fill(pseudocode, 50, 'practice-pseudo', 3), 'Trace loops and conditions (asked by Infosys, Capgemini and Accenture).'],
+    ['infytq-python', 'InfyTQ Python', infytqBank.python, 'The InfyTQ syllabus topics: basics, algorithms, control structures, collections, functions and OOP, with output questions checked by running the code.'],
+    ['infytq-java', 'InfyTQ Java', infytqBank.java, 'The InfyTQ syllabus topics: basics, OOP, arrays and strings, polymorphism, abstract classes and interfaces, and recursion.'],
+    ['infytq-dbms', 'InfyTQ DBMS and SQL', infytqBank.dbms, 'The ten InfyTQ DBMS topics: basics, SQL, DDL, DML, functions and grouping, joins, subqueries, transactions, normalisation and NoSQL.'],
+    ['pseudocode', 'Pseudocode', [...fill(pseudocode, 50, 'practice-pseudo', 3), ...fill(infosysPseudocode, 40, 'practice-pseudo-infy', 4)], 'Trace loops and conditions (asked by Infosys, Capgemini and Accenture), then harder Infosys-level ones: recursion, bitwise operators, nested loops and arrays.'],
   ];
   for (const [tid, ttitle, bank, desc] of SUBJECTS) {
     const qs = bank.map((q) => tag(q, 'technical'));
@@ -434,7 +469,9 @@ if (INCLUDE_V2 && existsSync(V2_FILE)) {
 for (const c of COMPANIES) {
   const used = freshUsed();
   const mocks = [];
-  for (let m = 1; m <= 3; m++) mocks.push(writeMock(`${c.id}-mock-${m}`, `${c.name} Mock Test ${m}`, c.sections, used));
+  // `mockPlans` lets a company have differently built mocks (InfyTQ: Python and Java versions).
+  if (c.mockPlans) c.mockPlans.forEach(([title, sections], i) => mocks.push(writeMock(`${c.id}-mock-${i + 1}`, title, sections ?? c.sections, used)));
+  else for (let m = 1; m <= 3; m++) mocks.push(writeMock(`${c.id}-mock-${m}`, `${c.name} Mock Test ${m}`, c.sections, used));
   const asked = ASKED[c.id] ? fromRows(ASKED[c.id], null, `asked-${c.id}`).map((q) => tag(q, 'asked')) : [];
   if (asked.length) write(`t/asked/${c.id}.json`, { title: `${c.name} previously asked`, desc: `Problems candidates reported from recent ${c.name} tests, rewritten with worked solutions (memory-based).`, company: c.id, questions: asked });
   const logoId = c.id === 'infytq' ? 'infosys' : c.id;
@@ -449,9 +486,26 @@ for (const c of COMPANIES) {
     written: c.written ?? false,
     focus: c.focus ?? null,
     coding: codingFor(c.id),
+    codingRound: c.id === INFOSYS_SP_DSE.company ? { ...INFOSYS_SP_DSE, papers: index.codingPapers.filter((x) => x.company === c.id).map((x) => x.id) } : null,
     mocks,
   });
 }
+
+// Infosys hires through several tests, so its page groups the mocks by test: the Systems Engineer
+// test (same on and off campus), the InfyTQ certification, and the SP / DSE coding round.
+{
+  const infy = index.companies.find((x) => x.id === 'infosys');
+  const tq = index.companies.find((x) => x.id === 'infytq');
+  infy.mockGroups = [
+    { id: 'on-campus', short: 'On / off campus', title: 'On-campus and off-campus test (Systems Engineer)', note: `The main Infosys hiring test, the same for on-campus, off-campus and referral drives: the six multiple-choice sections, ${infy.mocks[0].questions} questions in ${infy.mocks[0].minutes} minutes, each section with its own timer. Practise the English Writing task on the essay and email page.`, mocks: infy.mocks },
+    { id: 'infytq', short: 'InfyTQ', title: 'InfyTQ certification', note: `Language MCQs (Python or Java) and DBMS MCQs from the InfyTQ certification round: ${tq.mocks[0].questions} questions in ${tq.mocks[0].minutes} minutes. Clearing InfyTQ leads to a Systems Engineer interview.`, mocks: tq.mocks, about: tq.about, pattern: tq.pattern, extra: tq.extra, tips: tq.tips, focus: tq.focus },
+    { id: 'sp-dse', short: 'SP / DSE coding', title: 'Specialist Programmer and Digital Specialist Engineer (coding)', note: 'Coding-only papers: one easy, one medium and one hard problem in 3 hours, like the SP / DSE round. They are also good practice for HackWithInfy, Infosys\'s coding contest that leads to Specialist Programmer and Power Programmer interviews.', papers: index.codingPapers.filter((x) => x.company === 'infosys' && x.kind === 'mock').map((x) => x.id), more: ['#sp-dse', 'SP / DSE pattern and papers from 22 and 29 Nov 2026'] },
+  ];
+}
+
+// Companies that are part of another company's page (InfyTQ → Infosys) are not listed on their own;
+// their mocks are still written and appear in the parent's mock groups.
+index.companies = index.companies.filter((c) => !COMPANIES.find((d) => d.id === c.id)?.partOf);
 
 // ---------- written verbal practice (TCS NQT passage recall and email writing) ----------
 write('written.json', { recall: { ...RECALL, passages: PASSAGES }, email: { ...EMAIL, checklist: EMAIL_CHECKLIST, tasks: EMAILS }, essay: { ...ESSAY, checklist: ESSAY_CHECKLIST, tasks: ESSAYS }, speaking: SPEAKING });
@@ -526,6 +580,9 @@ if (INCLUDE_IMPORTED && existsSync(IMPORTED_FILE)) {
     const IMPORT_FOR = { quant: 'aptitude', reasoning: 'reasoning', verbal: 'verbal', cs: 'technical' };
     const addCompanyMock = (c, cfg) => {
       const def = COMPANIES.find((x) => x.id === c.id);
+      // Companies with their own mock plans (Infosys, InfyTQ) already have a Mock 4 and their
+      // sections take no imported questions, so the bank mock would only overwrite it.
+      if (def.mockPlans) return;
       const id = `${c.id}-mock-4`;
       const title = `${c.name} Mock Test 4`;
       const seenPat = new Set();
@@ -686,4 +743,4 @@ for (const g of [...index.sections, ...(index.languages ?? [])]) {
 }
 write('index.json', index);
 const count = (x) => x.reduce((s, t) => s + t.count, 0);
-console.log(`placements: ${index.sections.map((s) => `${s.id} ${count(s.topics)}`).join(', ')}; v2 added ${V2.length}; ${index.companies.length} companies; ${[...index.sections, ...index.languages, ...index.companies].reduce((s, x) => s + x.mocks.length, 0)} mock tests`);
+console.log(`placements: ${index.sections.map((s) => `${s.id} ${count(s.topics)}`).join(', ')}; v2 added ${V2.length}; ${index.companies.length} companies; ${[...index.sections, ...index.languages, ...index.companies].reduce((s, x) => s + (x.mockGroups ? x.mockGroups.reduce((b, g) => b + (g.mocks?.length ?? 0), 0) : x.mocks.length), 0)} mock tests`);

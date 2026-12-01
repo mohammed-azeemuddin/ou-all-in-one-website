@@ -137,7 +137,7 @@ function ExamsPanel({ stats }) {
 
 function PlacementsPanel({ idx }) {
   const companies = idx ? LOGO_ORDER.map((id) => idx.companies.find((c) => c.id === id)).filter((c) => c?.logo) : [];
-  const mocks = idx ? [...idx.sections, ...idx.companies].reduce((a, x) => a + x.mocks.length, 0) : 0;
+  const mocks = idx ? [...idx.sections, ...idx.companies].reduce((a, x) => a + (x.mockGroups ? x.mockGroups.reduce((b, g) => b + (g.mocks?.length ?? 0), 0) : x.mocks.length), 0) : 0;
   return (
     <div className="hx-panel" role="tabpanel" id="hx-placements" aria-labelledby="hx-tab-placements">
       <p className="hx-panel-lead">Company-wise prep and {mocks || 'over 100'} timed mock tests, free.</p>

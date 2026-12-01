@@ -15,8 +15,9 @@ import { C, CPP } from '../content/placements/tech-c-cpp.mjs';
 import { JAVA, PYTHON } from '../content/placements/tech-java-python.mjs';
 import { SQL_CHECKS } from '../content/placements/tech-sql.mjs';
 import { PROBLEMS } from '../content/placements/coding.mjs';
+import { INFYTQ_JAVA, INFYTQ_PYTHON } from '../content/placements/tech-infytq.mjs';
 
-const BANKS = { c: C, cpp: CPP, java: JAVA, python: PYTHON };
+const BANKS = { c: C, cpp: CPP, java: [...JAVA, ...INFYTQ_JAVA], python: [...PYTHON, ...INFYTQ_PYTHON] };
 const want = process.argv.slice(2);
 const langs = (want.length ? want : [...Object.keys(BANKS), 'sql']).filter((l) => BANKS[l]);
 const doSql = !want.length || want.includes('sql');

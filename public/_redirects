@@ -14,6 +14,12 @@ https://symphonious-salmiakki-ce6f09.netlify.app/*  https://www.ouallinone.com/:
 /SubmissionDone   /contact/   301
 /SubmissionClosed /contact/   301
 /privacy          /privacy.html 301
+# InfyTQ is now part of the Infosys page.
+/placements/companies/infytq   /placements/companies/infosys/ 301
+/placements/companies/infytq/  /placements/companies/infosys/ 301
+# Infosys now has 3 on-campus mocks; the old Mock Test 4 address goes to Mock Test 1.
+/placements/mock/infosys-mock-4   /placements/mock/infosys-mock-1/ 301
+/placements/mock/infosys-mock-4/  /placements/mock/infosys-mock-1/ 301
 # Addresses with no page of their own are drawn by the app in the browser (the PDF viewer, folders,
 # search and the admin page). Every real page is a file written by scripts/prerender.mjs.
 /view/*    /index.html   200

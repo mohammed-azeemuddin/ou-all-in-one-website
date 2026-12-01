@@ -458,7 +458,7 @@ write('/404', {
   }
   write('/placements/companies', {
     title: `Company-wise Placement Preparation ${YEAR}: TCS, Infosys, Wipro, Accenture | OU All In One`,
-    description: 'Test patterns, tips, previous year questions, coding practice and free mock tests for TCS NQT, Infosys, InfyTQ, Wipro Elite NTH, Cognizant GenC, Accenture, Capgemini, HCLTech, Deloitte, Tech Mahindra and LTIMindtree.',
+    description: 'Test patterns, tips, previous year questions, coding practice and free mock tests for TCS NQT, Infosys (including InfyTQ and SP / DSE), Wipro Elite NTH, Cognizant GenC, Accenture, Capgemini, HCLTech, Deloitte, Tech Mahindra and LTIMindtree.',
     h1: 'Company-wise placement preparation',
     priority: 0.8,
     body: list(idx.companies.map((c) => [`/placements/companies/${c.id}`, `${c.name} preparation`, c.full])),
@@ -467,13 +467,16 @@ write('/404', {
   for (const c of idx.companies) {
     const rows = c.pattern.map((p) => `<tr><td>${esc(p.title)}</td><td>${p.questions}</td><td>${p.minutes} min</td></tr>`).join('');
     const coding = list(c.coding.map((k) => idx.coding.find((p) => p.id === k)).filter(Boolean).map((p) => [`/placements/coding/${p.id}`, p.title, `${p.level} · ${p.topic}`]));
+    const r = c.codingRound;
+    const paperRows = (kind) => list((idx.codingPapers ?? []).filter((x) => r.papers.includes(x.id) && x.kind === kind).map((x) => [`/placements/coding/papers/${x.id}`, x.title, `${x.levels.length} problems · ${x.minutes / 60} hours`]));
+    const round = r ? `<h2 id="sp-dse">${esc(r.title)}</h2><p>${esc(r.about)}</p><table class="pattern"><thead><tr><th>Problem</th><th>Suggested time</th><th>Marks</th></tr></thead><tbody>${r.pattern.map(([t, , time, m]) => `<tr><td>${esc(t)}</td><td>${esc(time)}</td><td>${m}</td></tr>`).join('')}</tbody></table><ul>${r.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul><h3>Reported papers by date</h3>${paperRows('reported')}<h3>Tips for the coding round</h3><ul>${r.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
     write(`/placements/companies/${c.id}`, {
       title: `${c.name} Preparation ${YEAR}: Test Pattern, ${c.asked || c.coding.length ? 'Previous Year Questions, ' : ''}Free Mock Tests`,
-      description: `${c.full}: test pattern (${c.pattern.map((p) => p.title).join(', ')}), tips, previously asked coding questions and 3 free mock tests.`,
+      description: `${c.full}: test pattern (${c.pattern.map((p) => p.title).join(', ')}), tips, previously asked coding questions and ${c.mockGroups ? c.mockGroups.reduce((a, g) => a + (g.mocks ?? g.papers).length, 0) : c.mocks.length} free mock tests.`,
       h1: `${c.name} preparation`,
       intro: c.about,
       priority: 0.8,
-      body: `${c.asked ? `<p><a href="/placements/asked/${c.id}">${esc(c.name)} previous year questions with solutions (${c.asked})</a></p>` : ''}<h2>Test pattern</h2><table class="pattern"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>${c.extra ? `<p>${esc(c.extra)}</p>` : ''}${c.written ? `<p><a href="/placements/written">${esc(c.written)} practice</a> (the written part of the test, timed, with sample answers)</p>` : ''}${c.focus ? `<h2>Topics to focus on</h2>${list(c.focus.map(([to, label]) => [to.startsWith('/') ? to : `/placements/${to}`, label]))}` : ''}<h2>Tips</h2><ul>${c.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><h2>Mock tests</h2>${mockList(c.mocks)}<h2>Previously asked coding questions</h2>${coding}<p><a href="/placements/coding">All coding practice</a></p>`,
+      body: `${c.asked ? `<p><a href="/placements/asked/${c.id}">${esc(c.name)} previous year questions with solutions (${c.asked})</a></p>` : ''}<h2>Test pattern</h2><table class="pattern"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>${c.extra ? `<p>${esc(c.extra)}</p>` : ''}${c.written ? `<p><a href="/placements/written">${esc(c.written)} practice</a> (the written part of the test, timed, with sample answers)</p>` : ''}${round}${c.focus ? `<h2>Topics to focus on</h2>${list(c.focus.map(([to, label]) => [to.startsWith('/') ? to : `/placements/${to}`, label]))}` : ''}<h2>Tips</h2><ul>${c.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><h2>Mock tests</h2>${c.mockGroups ? c.mockGroups.map((g) => `<h3>${esc(g.title)}</h3><p>${esc(g.note)}</p>${g.pattern ? `<table class="pattern"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${g.pattern.map((p) => `<tr><td>${esc(p.title)}</td><td>${p.questions}</td><td>${p.minutes} min</td></tr>`).join('')}</tbody></table>` : ''}${g.extra ? `<p>${esc(g.extra)}</p>` : ''}${g.tips ? `<ul>${g.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}${g.focus ? list(g.focus.map(([to, label]) => [to.startsWith('/') ? to : `/placements/${to}`, label])) : ''}${g.mocks ? mockList(g.mocks) : ''}${g.papers ? list(g.papers.map((id) => idx.codingPapers.find((x) => x.id === id)).filter(Boolean).map((x) => [`/placements/coding/papers/${x.id}`, x.title, `${x.levels.length} problems · ${x.minutes / 60} hours`])) : ''}`).join('') : mockList(c.mocks)}<h2>Previously asked coding questions</h2>${coding}<p><a href="/placements/coding">All coding practice</a></p>`,
       jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Companies', '/placements/companies'], [c.name, `/placements/companies/${c.id}`]])],
     });
   }
@@ -486,9 +489,22 @@ write('/404', {
     h1: 'Previous year coding questions',
     intro: 'Coding problems candidates reported from company coding rounds (memory-based), written up with our own examples and hints. A live code editor with test cases is coming soon.',
     priority: 0.8,
-    body: list(idx.coding.map((p) => [`/placements/coding/${p.id}`, p.title, `${p.level} · ${p.topic}${p.asked.length ? ` · ${askedText(p.asked)}` : ''}`])),
+    body: `${idx.codingPapers?.length ? `<h2>Timed coding papers</h2>${list(idx.codingPapers.map((x) => [`/placements/coding/papers/${x.id}`, x.title, `${x.levels.length} problems · ${x.minutes / 60} hours`]))}<h2>All problems</h2>` : ''}${list(idx.coding.map((p) => [`/placements/coding/${p.id}`, p.title, `${p.level} · ${p.topic}${p.asked.length ? ` · ${askedText(p.asked)}` : ''}`]))}`,
     jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Coding practice', '/placements/coding']])],
   });
+  for (const x of idx.codingPapers ?? []) {
+    const paper = P(`coding-papers/${x.id}.json`);
+    const co = cname(paper.company);
+    write(`/placements/coding/papers/${x.id}`, {
+      title: `${paper.title}: Questions${paper.kind === 'mock' ? '' : ' Asked'} | OU All In One`,
+      description: `${paper.title}: ${paper.problems.map((q) => q.title).join(', ')}. ${paper.problems.length} problems in ${paper.minutes / 60} hours, with examples and hints. Free timed practice.`,
+      h1: paper.title,
+      intro: paper.note,
+      priority: 0.7,
+      body: `<p>${paper.problems.length} problems, ${paper.minutes / 60} hours, marks ${paper.marks.join(' / ')}.</p>${paper.problems.map((q, i) => `<h2>Problem ${i + 1}: ${esc(q.title)} (${q.level}, ${paper.marks[i]} marks)</h2><p>${esc(q.statement)}</p><p><b>Input:</b> ${esc(q.input)}</p><p><b>Output:</b> ${esc(q.output)}</p><p><b>Constraints:</b> ${esc(q.constraints)}</p><pre class="code"><code>Input:\n${esc(q.samples[0].in)}\n\nOutput:\n${esc(q.samples[0].out)}</code></pre><p><a href="/placements/coding/${q.id}">More examples and a hint</a></p>`).join('')}<p><a href="/placements/companies/${paper.company}">${esc(co)} test pattern and mock tests</a> · <a href="/placements/coding">All coding practice</a></p>`,
+      jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Coding practice', '/placements/coding'], [paper.title, `/placements/coding/papers/${x.id}`]])],
+    });
+  }
   for (const { id } of idx.coding) {
     const p = P(`coding/${id}.json`);
     const where = p.asked.length ? ` asked in ${[...new Set(p.asked.map((a) => cname(a.company)))].slice(0, 2).join(' and ')} coding round` : ' coding question';
@@ -618,7 +634,7 @@ write('/404', {
       jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Written practice', '/placements/written'], ['Essay writing', '/placements/written/essay-writing']])],
     });
   }
-  const allMocks = [...groups, ...idx.companies].flatMap((x) => x.mocks);
+  const allMocks = [...new Map([...groups, ...idx.companies].flatMap((x) => [...x.mocks, ...(x.mockGroups ?? []).flatMap((g) => g.mocks ?? [])]).map((m) => [m.id, m])).values()];
   for (const m of allMocks) {
     write(`/placements/mock/${m.id}`, {
       index: false, // a start screen for a timed test: nothing to read until the test begins

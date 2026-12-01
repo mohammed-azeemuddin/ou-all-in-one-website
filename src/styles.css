@@ -933,3 +933,30 @@ a.asked-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift)
 .q-figure svg.fig { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 .speak-audio { width: 100%; }
 .written button[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+/* ---------- timed coding papers ---------- */
+.paper-box { margin: 12px 0 16px; padding: 10px 14px; border: 1px solid var(--line, color-mix(in srgb, var(--text) 14%, transparent)); border-radius: 12px; }
+.paper-box summary { cursor: pointer; padding: 4px 0; }
+.paper-box .rows { margin-top: 10px; }
+.paper-timer { display: inline-block; margin-top: 10px; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.paper-timer.done { background: color-mix(in srgb, var(--text) 10%, var(--surface)); }
+.paper-tabs { margin: 12px 0; flex-wrap: wrap; overflow: visible; scroll-margin-top: 80px; }
+.paper-q-title { margin: 8px 0 4px; font-size: 1.25rem; }
+.paper-result { margin-bottom: 12px; }
+.paper-result p { margin: 6px 0 10px; }
+.self-mark { margin: 18px 0 12px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--text) 14%, transparent); border-radius: 12px; }
+.self-mark legend { padding: 0 6px; font-weight: 700; }
+.radio-row { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+.radio-row input { margin-top: 4px; }
+.paper-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+
+/* ---------- grouped mock tests (Infosys) ---------- */
+.mock-group { margin-top: 22px; scroll-margin-top: 80px; }
+.mock-group h3 { margin: 0 0 4px; }
+.mock-group > .muted { margin: 0 0 10px; }
+.mock-group .rows { margin-top: 6px; }
+.mock-group-nav { flex-wrap: wrap; overflow: visible; }
+.more-link { display: inline-block; margin-top: 10px; font-weight: 600; color: var(--accent); }
+.group-details { margin-top: 12px; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--text) 14%, transparent); border-radius: 12px; }
+.group-details summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.group-details > p, .group-details .table-wrap, .group-details .tips, .group-details .chips { margin-top: 10px; }

@@ -573,6 +573,12 @@ export function PrepCoding() {
           {error ? <Failed /> : !data ? <Loading /> : (
             <>
               <CodingSoon />
+              {data.codingPapers?.length ? (
+                <details className="paper-box">
+                  <summary><b>Timed coding papers</b> <span className="muted small">({data.codingPapers.length}: Infosys SP / DSE rounds by date, and mocks)</span></summary>
+                  <div className="rows">{data.codingPapers.map((x) => <PaperRow key={x.id} paper={x} />)}</div>
+                </details>
+              ) : null}
               <div className="coding-filters">
                 <span className="muted small">Company</span>
                 {chips(company, setCompany, companies.map((c) => [c.id, c.name]))}
@@ -592,6 +598,76 @@ export function PrepCoding() {
           <TelegramCard compact place="coding" className="tg-end" />
         </div>
       </section>
+    </>
+  );
+}
+
+/** Statement, input/output, constraints and examples of one coding problem. */
+function ProblemBody({ p }) {
+  return (
+    <>
+      <p className="coding-statement">{p.statement}</p>
+      <h3>Input</h3>
+      <p>{p.input}</p>
+      <h3>Output</h3>
+      <p>{p.output}</p>
+      <h3>Constraints</h3>
+      <p className="muted">{p.constraints}</p>
+      {p.samples.map((s, i) => (
+        <div key={i} className="sample">
+          <h3>Example {i + 1}</h3>
+          <div className="sample-io">
+            <div><span className="muted small">Input</span><pre className="code"><code>{s.in}</code></pre></div>
+            <div><span className="muted small">Output</span><pre className="code"><code>{s.out}</code></pre></div>
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** One timed coding paper as a row (used on the coding hub and the company page). */
+function PaperRow({ paper }) {
+  return (
+    <Link to={`/placements/coding/papers/${paper.id}`} className="mock-card coding-row">
+      <span className="mock-num" aria-hidden="true">{paper.kind === 'mock' ? '⏱' : '★'}</span>
+      <div>
+        <b>{paper.title}</b>
+        <span className="coding-meta">
+          {paper.levels.map((l, i) => <span key={i} className={LEVEL_PILL[l]}>{l}</span>)}
+          <span className="muted small">{paper.levels.length} problems · {paper.minutes / 60} hours</span>
+        </span>
+      </div>
+      <span className="row-go" aria-hidden="true">→</span>
+    </Link>
+  );
+}
+
+/** Infosys SP / DSE coding round: pattern, notes, and the timed papers. */
+function CodingRound({ r, papers }) {
+  const list = r.papers.map((id) => papers.find((x) => x.id === id)).filter(Boolean);
+  const reported = list.filter((x) => x.kind === 'reported');
+  const mocks = list.filter((x) => x.kind === 'mock');
+  return (
+    <>
+      <h2 className="section-title spaced" id="sp-dse">{r.title}</h2>
+      <p>{r.about}</p>
+      <div className="table-wrap">
+        <table className="pattern">
+          <thead><tr><th>Problem</th><th>Suggested time</th><th>Marks</th></tr></thead>
+          <tbody>
+            {r.pattern.map(([title, , time, marks]) => <tr key={title}><td>{title}</td><td>{time}</td><td>{marks}</td></tr>)}
+            <tr className="total"><td>Total: {r.pattern.length} problems</td><td>{r.minutes / 60} hours</td><td>{r.pattern.reduce((a, x) => a + x[3], 0)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul className="tips">{r.notes.map((n) => <li key={n}>{n}</li>)}</ul>
+      <h3>Reported papers by date</h3>
+      <p className="muted small">Problems candidates reported after the real rounds (memory-based), rewritten in our own words with tested sample answers. Take them as a timed paper or open any problem on its own.</p>
+      <div className="rows">{reported.map((x) => <PaperRow key={x.id} paper={x} />)}</div>
+      {mocks.length ? <p className="muted small spaced-top">The {mocks.length} coding mocks (one easy, one medium and one hard problem in 3 hours) are in the <a href="#mocks-sp-dse">mock tests section</a> above.</p> : null}
+      <h3>Tips for the coding round</h3>
+      <ul className="tips">{r.tips.map((t) => <li key={t}>{t}</li>)}</ul>
     </>
   );
 }
@@ -620,25 +696,127 @@ export function PrepCodingProblem() {
             <span className="muted small">{data.asked.length ? 'Reported in' : 'Practice problem'}</span>
             {data.asked.length ? <AskedBadges asked={data.asked} companies={companies} link /> : null}
           </div>
-          <p className="coding-statement">{data.statement}</p>
-          <h3>Input</h3>
-          <p>{data.input}</p>
-          <h3>Output</h3>
-          <p>{data.output}</p>
-          <h3>Constraints</h3>
-          <p className="muted">{data.constraints}</p>
-          {data.samples.map((s, i) => (
-            <div key={i} className="sample">
-              <h3>Example {i + 1}</h3>
-              <div className="sample-io">
-                <div><span className="muted small">Input</span><pre className="code"><code>{s.in}</code></pre></div>
-                <div><span className="muted small">Output</span><pre className="code"><code>{s.out}</code></pre></div>
-              </div>
-            </div>
-          ))}
+          <ProblemBody p={data} />
           <CodingSoon />
           {hint ? <p className="note"><b>Hint:</b> {data.hint}</p> : <button type="button" className="btn btn-ghost btn-small" onClick={() => setHint(true)}>Show hint</button>}
           <p className="muted small spaced-top">Written for OU All In One. Company tags are memory-based candidate reports, not official questions.</p>
+        </div>
+      </section>
+    </>
+  );
+}
+
+/** Wall-clock countdown to `end` (ms), so a refresh or a locked phone keeps the real time left. */
+function useEndTimer(end) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!end) return undefined;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [end]);
+  return end ? Math.max(0, Math.round((end - now) / 1000)) : null;
+}
+const hms = (s) => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+const SELF = [['full', 'Solved: passes the examples and my own tests', 1], ['part', 'Partly: works for small inputs only', 0.5], ['none', 'Not solved', 0]];
+
+/** /placements/coding/papers/:id  (a timed coding paper; the student marks each problem themselves) */
+export function PrepCodingPaper() {
+  const { id } = useParams();
+  const idx = useJson('index.json');
+  const { data, error } = useJson(`coding-papers/${id}.json`);
+  const key = `oua-paper-${id}`;
+  const [st, setSt] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(key)) ?? {}; } catch { return {}; }
+  });
+  const save = (next) => {
+    setSt(next);
+    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* private mode */ }
+  };
+  const [tab, setTab] = useState(0);
+  const [hints, setHints] = useState({});
+  const left = useEndTimer(st.end && !st.finished ? st.end : null);
+  useTitle(data ? data.title : 'Coding paper');
+  useEffect(() => {
+    if (left === 0 && st.end && !st.finished) save({ ...st, finished: true });
+  }, [left]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (error) return <Empty title="Paper not found" action={<Link className="btn btn-small" to="/placements/coding">All coding practice</Link>} />;
+  if (!data || !idx.data) return <Loading />;
+  const company = idx.data.companies.find((c) => c.id === data.company);
+  const back = company ? <Link to={`/placements/companies/${company.id}#sp-dse`}>← {company.name}</Link> : <Link to="/placements/coding">← Coding practice</Link>;
+  const marks = st.marks ?? {};
+  const score = data.problems.reduce((a, p, i) => a + data.marks[i] * (SELF.find((x) => x[0] === marks[p.id])?.[2] ?? 0), 0);
+  const total = data.marks.reduce((a, b) => a + b, 0);
+  const p = data.problems[Math.min(tab, data.problems.length - 1)];
+  const running = st.end && !st.finished;
+
+  if (!st.end) {
+    return (
+      <>
+        <PageHero eyebrow={back} title={data.title} sub={data.note} />
+        <section className="section tight">
+          <div className="wrap coding-page">
+            <div className="table-wrap">
+              <table className="pattern">
+                <thead><tr><th>Problem</th><th>Level</th><th>Marks</th></tr></thead>
+                <tbody>
+                  {data.problems.map((q, i) => <tr key={q.id}><td>{i + 1}. {q.title}</td><td>{q.level}</td><td>{data.marks[i]}</td></tr>)}
+                  <tr className="total"><td>Total</td><td>{hms(data.minutes * 60)}</td><td>{total}</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>You get {data.minutes / 60} hours for all {data.problems.length} problems and can switch between them freely. Write your code in your own editor or IDE and test it on the examples. When you finish (or time runs out), mark how far you got on each problem to see your estimated score and the hints.</p>
+            <p className="muted small">The timer keeps running if you refresh or close the page, like the real test.</p>
+            <button type="button" className="btn" onClick={() => { save({ end: Date.now() + data.minutes * 60000, marks: {} }); window.scrollTo(0, 0); }}>Start the {data.minutes / 60}-hour paper</button>
+            <p className="muted small spaced-top">Problems are reported from memory by candidates and rewritten in our own words; they are not official Infosys questions.</p>
+          </div>
+        </section>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <PageHero eyebrow={back} title={data.title}>
+        {running ? <span className="paper-timer" role="timer" aria-live="off">⏱ {hms(left ?? 0)} left</span> : <span className="paper-timer done">Finished</span>}
+      </PageHero>
+      <section className="section tight">
+        <div className="wrap coding-page">
+          {st.finished ? (
+            <div className="note paper-result">
+              <b>Estimated score: {Math.round(score)} / {total}</b>
+              <p className="muted small">Based on how you marked each problem (half marks for a partial solution). The real test scores by hidden test cases, so check large inputs and edge cases too.</p>
+              <button type="button" className="btn btn-ghost btn-small" onClick={() => { save({}); setTab(0); setHints({}); }}>Take it again</button>
+            </div>
+          ) : null}
+          <div className="chips paper-tabs" role="tablist">
+            {data.problems.map((q, i) => (
+              <button key={q.id} type="button" role="tab" aria-selected={tab === i} className={`chip ${tab === i ? 'on' : ''}`} onClick={() => setTab(i)}>
+                {i + 1}. {q.title} {marks[q.id] === 'full' ? '✓' : marks[q.id] === 'part' ? '½' : ''}
+              </button>
+            ))}
+          </div>
+          <div className="coding-meta">
+            <span className={LEVEL_PILL[p.level]}>{p.level}</span>
+            <span className="muted small">{p.topic} · {data.marks[tab]} marks</span>
+          </div>
+          <h2 className="paper-q-title">{p.title}</h2>
+          <ProblemBody p={p} />
+          <fieldset className="self-mark">
+            <legend>How far did you get?</legend>
+            {SELF.map(([v, label]) => (
+              <label key={v} className="radio-row">
+                <input type="radio" name={`mark-${p.id}`} checked={marks[p.id] === v} onChange={() => save({ ...st, marks: { ...marks, [p.id]: v } })} />
+                <span>{label}</span>
+              </label>
+            ))}
+          </fieldset>
+          {st.finished || hints[p.id] ? <p className="note"><b>Hint:</b> {p.hint}</p> : <button type="button" className="btn btn-ghost btn-small" onClick={() => setHints({ ...hints, [p.id]: true })}>Show hint</button>}
+          <div className="paper-actions">
+            {tab < data.problems.length - 1 ? <button type="button" className="btn btn-small" onClick={() => { setTab(tab + 1); document.querySelector('.paper-tabs')?.scrollIntoView({ block: 'start' }); }}>Next problem →</button> : null}
+            {running ? <button type="button" className="btn btn-ghost btn-small" onClick={() => { if (window.confirm('Finish the paper now?')) save({ ...st, finished: true }); }}>Finish paper</button> : null}
+            <Link to={`/placements/coding/${p.id}`} className="btn btn-ghost btn-small">Open this problem on its own page</Link>
+          </div>
+          <CodingSoon />
         </div>
       </section>
     </>
@@ -873,8 +1051,46 @@ export function PrepCompany() {
       <section className="section tight company-mocks">
         <div className="wrap">
           <h2 className="section-title">{c.name} mock tests</h2>
-          <p className="muted small">Free, timed, and built on the reported {c.name} pattern: {c.mocks[0].questions} questions in {c.mocks[0].minutes} minutes{c.written ? ' (the multiple-choice sections; the written tasks and coding are practised separately)' : ''}.</p>
-          <div className="mock-grid">{c.mocks.map((m) => <MockCard key={m.id} m={m} />)}</div>
+          {c.mockGroups ? (
+            <>
+              <p className="muted small">{c.name} hires through more than one test, so the mocks are grouped by test. All free and timed.</p>
+              <nav className="chips mock-group-nav" aria-label="Mock test groups">
+                {c.mockGroups.map((g) => <a key={g.id} href={`#mocks-${g.id}`} className="chip">{g.short ?? g.title}</a>)}
+              </nav>
+              {c.mockGroups.map((g) => (
+                <div key={g.id} className="mock-group" id={`mocks-${g.id}`}>
+                  <h3>{g.title}</h3>
+                  <p className="muted small">{g.note}</p>
+                  {g.mocks ? <div className="mock-grid">{g.mocks.map((m) => <MockCard key={m.id} m={m} />)}</div> : null}
+                  {g.pattern ? (
+                    <details className="group-details">
+                      <summary>{g.short} test pattern, tips and practice</summary>
+                      {g.about ? <p>{g.about}</p> : null}
+                      <div className="table-wrap">
+                        <table className="pattern">
+                          <thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead>
+                          <tbody>
+                            {g.pattern.map((x) => <tr key={x.title}><td>{x.title}</td><td>{x.questions}</td><td>{x.minutes} min</td></tr>)}
+                            <tr className="total"><td>Total</td><td>{g.pattern.reduce((a, x) => a + x.questions, 0)}</td><td>{g.pattern.reduce((a, x) => a + x.minutes, 0)} min</td></tr>
+                          </tbody>
+                        </table>
+                      </div>
+                      {g.extra ? <p className="note">{g.extra}</p> : null}
+                      {g.tips ? <ul className="tips">{g.tips.map((t) => <li key={t}>{t}</li>)}</ul> : null}
+                      {g.focus ? <div className="chips wrap-chips">{g.focus.map(([to, label]) => (to.startsWith('/placements/companies/infosys#') ? <a key={to} href={to.slice(to.indexOf('#'))} className="chip">{label}</a> : <Link key={to} to={to.startsWith('/') ? to : `/placements/${to}`} className="chip">{label}</Link>))}</div> : null}
+                    </details>
+                  ) : null}
+                  {g.papers ? <div className="rows">{g.papers.map((id) => data.codingPapers?.find((x) => x.id === id)).filter(Boolean).map((x) => <PaperRow key={x.id} paper={x} />)}</div> : null}
+                  {g.more ? (g.more[0].startsWith('#') ? <a href={g.more[0]} className="more-link">{g.more[1]} →</a> : <Link to={g.more[0]} className="more-link">{g.more[1]} →</Link>) : null}
+                </div>
+              ))}
+            </>
+          ) : (
+            <>
+              <p className="muted small">Free, timed, and built on the reported {c.name} pattern: {c.mocks[0].questions} questions in {c.mocks[0].minutes} minutes{c.written ? ' (the multiple-choice sections; the written tasks and coding are practised separately)' : ''}.</p>
+              <div className="mock-grid">{c.mocks.map((m) => <MockCard key={m.id} m={m} />)}</div>
+            </>
+          )}
           <TelegramCard compact place="company" className="tg-end" />
         </div>
       </section>
@@ -917,6 +1133,7 @@ export function PrepCompany() {
             <span className="muted small">On this page:</span>
             <a href="#pattern" className="chip">Test pattern</a>
             <a href="#coding" className="chip">Coding questions</a>
+            {c.codingRound ? <a href="#sp-dse" className="chip">SP / DSE coding round</a> : null}
             {c.focus ? <a href="#focus" className="chip">Focus topics</a> : null}
             <a href="#tips" className="chip">Tips</a>
             {c.essay ? <a href="#essay" className="chip">Essay topics</a> : null}
@@ -968,6 +1185,8 @@ export function PrepCompany() {
               </Link>
             ) : null}
 
+
+            {c.codingRound ? <CodingRound r={c.codingRound} papers={data.codingPapers ?? []} /> : null}
 
             {c.focus ? (
               <>
