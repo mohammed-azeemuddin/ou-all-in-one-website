@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 
-import { APP_STORE_URL, CONTACT_EMAIL, PLAY_URL, TELEGRAM_URL } from '../lib/courses';
+import { APP_STORE_URL, CONTACT_EMAIL, INSTAGRAM_URL, PLAY_URL, TELEGRAM_URL } from '../lib/courses';
 
 /** iPhone and iPad visitors get the App Store; everyone else gets Google Play. */
 const isApple = () => typeof navigator !== 'undefined' && !/Android/i.test(navigator.userAgent) && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
@@ -151,6 +151,7 @@ export function Footer() {
           <Link to="/contact">Contact</Link>
           <a href="/privacy.html">Privacy policy</a>
           <a href={TELEGRAM_URL} target="_blank" rel="noreferrer">Telegram</a>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">Instagram</a>
           <a href={PLAY_URL} target="_blank" rel="noreferrer">Android app</a>
           <a href={APP_STORE_URL} target="_blank" rel="noreferrer">iPhone app</a>
           <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>

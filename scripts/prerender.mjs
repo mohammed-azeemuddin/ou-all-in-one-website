@@ -42,6 +42,7 @@ const slugify = (t) => t.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]
 const today = new Date().toISOString().slice(0, 10);
 const YEAR = today.slice(0, 4);
 const TELEGRAM = 'https://t.me/ouallinone';
+const INSTAGRAM = 'https://instagram.com/ouallinone';
 /** "2019 to 2024" (or one year) from exam sessions such as "Dec 2023", for titles students search with a year. */
 const yearSpan = (sessions) => {
   const ys = sessions.flatMap((x) => x.match(/\b(?:19|20)\d{2}\b/g) ?? []).map(Number);
@@ -95,7 +96,7 @@ let skipped = 0; // pages written with noindex, left out of the sitemap
 
 const NAV = `<header class="site-header"><div class="wrap header-row"><a href="/" class="brand">OU All In One</a>
 <nav class="nav" aria-label="Main"><a class="nav-link" href="/papers">Papers</a><a class="nav-link" href="/notes">Notes</a><a class="nav-link" href="/labs">Labs</a><a class="nav-link" href="/placements">Placements</a><a class="nav-link" href="/tools">Tools</a></nav></div></header>`;
-const FOOT = `<footer class="site-footer"><div class="wrap"><p>OU All In One: free papers, notes, lab manuals and placement prep for Osmania University students. <a href="/guides">Guides</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy.html">Privacy policy</a> · <a href="${TELEGRAM}">Job updates on Telegram</a></p>
+const FOOT = `<footer class="site-footer"><div class="wrap"><p>OU All In One: free papers, notes, lab manuals and placement prep for Osmania University students. <a href="/guides">Guides</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy.html">Privacy policy</a> · <a href="${TELEGRAM}">Job updates on Telegram</a> · <a href="${INSTAGRAM}">Instagram</a></p>
 <p class="footer-note">OU All In One is an independent student project and is not affiliated with, endorsed by or connected to Osmania University.</p></div></footer>`;
 
 function crumbs(list) {
@@ -236,7 +237,7 @@ ${[...idx.sections, ...idx.languages].map((g) => `<h3><a href="/placements/${g.i
 <h2>Tools</h2>${list([['/tools', 'SGPA and attendance calculators']])}`,
     jsonld: [
       { '@type': 'WebSite', name: 'OU All In One', url: SITE, potentialAction: { '@type': 'SearchAction', target: `${SITE}/search?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
-      { '@type': 'Organization', name: 'OU All In One', url: SITE, logo: `${SITE}/logo512.png`, sameAs: ['https://t.me/ouallinone', 'https://play.google.com/store/apps/details?id=com.azeem.ou_app2', 'https://apps.apple.com/in/app/ou-notes-papers-lab-placements/id6833496974'] },
+      { '@type': 'Organization', name: 'OU All In One', url: SITE, logo: `${SITE}/logo512.png`, sameAs: ['https://t.me/ouallinone', 'https://instagram.com/ouallinone', 'https://play.google.com/store/apps/details?id=com.azeem.ou_app2', 'https://apps.apple.com/in/app/ou-notes-papers-lab-placements/id6833496974'] },
     ],
   });
 }
@@ -362,7 +363,7 @@ write('/contact', {
   description: 'Email ouallinone@gmail.com to share question papers or notes, report a wrong or broken file, or request a removal. Job updates are on Telegram.',
   h1: 'Contact OU All In One',
   intro: 'Questions, ideas, or a paper to share? Every message is read.',
-  body: `<p>Email: <a href="mailto:ouallinone@gmail.com">ouallinone@gmail.com</a><br />Telegram: <a href="${TELEGRAM}">t.me/ouallinone</a></p>${CONTACT_REASONS.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}<p>OU All In One is run by an independent developer (TR Studios). <a href="/about">More about the site</a>.</p>`,
+  body: `<p>Email: <a href="mailto:ouallinone@gmail.com">ouallinone@gmail.com</a><br />Telegram: <a href="${TELEGRAM}">t.me/ouallinone</a><br />Instagram: <a href="${INSTAGRAM}">@ouallinone</a></p>${CONTACT_REASONS.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}<p>OU All In One is run by an independent developer (TR Studios). <a href="/about">More about the site</a>.</p>`,
   priority: 0.5,
   jsonld: [crumbs([['Home', '/'], ['Contact', '/contact']]), { '@type': 'ContactPage', name: 'Contact OU All In One', url: abs('/contact') }],
 });

@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-r
 
 import ItemList, { Row } from '../components/ItemList';
 import { Empty, Faq, PageHero, Reveal, useTitle } from '../components/ui';
-import { CONTACT_EMAIL, COURSES, collectionFor, courseById, SECTIONS, TELEGRAM_URL } from '../lib/courses';
+import { CONTACT_EMAIL, COURSES, collectionFor, courseById, SECTIONS, TELEGRAM_URL, INSTAGRAM_URL } from '../lib/courses';
 import { FAQ } from '../lib/faq';
 import { driveDownload, drivePreview, folderEmbed } from '../lib/files';
 import { loadCollection } from '../lib/firestore';
@@ -492,7 +492,7 @@ export function Contact() {
     <>
       <PageHero eyebrow="Contact" title="Say hello" sub="Questions, ideas, or a paper to share? Every message is read." art="/img/dev_pic.gif" />
       <section className="section tight">
-        <div className="wrap cards three">
+        <div className="wrap cards">
           <Reveal>
             <a className="card pad" href={`mailto:${CONTACT_EMAIL}`}>
               <span className="feature-ico" aria-hidden="true">✉️</span>
@@ -505,6 +505,13 @@ export function Contact() {
               <span className="feature-ico" aria-hidden="true">📨</span>
               <h3>Telegram</h3>
               <p className="muted">t.me/ouallinone</p>
+            </a>
+          </Reveal>
+          <Reveal delay={120}>
+            <a className="card pad" href={INSTAGRAM_URL} target="_blank" rel="noreferrer">
+              <span className="feature-ico" aria-hidden="true">📸</span>
+              <h3>Instagram</h3>
+              <p className="muted">@ouallinone</p>
             </a>
           </Reveal>
           <Reveal delay={160}>

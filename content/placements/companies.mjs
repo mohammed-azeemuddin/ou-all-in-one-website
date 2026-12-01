@@ -102,7 +102,7 @@ export const COMPANIES = [
       ['aptitude/progressions', 'Series and progressions'], ['aptitude/permutations-combinations', 'Permutations and combinations'], ['verbal/word-analogies', 'Word analogies'],
       ['verbal/sentence-selection', 'Sentence selection'], ['verbal/error-spotting', 'Error spotting (English Grammar)'], ['written/essay-writing', 'Essay writing'],
     ],
-    extra: 'Each section has its own timer and a cut-off, so a very weak section can stop you even with a good total. The mock tests here cover the six multiple-choice sections (59 questions, 110 minutes); practise the English Writing task on the essay and email page. The same pattern is used for on-campus, off-campus and referral drives (PrepInsta, January 2026). Reported cut-offs are about 65% in each section, or the 70th–80th percentile depending on the college and drive. Specialist Programmer and Digital Specialist Engineer roles have a separate coding round (see below).',
+    extra: 'Each section has its own timer and a cut-off, so a very weak section can stop you even with a good total. The mock tests here cover the six multiple-choice sections (59 questions, 110 minutes); practise the English Writing task on the essay and email page. The same pattern is used for on-campus, off-campus and referral drives (January 2026). Reported cut-offs are about 65% in each section, or the 70th–80th percentile depending on the college and drive. Specialist Programmer and Digital Specialist Engineer roles have a separate coding round (see below).',
     tips: [
       'There is no negative marking, so answer every question.',
       'Every section has its own cut-off: do not leave any section weak, even the 5-question ones.',
@@ -120,7 +120,7 @@ export const COMPANIES = [
     partOf: 'infosys',
     name: 'InfyTQ',
     full: 'InfyTQ certification (Python or Java, and DBMS)',
-    about: 'InfyTQ is Infosys\'s certification route for engineering students: a certification round of language and DBMS MCQs with hands-on coding (65% to clear, which makes you eligible for a Systems Engineer interview), and an optional Advantage round of harder coding for Digital Specialist Engineer and Specialist Programmer roles. The pattern here is from PrepInsta\'s 2024 pages; check Infosys Springboard for the current rules.',
+    about: 'InfyTQ is Infosys\'s certification route for engineering students: a certification round of language and DBMS MCQs with hands-on coding (65% to clear, which makes you eligible for a Systems Engineer interview), and an optional Advantage round of harder coding for Digital Specialist Engineer and Specialist Programmer roles. The pattern here is as reported in 2024; check Infosys Springboard for the current rules.',
     careers: 'https://infyspringboard.onwingspan.com/',
     // Pattern from PrepInsta's InfyTQ syllabus and interview-experience pages (read 1 Dec 2026; pages
     // dated 2023-24): Certification round, 3 hours in all: 10 MCQs on the chosen language (Python or

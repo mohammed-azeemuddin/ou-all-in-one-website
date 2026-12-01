@@ -49,7 +49,6 @@ export const INTERVIEWS = [
     sources: [
       ['GeeksforGeeks: TCS Ninja on campus 2025', 'https://www.geeksforgeeks.org/interview-experiences/tcs-interview-experience-ninja-on-campus-2025/'],
       ['Medium: TCS NQT Digital interview experience 2025', 'https://medium.com/@kailashmaurya51/my-tcs-nqt-digital-role-interview-experience-2025-selected-374a17f8c367'],
-      ['PrepInsta: TCS Ninja interview experiences', 'https://prepinsta.com/interview-preparation/tcs-ninja-interview-experience/'],
       ['Glassdoor: TCS Ninja interview questions', 'https://www.glassdoor.com/Interview/TCS-NINJA-Profile-Interview-Questions-EI_IE3211746.0,3_KO4,17.htm'],
     ],
   },
