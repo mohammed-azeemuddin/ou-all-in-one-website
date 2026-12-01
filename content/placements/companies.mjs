@@ -8,7 +8,7 @@ export const COMPANIES = [
     id: 'tcs-nqt',
     name: 'TCS NQT',
     full: 'TCS National Qualifier Test',
-    about: 'TCS hires most freshers through the National Qualifier Test (NQT), run on TCS iON. Scores decide the Ninja, Digital and Prime roles. Tests run every few weeks and are open to pre-final and final-year students and recent graduates.',
+    about: 'TCS hires most freshers, on campus and off campus, through the National Qualifier Test (NQT) on TCS iON. The Foundation part decides the Ninja role; the Advanced part (harder aptitude and two coding problems) opens Digital (about ₹7 LPA) and Prime (about ₹9 LPA). Tests run every few weeks for pre-final and final-year students and recent graduates.',
     careers: 'https://www.tcsion.com/hub/national-qualifier-test/',
     // 2026 pattern as reported by preparation sites (checked against PrepInsta's TCS NQT syllabus,
     // 30 Nov 2026). Verbal changed: 20 sentence completion, 4 passage recall, 1 email in 26 minutes.
@@ -19,6 +19,11 @@ export const COMPANIES = [
       ['Reasoning Ability', 'tcs-reasoning', 20, 25],
       ['Advanced Quantitative and Reasoning', 'tcs-advanced', 15, 25],
     ],
+    // The NQT has two parts that lead to different roles, so the mocks are grouped by part. The
+    // Advanced Coding group holds coding papers (content/placements/coding-papers.mjs), not MCQ mocks.
+    // Each full mock is the whole NQT in one go, like the real test: the four multiple-choice sections
+    // (Foundation, then Advanced), then its Advanced Coding paper (content/placements/coding-papers.mjs).
+    mockPlans: [1, 2, 3].map((n) => [`TCS NQT Full Mock ${n}`, [['Numerical Ability', 'tcs-quant', 20, 25], ['Verbal Ability: Sentence Completion', 'sentence-completion', 20, 9], ['Reasoning Ability', 'tcs-reasoning', 20, 25], ['Advanced Quantitative and Reasoning', 'tcs-advanced', 15, 25]], { next: `tcs-nqt-advanced-coding-${n}`, nextLabel: 'Advanced Coding: 2 problems, 90 min' }]),
     pattern: [
       ['Numerical Ability (Foundation)', null, 20, 25],
       ['Verbal Ability (Foundation): 20 sentence completion, 4 passage recall, 1 email', null, 25, 26],
@@ -34,10 +39,10 @@ export const COMPANIES = [
       ['reasoning/cubes-paper-folding', 'Cubes and paper folding'], ['reasoning/data-sufficiency', 'Data sufficiency'], ['reasoning/symbols-notations', 'Symbols and notations'],
       ['reasoning/venn-diagrams', 'Venn diagrams'], ['reasoning/logical-deduction', 'Statement and conclusion'], ['written', 'Passage recall and email'],
     ],
-    extra: 'The Foundation part (65 questions, 76 minutes) decides Ninja; the Advanced part (about 14–16 questions plus 2 coding problems, 115 minutes) opens Digital and Prime. The mock tests here cover the multiple-choice sections, with verbal limited to sentence completion; practise passage recall and email writing on their own timed page, and the coding problems below in C, C++, Java or Python.',
+    extra: 'The Foundation part (65 questions, 76 minutes) decides Ninja; the Advanced part (about 14–16 questions plus 2 coding problems, 115 minutes) opens Digital and Prime, followed by a technical and an HR interview. The same NQT is used for on-campus and off-campus hiring. There is no negative marking and the test is not adaptive. Each full mock above is the whole NQT in one go: the Foundation and Advanced multiple-choice sections (75 questions, 84 minutes), then two Advanced Coding problems in 90 minutes. Passage recall and email writing are practised on their own timed page. TCS CodeVita, a separate coding contest, can also lead to job offers for top performers.',
     tips: [
       'There is no negative marking, so answer every question.',
-      'You cannot go back to a question once you have answered it, and you cannot switch between sections.',
+      'You can go back to questions within the current section, but you cannot switch to another section once you move on, so finish each section before you leave it.',
       'Reasoning includes picture questions (figure series, mirror images, cube nets, paper folding) and Venn diagrams: practise them so the format is familiar.',
       'Sentence completion gives you about 25 seconds a question: decide what the blank needs (word form, tense, preposition) before reading the options.',
       'Passage recall: you get 30 seconds to read and 90 seconds to write. Note the main idea and 3–4 key facts, then write them in your own words.',

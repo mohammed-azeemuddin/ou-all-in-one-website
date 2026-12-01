@@ -152,6 +152,7 @@ const paras = (ps) => ps.map((p) => `<p>${esc(p)}</p>`).join('');
 /** Guide text: [words](/path) becomes a link; every link is recorded so the build can check it leads to a real page. */
 const guideLinks = new Set();
 const rich = (t) => inline(t).map((x) => (typeof x === 'string' ? esc(x) : (guideLinks.add(x.href), `<a href="${esc(x.href)}">${esc(x.text)}</a>`))).join('');
+const dur = (min) => (min % 60 ? `${min} minutes` : `${min / 60} hour${min === 60 ? '' : 's'}`);
 const list = (rows) => `<ul class="seo-list">${rows.map(([href, text, note]) => `<li><a href="${esc(href)}">${esc(text)}</a>${note ? ` <span class="muted">${esc(note)}</span>` : ''}</li>`).join('')}</ul>`;
 
 // ---------- data ----------
@@ -468,7 +469,7 @@ write('/404', {
     const rows = c.pattern.map((p) => `<tr><td>${esc(p.title)}</td><td>${p.questions}</td><td>${p.minutes} min</td></tr>`).join('');
     const coding = list(c.coding.map((k) => idx.coding.find((p) => p.id === k)).filter(Boolean).map((p) => [`/placements/coding/${p.id}`, p.title, `${p.level} · ${p.topic}`]));
     const r = c.codingRound;
-    const paperRows = (kind) => list((idx.codingPapers ?? []).filter((x) => r.papers.includes(x.id) && x.kind === kind).map((x) => [`/placements/coding/papers/${x.id}`, x.title, `${x.levels.length} problems · ${x.minutes / 60} hours`]));
+    const paperRows = (kind) => list((idx.codingPapers ?? []).filter((x) => r.papers.includes(x.id) && x.kind === kind).map((x) => [`/placements/coding/papers/${x.id}`, x.title, `${x.levels.length} problems · ${dur(x.minutes)}`]));
     const round = r ? `<h2 id="sp-dse">${esc(r.title)}</h2><p>${esc(r.about)}</p><table class="pattern"><thead><tr><th>Problem</th><th>Suggested time</th><th>Marks</th></tr></thead><tbody>${r.pattern.map(([t, , time, m]) => `<tr><td>${esc(t)}</td><td>${esc(time)}</td><td>${m}</td></tr>`).join('')}</tbody></table><ul>${r.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul><h3>Reported papers by date</h3>${paperRows('reported')}<h3>Tips for the coding round</h3><ul>${r.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
     write(`/placements/companies/${c.id}`, {
       title: `${c.name} Preparation ${YEAR}: Test Pattern, ${c.asked || c.coding.length ? 'Previous Year Questions, ' : ''}Free Mock Tests`,
@@ -476,7 +477,7 @@ write('/404', {
       h1: `${c.name} preparation`,
       intro: c.about,
       priority: 0.8,
-      body: `${c.asked ? `<p><a href="/placements/asked/${c.id}">${esc(c.name)} previous year questions with solutions (${c.asked})</a></p>` : ''}<h2>Test pattern</h2><table class="pattern"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>${c.extra ? `<p>${esc(c.extra)}</p>` : ''}${c.written ? `<p><a href="/placements/written">${esc(c.written)} practice</a> (the written part of the test, timed, with sample answers)</p>` : ''}${round}${c.focus ? `<h2>Topics to focus on</h2>${list(c.focus.map(([to, label]) => [to.startsWith('/') ? to : `/placements/${to}`, label]))}` : ''}<h2>Tips</h2><ul>${c.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><h2>Mock tests</h2>${c.mockGroups ? c.mockGroups.map((g) => `<h3>${esc(g.title)}</h3><p>${esc(g.note)}</p>${g.pattern ? `<table class="pattern"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${g.pattern.map((p) => `<tr><td>${esc(p.title)}</td><td>${p.questions}</td><td>${p.minutes} min</td></tr>`).join('')}</tbody></table>` : ''}${g.extra ? `<p>${esc(g.extra)}</p>` : ''}${g.tips ? `<ul>${g.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}${g.focus ? list(g.focus.map(([to, label]) => [to.startsWith('/') ? to : `/placements/${to}`, label])) : ''}${g.mocks ? mockList(g.mocks) : ''}${g.papers ? list(g.papers.map((id) => idx.codingPapers.find((x) => x.id === id)).filter(Boolean).map((x) => [`/placements/coding/papers/${x.id}`, x.title, `${x.levels.length} problems · ${x.minutes / 60} hours`])) : ''}`).join('') : mockList(c.mocks)}<h2>Previously asked coding questions</h2>${coding}<p><a href="/placements/coding">All coding practice</a></p>`,
+      body: `${c.asked ? `<p><a href="/placements/asked/${c.id}">${esc(c.name)} previous year questions with solutions (${c.asked})</a></p>` : ''}<h2>Test pattern</h2><table class="pattern"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>${c.extra ? `<p>${esc(c.extra)}</p>` : ''}${c.written ? `<p><a href="/placements/written">${esc(c.written)} practice</a> (the written part of the test, timed, with sample answers)</p>` : ''}${round}${c.focus ? `<h2>Topics to focus on</h2>${list(c.focus.map(([to, label]) => [to.startsWith('/') ? to : `/placements/${to}`, label]))}` : ''}<h2>Tips</h2><ul>${c.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><h2>Mock tests</h2>${c.mockGroups ? c.mockGroups.map((g) => `<h3>${esc(g.title)}</h3><p>${esc(g.note)}</p>${g.pattern ? `<table class="pattern"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${g.pattern.map((p) => `<tr><td>${esc(p.title)}</td><td>${p.questions}</td><td>${p.minutes} min</td></tr>`).join('')}</tbody></table>` : ''}${g.extra ? `<p>${esc(g.extra)}</p>` : ''}${g.tips ? `<ul>${g.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}${g.focus ? list(g.focus.map(([to, label]) => [to.startsWith('/') ? to : `/placements/${to}`, label])) : ''}${g.mocks ? mockList(g.mocks) : ''}${g.papers ? list(g.papers.map((id) => idx.codingPapers.find((x) => x.id === id)).filter(Boolean).map((x) => [`/placements/coding/papers/${x.id}`, x.title, `${x.levels.length} problems · ${dur(x.minutes)}`])) : ''}`).join('') : mockList(c.mocks)}<h2>Previously asked coding questions</h2>${coding}<p><a href="/placements/coding">All coding practice</a></p>`,
       jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Companies', '/placements/companies'], [c.name, `/placements/companies/${c.id}`]])],
     });
   }
@@ -489,7 +490,7 @@ write('/404', {
     h1: 'Previous year coding questions',
     intro: 'Coding problems candidates reported from company coding rounds (memory-based), written up with our own examples and hints. A live code editor with test cases is coming soon.',
     priority: 0.8,
-    body: `${idx.codingPapers?.length ? `<h2>Timed coding papers</h2>${list(idx.codingPapers.map((x) => [`/placements/coding/papers/${x.id}`, x.title, `${x.levels.length} problems · ${x.minutes / 60} hours`]))}<h2>All problems</h2>` : ''}${list(idx.coding.map((p) => [`/placements/coding/${p.id}`, p.title, `${p.level} · ${p.topic}${p.asked.length ? ` · ${askedText(p.asked)}` : ''}`]))}`,
+    body: `${idx.codingPapers?.length ? `<h2>Timed coding papers</h2>${list(idx.codingPapers.map((x) => [`/placements/coding/papers/${x.id}`, x.title, `${x.levels.length} problems · ${dur(x.minutes)}`]))}<h2>All problems</h2>` : ''}${list(idx.coding.map((p) => [`/placements/coding/${p.id}`, p.title, `${p.level} · ${p.topic}${p.asked.length ? ` · ${askedText(p.asked)}` : ''}`]))}`,
     jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Coding practice', '/placements/coding']])],
   });
   for (const x of idx.codingPapers ?? []) {
@@ -497,11 +498,11 @@ write('/404', {
     const co = cname(paper.company);
     write(`/placements/coding/papers/${x.id}`, {
       title: `${paper.title}: Questions${paper.kind === 'mock' ? '' : ' Asked'} | OU All In One`,
-      description: `${paper.title}: ${paper.problems.map((q) => q.title).join(', ')}. ${paper.problems.length} problems in ${paper.minutes / 60} hours, with examples and hints. Free timed practice.`,
+      description: `${paper.title}: ${paper.problems.map((q) => q.title).join(', ')}. ${paper.problems.length} problems in ${dur(paper.minutes)}, with examples and hints. Free timed practice.`,
       h1: paper.title,
       intro: paper.note,
       priority: 0.7,
-      body: `<p>${paper.problems.length} problems, ${paper.minutes / 60} hours, marks ${paper.marks.join(' / ')}.</p>${paper.problems.map((q, i) => `<h2>Problem ${i + 1}: ${esc(q.title)} (${q.level}, ${paper.marks[i]} marks)</h2><p>${esc(q.statement)}</p><p><b>Input:</b> ${esc(q.input)}</p><p><b>Output:</b> ${esc(q.output)}</p><p><b>Constraints:</b> ${esc(q.constraints)}</p><pre class="code"><code>Input:\n${esc(q.samples[0].in)}\n\nOutput:\n${esc(q.samples[0].out)}</code></pre><p><a href="/placements/coding/${q.id}">More examples and a hint</a></p>`).join('')}<p><a href="/placements/companies/${paper.company}">${esc(co)} test pattern and mock tests</a> · <a href="/placements/coding">All coding practice</a></p>`,
+      body: `<p>${paper.problems.length} problems, ${dur(paper.minutes)}, marks ${paper.marks.join(' / ')}.</p>${paper.problems.map((q, i) => `<h2>Problem ${i + 1}: ${esc(q.title)} (${q.level}, ${paper.marks[i]} marks)</h2><p>${esc(q.statement)}</p><p><b>Input:</b> ${esc(q.input)}</p><p><b>Output:</b> ${esc(q.output)}</p><p><b>Constraints:</b> ${esc(q.constraints)}</p><pre class="code"><code>Input:\n${esc(q.samples[0].in)}\n\nOutput:\n${esc(q.samples[0].out)}</code></pre><p><a href="/placements/coding/${q.id}">More examples and a hint</a></p>`).join('')}<p><a href="/placements/companies/${paper.company}">${esc(co)} test pattern and mock tests</a> · <a href="/placements/coding">All coding practice</a></p>`,
       jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Coding practice', '/placements/coding'], [paper.title, `/placements/coding/papers/${x.id}`]])],
     });
   }

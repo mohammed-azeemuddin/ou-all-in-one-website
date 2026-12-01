@@ -1268,6 +1268,104 @@ while lo<hi:
 print(lo)''')
 
 
+# ---------------- TCS NQT Advanced Coding practice (written for this site) ----------------
+# Not reported questions: harder problems in the style PrepInsta describes for the Advanced Coding
+# section (2 problems in 90 minutes; input as numbers on lines, one answer printed). Used by the TCS
+# Advanced Coding papers; checked against brute force in scripts/check-coding.py.
+add(id='date-after-days', title='The date after N days', topic='Maths', level='Medium',
+    statement='Given a date in the form dd.mm.yyyy and a number N, print the date N days later in the same form. Use the usual calendar: a year is a leap year if it is divisible by 4, except years divisible by 100 that are not divisible by 400.',
+    input='First line: the date dd.mm.yyyy. Second line: N.', output='The date N days later, as dd.mm.yyyy.',
+    constraints='The year is from 1900 to 2100; 0 ≤ N ≤ 10^6.',
+    samples=['28.02.2024\n1', '31.12.2025\n1', '15.08.2026\n200'],
+    hint='Either use your language\'s date library, or step forward month by month: subtract the days left in the current month from N until N fits inside a month, remembering February has 29 days in a leap year.',
+    asked=[],
+    solution='''import sys, datetime
+t=sys.stdin.read().split(); d,m,y=map(int,t[0].split('.')); n=int(t[1])
+x=datetime.date(y,m,d)+datetime.timedelta(days=n)
+print(f"{x.day:02d}.{x.month:02d}.{x.year:04d}")''')
+
+add(id='stock-k-trades', title='Best profit with at most K trades', topic='Dynamic programming', level='Hard',
+    statement='The price of a share is known for N days. A trade is buying one share on one day and selling it on a later day. You may hold at most one share at a time and make at most K trades. Find the largest total profit (0 if no trade helps).',
+    input='First line: N and K. Second line: N prices.', output='The largest total profit.',
+    constraints='1 ≤ N ≤ 10^5; 1 ≤ K ≤ 100; 1 ≤ price ≤ 10^4.',
+    samples=['6 2\n3 2 6 5 0 3', '5 1\n7 1 5 3 6', '4 2\n5 4 3 2'],
+    hint='Keep two values per trade count j: the best money while holding a share (buy[j]) and while not holding (sell[j]). For each price: buy[j] = max(buy[j], sell[j − 1] − price) and sell[j] = max(sell[j], buy[j] + price). The answer is sell[K].',
+    asked=[],
+    solution='''import sys
+t=list(map(int,sys.stdin.read().split())); n,k=t[0],t[1]; p=t[2:2+n]
+NEG=-10**18; buy=[NEG]*(k+1); sell=[0]*(k+1)
+for x in p:
+    for j in range(1,k+1):
+        buy[j]=max(buy[j],sell[j-1]-x)
+        sell[j]=max(sell[j],buy[j]+x)
+print(sell[k])''')
+
+add(id='railway-platforms', title='Fewest railway platforms', topic='Sorting and searching', level='Medium',
+    statement='N trains stop at a station on the same day; each has an arrival and a departure time (HH:MM). A train uses a platform from its arrival minute to its departure minute, both included, so a train arriving at the minute another leaves needs a different platform. Find the fewest platforms needed.',
+    input='First line: N. Next N lines: arrival and departure times.', output='The fewest platforms.',
+    constraints='1 ≤ N ≤ 10^5; times are from 00:00 to 23:59 and departure is not before arrival.',
+    samples=['3\n09:00 09:10\n09:05 09:20\n09:15 09:30', '2\n10:00 10:30\n10:30 11:00', '4\n06:00 06:05\n07:00 07:10\n08:00 08:00\n09:00 09:01'],
+    hint='Turn each train into two events: +1 at arrival and −1 just after departure. Sort the events (an arrival comes before a departure at the same minute) and track the running total; its maximum is the answer.',
+    asked=[],
+    solution='''import sys
+t=sys.stdin.read().split(); n=int(t[0]); ev=[]
+mins=lambda s: int(s[:2])*60+int(s[3:])
+for i in range(n):
+    a,d=mins(t[1+2*i]),mins(t[2+2*i])
+    ev.append((a,0)); ev.append((d,1))
+cur=best=0
+for _,kind in sorted(ev):
+    if kind==0: cur+=1; best=max(best,cur)
+    else: cur-=1
+print(best)''')
+
+add(id='grid-paths-blocked', title='Paths through a blocked grid', topic='Dynamic programming', level='Hard',
+    statement='An R × C grid has free cells (.) and blocked cells (#). Starting at the top-left cell, you move one step right, one step down or one step diagonally down-right, only onto free cells. Count the paths to the bottom-right cell, modulo 10^9 + 7 (0 if the start or end is blocked).',
+    input='First line: R and C. Next R lines: the grid rows.', output='The number of paths modulo 10^9 + 7.',
+    constraints='1 ≤ R, C ≤ 1000.',
+    samples=['2 2\n..\n..', '3 3\n...\n.#.\n...', '3 4\n..#.\n....\n#...'],
+    hint='ways[r][c] = ways[r − 1][c] + ways[r][c − 1] + ways[r − 1][c − 1] for a free cell and 0 for a blocked one, filled row by row from the top-left.',
+    asked=[],
+    solution='''import sys
+t=sys.stdin.read().split(); R,C=int(t[0]),int(t[1]); g=t[2:2+R]; M=10**9+7
+w=[[0]*(C+1) for _ in range(R+1)]
+for r in range(1,R+1):
+    for c in range(1,C+1):
+        if g[r-1][c-1]=='#': continue
+        if r==1 and c==1: w[r][c]=1
+        else: w[r][c]=(w[r-1][c]+w[r][c-1]+w[r-1][c-1])%M
+print(w[R][C])''')
+
+add(id='subarrays-sum-k', title='Count subarrays with sum K', topic='Arrays', level='Medium',
+    statement='Count the contiguous subarrays (one or more neighbouring elements) whose sum is exactly K. Values may be negative.',
+    input='First line: N and K. Second line: N integers.', output='The number of subarrays.',
+    constraints='1 ≤ N ≤ 10^5; −10^4 ≤ values ≤ 10^4; |K| ≤ 10^9.',
+    samples=['5 5\n1 2 3 4 -2', '4 0\n1 -1 1 -1', '3 7\n1 2 3'],
+    hint='Keep a running prefix sum and a count of how many times each prefix sum has appeared (starting with 0 once). At each element add the count of prefix sums equal to current − K.',
+    asked=[],
+    solution='''import sys
+t=list(map(int,sys.stdin.read().split())); n,k=t[0],t[1]; a=t[2:2+n]
+seen={0:1}; s=0; c=0
+for x in a:
+    s+=x; c+=seen.get(s-k,0); seen[s]=seen.get(s,0)+1
+print(c)''')
+
+add(id='weighted-jobs', title='Most profitable set of jobs', topic='Dynamic programming', level='Hard',
+    statement='N jobs each have a start time, an end time and a profit. Choose jobs that do not overlap (a job ending at time t allows another to start at t) to make the total profit as large as possible.',
+    input='First line: N. Next N lines: start, end and profit.', output='The largest total profit.',
+    constraints='1 ≤ N ≤ 10^5; 0 ≤ start < end ≤ 10^9; 1 ≤ profit ≤ 10^4.',
+    samples=['4\n1 3 50\n2 5 20\n3 6 70\n5 7 30', '3\n1 2 10\n1 2 20\n2 3 5', '3\n0 10 100\n1 2 30\n2 3 30'],
+    hint='Sort jobs by end time. best[i] = max(best[i − 1], profit[i] + best[j]) where j is the last job ending at or before job i starts; find j by binary search on the end times.',
+    asked=[],
+    solution='''import sys, bisect
+t=list(map(int,sys.stdin.read().split())); n=t[0]
+jobs=sorted((t[2+3*i],t[1+3*i],t[3+3*i]) for i in range(n))
+ends=[e for e,_,_ in jobs]; best=[0]*(n+1)
+for i,(e,s,p) in enumerate(jobs):
+    j=bisect.bisect_right(ends,s,0,i)
+    best[i+1]=max(best[i],p+best[j])
+print(best[n])''')
+
 def run(sol, text):
     out = io.StringIO()
     old = sys.stdin

@@ -74,4 +74,19 @@ export const CODING_PAPERS = [
     problems,
     marks: [20, 30, 50],
   })),
+  // TCS NQT Advanced Coding: 2 problems in 90 minutes (PrepInsta's TCS NQT pages, 2026). Practice
+  // problems written for this site in that style, not reported questions.
+  ...[
+    ['date-after-days', 'stock-k-trades'],
+    ['railway-platforms', 'grid-paths-blocked'],
+    ['subarrays-sum-k', 'weighted-jobs'],
+  ].map((problems, i) => ({
+    id: `tcs-nqt-advanced-coding-${i + 1}`,
+    kind: 'mock', company: 'tcs-nqt', date: null, prev: `tcs-nqt-mock-${i + 1}`,
+    title: `TCS NQT Full Mock ${i + 1}: Advanced Coding`,
+    note: `Part 2 of TCS NQT Full Mock ${i + 1}: two problems in 90 minutes, like the Advanced Coding section that Digital and Prime need. Practice problems written for this site in the style of the real test.`,
+    problems,
+    minutes: 90,
+    marks: [50, 50],
+  })),
 ];

@@ -960,3 +960,4 @@ a.asked-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift)
 .group-details { margin-top: 12px; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--text) 14%, transparent); border-radius: 12px; }
 .group-details summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .group-details > p, .group-details .table-wrap, .group-details .tips, .group-details .chips { margin-top: 10px; }
+.next-part { margin-bottom: 14px; border-color: var(--accent); }

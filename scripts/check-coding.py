@@ -265,6 +265,60 @@ def b_heroes():
         return True
     return f'{n} {m} {H}\n{j(v)}', next(s for s in range(n + 1) if win(s))
 
+def b_date():
+    import datetime as _d
+    y = R.randint(1900, 2100); m = R.randint(1, 12); dd = R.randint(1, 28); n = R.randint(0, 3000)
+    ml = lambda y, m: [31, 29 if (y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]
+    D, Mo, Y = dd, m, y
+    for _ in range(n):
+        D += 1
+        if D > ml(Y, Mo): D = 1; Mo += 1
+        if Mo > 12: Mo = 1; Y += 1
+    return f'{dd:02d}.{m:02d}.{y:04d}\n{n}', f'{D:02d}.{Mo:02d}.{Y:04d}'
+
+def b_stock():
+    n = R.randint(1, 7); k = R.randint(1, 3); p = arr(n, 1, 9)
+    @lru_cache(None)
+    def f(i, left, hold):
+        if i == n: return 0 if not hold else -10**9
+        best = f(i + 1, left, hold)
+        if hold is None:
+            if left: best = max(best, f(i + 1, left, p[i]))
+        else: best = max(best, p[i] - hold + f(i + 1, left - 1, None))
+        return best
+    return f'{n} {k}\n{j(p)}', f(0, k, None)
+
+def b_platforms():
+    n = R.randint(1, 6); tr = []
+    for _ in range(n):
+        a = R.randint(0, 30); d = a + R.randint(0, 10); tr.append((a, d))
+    best = max(sum(1 for a, d in tr if a <= t <= d) for t in range(0, 45))
+    fmt = lambda x: f'{x // 60:02d}:{x % 60:02d}'
+    return f'{n}\n' + '\n'.join(f'{fmt(a + 600)} {fmt(d + 600)}' for a, d in tr), best
+
+def b_grid():
+    Rr, C = R.randint(1, 4), R.randint(1, 4); g = [''.join('#' if R.random() < .25 else '.' for _ in range(C)) for _ in range(Rr)]
+    @lru_cache(None)
+    def f(r, c):
+        if r >= Rr or c >= C or g[r][c] == '#': return 0
+        if (r, c) == (Rr - 1, C - 1): return 1
+        return f(r + 1, c) + f(r, c + 1) + f(r + 1, c + 1)
+    return f'{Rr} {C}\n' + '\n'.join(g), f(0, 0) % M
+
+def b_subk():
+    n = R.randint(1, 8); a = arr(n, -3, 3); k = R.randint(-4, 4)
+    return f'{n} {k}\n{j(a)}', sum(1 for i in range(n) for e in range(i + 1, n + 1) if sum(a[i:e]) == k)
+
+def b_jobs():
+    n = R.randint(1, 7); js = []
+    for _ in range(n):
+        s0 = R.randint(0, 10); js.append((s0, s0 + R.randint(1, 5), R.randint(1, 20)))
+    best = 0
+    for sub in itertools.product((0, 1), repeat=n):
+        ch = sorted(x for x, t in zip(js, sub) if t)
+        if all(ch[i][1] <= ch[i + 1][0] for i in range(len(ch) - 1)): best = max(best, sum(x[2] for x in ch))
+    return f'{n}\n' + '\n'.join(f'{a} {b} {c}' for a, b, c in js), best
+
 CHECKS = {
     'clothes-on-rope': b_clothes, 'hallway-tiling': b_hallway, 'birdsong-subsequences': b_bird, 'loose-stones': b_stones,
     'common-substrings': b_common, 'cut-the-strips': b_strips, 'pick-cards-ends': b_cards, 'bike-gears': b_gears,
@@ -273,6 +327,8 @@ CHECKS = {
     'lis-bitwise': b_lisbit, 'binary-ugliness': b_ugly, 'max-xor-half': b_xorhalf, 'max-xor-sum': b_xorsum,
     'same-digit-base': b_base, 'vacation-days': b_vacation, 'terrain-digging': b_terrain, 'mountain-array': b_mountain,
     'gym-tired': b_gym, 'heroes-villains': b_heroes,
+    'date-after-days': b_date, 'stock-k-trades': b_stock, 'railway-platforms': b_platforms, 'grid-paths-blocked': b_grid,
+    'subarrays-sum-k': b_subk, 'weighted-jobs': b_jobs,
 }
 bad = 0
 for pid, gen in CHECKS.items():

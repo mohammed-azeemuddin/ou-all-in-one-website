@@ -75,6 +75,7 @@ function MockCard({ m }) {
         <small className="muted">
           {m.questions} questions · {m.minutes} min{m.sections.length > 1 ? ` · ${m.sections.length} sections` : ''}
         </small>
+        {m.nextLabel ? <small className="muted">then {m.nextLabel}</small> : null}
         {st.taken ? <small className="pill pill-accent">Taken {st.taken}× · best {st.best.s}/{st.best.n}</small> : <small className="pill">Not taken yet</small>}
       </div>
       <span className="row-go" aria-hidden="true">→</span>
@@ -575,7 +576,7 @@ export function PrepCoding() {
               <CodingSoon />
               {data.codingPapers?.length ? (
                 <details className="paper-box">
-                  <summary><b>Timed coding papers</b> <span className="muted small">({data.codingPapers.length}: Infosys SP / DSE rounds by date, and mocks)</span></summary>
+                  <summary><b>Timed coding papers</b> <span className="muted small">({data.codingPapers.length}: Infosys SP / DSE rounds by date and mocks, and TCS NQT Advanced Coding mocks)</span></summary>
                   <div className="rows">{data.codingPapers.map((x) => <PaperRow key={x.id} paper={x} />)}</div>
                 </details>
               ) : null}
@@ -635,7 +636,7 @@ function PaperRow({ paper }) {
         <b>{paper.title}</b>
         <span className="coding-meta">
           {paper.levels.map((l, i) => <span key={i} className={LEVEL_PILL[l]}>{l}</span>)}
-          <span className="muted small">{paper.levels.length} problems · {paper.minutes / 60} hours</span>
+          <span className="muted small">{paper.levels.length} problems · {dur(paper.minutes)}</span>
         </span>
       </div>
       <span className="row-go" aria-hidden="true">→</span>
@@ -717,11 +718,13 @@ function useEndTimer(end) {
   return end ? Math.max(0, Math.round((end - now) / 1000)) : null;
 }
 const hms = (s) => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+const dur = (min) => (min % 60 ? `${min} minutes` : `${min / 60} hour${min === 60 ? '' : 's'}`);
 const SELF = [['full', 'Solved: passes the examples and my own tests', 1], ['part', 'Partly: works for small inputs only', 0.5], ['none', 'Not solved', 0]];
 
 /** /placements/coding/papers/:id  (a timed coding paper; the student marks each problem themselves) */
 export function PrepCodingPaper() {
   const { id } = useParams();
+  const progress = useProgress();
   const idx = useJson('index.json');
   const { data, error } = useJson(`coding-papers/${id}.json`);
   const key = `oua-paper-${id}`;
@@ -742,7 +745,8 @@ export function PrepCodingPaper() {
   if (error) return <Empty title="Paper not found" action={<Link className="btn btn-small" to="/placements/coding">All coding practice</Link>} />;
   if (!data || !idx.data) return <Loading />;
   const company = idx.data.companies.find((c) => c.id === data.company);
-  const back = company ? <Link to={`/placements/companies/${company.id}#sp-dse`}>← {company.name}</Link> : <Link to="/placements/coding">← Coding practice</Link>;
+  const back = data.prev ? <Link to={`/placements/mock/${data.prev}`}>← Part 1 (multiple choice)</Link> : company ? <Link to={`/placements/companies/${company.id}#${data.anchor ?? 'sp-dse'}`}>← {company.name}</Link> : <Link to="/placements/coding">← Coding practice</Link>;
+  const part1 = data.prev ? mockStats(progress, data.prev).last : null;
   const marks = st.marks ?? {};
   const score = data.problems.reduce((a, p, i) => a + data.marks[i] * (SELF.find((x) => x[0] === marks[p.id])?.[2] ?? 0), 0);
   const total = data.marks.reduce((a, b) => a + b, 0);
@@ -764,10 +768,10 @@ export function PrepCodingPaper() {
                 </tbody>
               </table>
             </div>
-            <p>You get {data.minutes / 60} hours for all {data.problems.length} problems and can switch between them freely. Write your code in your own editor or IDE and test it on the examples. When you finish (or time runs out), mark how far you got on each problem to see your estimated score and the hints.</p>
+            <p>You get {dur(data.minutes)} for {data.problems.length === 2 ? 'both' : `all ${data.problems.length}`} problems and can switch between them freely. Write your code in your own editor or IDE and test it on the examples. When you finish (or time runs out), mark how far you got on each problem to see your estimated score and the hints.</p>
             <p className="muted small">The timer keeps running if you refresh or close the page, like the real test.</p>
-            <button type="button" className="btn" onClick={() => { save({ end: Date.now() + data.minutes * 60000, marks: {} }); window.scrollTo(0, 0); }}>Start the {data.minutes / 60}-hour paper</button>
-            <p className="muted small spaced-top">Problems are reported from memory by candidates and rewritten in our own words; they are not official Infosys questions.</p>
+            <button type="button" className="btn" onClick={() => { save({ end: Date.now() + data.minutes * 60000, marks: {} }); window.scrollTo(0, 0); }}>Start the {dur(data.minutes).replace(/s$/, '').replace(' ', '-')} paper</button>
+            <p className="muted small spaced-top">{data.kind === 'reported' ? `Problems are reported from memory by candidates and rewritten in our own words; they are not official ${company?.name ?? ''} questions.` : 'Practice problems written for this site in the style of the real test; not official questions.'}</p>
           </div>
         </section>
       </>
@@ -783,7 +787,8 @@ export function PrepCodingPaper() {
         <div className="wrap coding-page">
           {st.finished ? (
             <div className="note paper-result">
-              <b>Estimated score: {Math.round(score)} / {total}</b>
+              {data.prev ? <b>Part 1 (multiple choice): {part1 ? `${part1.s} / ${part1.n}` : 'not taken yet'} · Part 2 (coding, estimated): {Math.round(score)} / {total}</b> : <b>Estimated score: {Math.round(score)} / {total}</b>}
+              {data.prev && !part1 ? <p className="small"><Link to={`/placements/mock/${data.prev}`}>Take part 1 →</Link></p> : null}
               <p className="muted small">Based on how you marked each problem (half marks for a partial solution). The real test scores by hidden test cases, so check large inputs and edge cases too.</p>
               <button type="button" className="btn btn-ghost btn-small" onClick={() => { save({}); setTab(0); setHints({}); }}>Take it again</button>
             </div>
@@ -1053,7 +1058,7 @@ export function PrepCompany() {
           <h2 className="section-title">{c.name} mock tests</h2>
           {c.mockGroups ? (
             <>
-              <p className="muted small">{c.name} hires through more than one test, so the mocks are grouped by test. All free and timed.</p>
+              <p className="muted small">{c.groupsIntro ?? `${c.name} hires through more than one test, so the mocks are grouped by test. All free and timed.`}</p>
               <nav className="chips mock-group-nav" aria-label="Mock test groups">
                 {c.mockGroups.map((g) => <a key={g.id} href={`#mocks-${g.id}`} className="chip">{g.short ?? g.title}</a>)}
               </nav>
@@ -1325,6 +1330,7 @@ export function PrepMock() {
                 </table>
               </div>
               <ul className="tips">
+                {data.next ? <li><b>This is part 1 of 2.</b> After you submit, continue straight to part 2, {data.nextLabel}, as in the real test.</li> : null}
                 <li>The timer runs for the whole test ({data.minutes} minutes) and submits automatically at zero.</li>
                 <li>You can move between questions and sections, and mark questions to come back to.</li>
                 <li>There is no negative marking. You'll see every answer with an explanation at the end.</li>
@@ -1349,6 +1355,13 @@ export function PrepMock() {
         <section className="section tight">
           <div className="wrap narrow">
             <div className="panel result">
+              {data.next ? (
+                <Link to={`/placements/coding/papers/${data.next}`} className="mock-card next-part">
+                  <span className="mock-num" aria-hidden="true">2</span>
+                  <div><b>Continue to part 2</b><small className="muted">{data.nextLabel}. Your score for this part is saved.</small></div>
+                  <span className="row-go" aria-hidden="true">→</span>
+                </Link>
+              ) : null}
               <div className={`big-number ${pct >= 60 ? 'good' : pct < 35 ? 'bad' : ''}`}>{score} / {flat.length}</div>
               <p className="muted center">{pct}% · attempted {attempted} · time {fmtTime(Math.min(secs, data.minutes * 60))}</p>
               <div className="table-wrap">

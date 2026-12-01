@@ -195,7 +195,7 @@ function pool(name, n, seed, used) {
 }
 const freshUsed = () => new Proxy({}, { get: (t, k) => (t[k] ??= new Set()) });
 
-function writeMock(id, title, sections, used = freshUsed()) {
+function writeMock(id, title, sections, used = freshUsed(), extra = {}) {
   const secs = sections.map(([stitle, poolName, n, minutes], i) => ({
     title: stitle,
     minutes,
@@ -205,8 +205,8 @@ function writeMock(id, title, sections, used = freshUsed()) {
   for (const sec of secs) for (const q of sec.questions) { while (seen.has(q.id)) q.id += 'x'; seen.add(q.id); }
   const total = secs.reduce((s, x) => s + x.questions.length, 0);
   const minutes = secs.reduce((s, x) => s + x.minutes, 0);
-  write(`m/${id}.json`, { id, title, minutes, sections: secs });
-  return { id, title, questions: total, minutes, sections: secs.map((s) => ({ title: s.title, questions: s.questions.length, minutes: s.minutes })) };
+  write(`m/${id}.json`, { id, title, minutes, sections: secs, ...extra });
+  return { id, title, questions: total, minutes, sections: secs.map((s) => ({ title: s.title, questions: s.questions.length, minutes: s.minutes })), ...extra };
 }
 
 // ---------- sections ----------
@@ -470,7 +470,22 @@ for (const c of COMPANIES) {
   const used = freshUsed();
   const mocks = [];
   // `mockPlans` lets a company have differently built mocks (InfyTQ: Python and Java versions).
-  if (c.mockPlans) c.mockPlans.forEach(([title, sections], i) => mocks.push(writeMock(`${c.id}-mock-${i + 1}`, title, sections ?? c.sections, used)));
+  // `mockGroups` (TCS NQT): mocks grouped by part of the test; numbered across groups, and the
+  // first group's mocks are the company's main mocks. A group with `papers` lists coding papers.
+  let mockGroups = null;
+  if (c.mockGroups) {
+    let k = 0;
+    mockGroups = c.mockGroups.map(({ plans, papers, ...g }) => ({
+      ...g,
+      ...(plans ? { mocks: plans.map(([title, sections]) => writeMock(`${c.id}-mock-${++k}`, title, sections, used)) } : {}),
+      ...(papers ? { papers: index.codingPapers.filter((x) => x.company === papers).map((x) => x.id) } : {}),
+    }));
+    mocks.push(...mockGroups.find((g) => g.mocks).mocks);
+  } else if (c.mockPlans) c.mockPlans.forEach(([title, sections, extra = {}], i) => {
+    // `next` chains a mock into a coding paper (TCS NQT Full Mock → its Advanced Coding part).
+    if (extra.next && !index.codingPapers.some((x) => x.id === extra.next)) throw new Error(`${title}: next coding paper ${extra.next} does not exist`);
+    mocks.push(writeMock(`${c.id}-mock-${i + 1}`, title, sections ?? c.sections, used, extra));
+  });
   else for (let m = 1; m <= 3; m++) mocks.push(writeMock(`${c.id}-mock-${m}`, `${c.name} Mock Test ${m}`, c.sections, used));
   const asked = ASKED[c.id] ? fromRows(ASKED[c.id], null, `asked-${c.id}`).map((q) => tag(q, 'asked')) : [];
   if (asked.length) write(`t/asked/${c.id}.json`, { title: `${c.name} previously asked`, desc: `Problems candidates reported from recent ${c.name} tests, rewritten with worked solutions (memory-based).`, company: c.id, questions: asked });
@@ -488,6 +503,7 @@ for (const c of COMPANIES) {
     coding: codingFor(c.id),
     codingRound: c.id === INFOSYS_SP_DSE.company ? { ...INFOSYS_SP_DSE, papers: index.codingPapers.filter((x) => x.company === c.id).map((x) => x.id) } : null,
     mocks,
+    ...(mockGroups ? { mockGroups, groupsIntro: c.groupsIntro ?? null } : {}),
   });
 }
 
@@ -582,7 +598,7 @@ if (INCLUDE_IMPORTED && existsSync(IMPORTED_FILE)) {
       const def = COMPANIES.find((x) => x.id === c.id);
       // Companies with their own mock plans (Infosys, InfyTQ) already have a Mock 4 and their
       // sections take no imported questions, so the bank mock would only overwrite it.
-      if (def.mockPlans) return;
+      if (def.mockPlans || def.mockGroups) return;
       const id = `${c.id}-mock-4`;
       const title = `${c.name} Mock Test 4`;
       const seenPat = new Set();
