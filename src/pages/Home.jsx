@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Faq, Reveal, useTitle } from '../components/ui';
 import { FAQ } from '../lib/faq';
 import { aboutSections } from '../lib/pageText';
-import { APP_STORE_URL, COURSES, PLAY_URL, TELEGRAM_URL } from '../lib/courses';
+import { APP_STORE_URL, COURSES, INSTAGRAM_URL, PLAY_URL, TELEGRAM_URL } from '../lib/courses';
 import { useOpen } from '../components/ItemList';
 import { SearchBox } from './Pages';
 import { parseName } from '../lib/subjects';
@@ -289,9 +289,10 @@ function HeroBadges() {
     },
     APP_STORE_URL ? { href: APP_STORE_URL, label: 'App Store', aria: 'Download the iPhone app on the App Store', cls: '', icon: <path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.6-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-.9-2.4-4zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.5 2.8-1.3z" /> } : null,
     { href: TELEGRAM_URL, label: 'Telegram', aria: 'Join the Telegram channel', cls: 'tg', icon: <path fill="currentColor" d="m3.6 11.4 15.5-6c.7-.3 1.4.2 1.1 1.3l-2.6 12.4c-.2.9-.7 1.1-1.4.7l-4-3-2 1.9c-.2.2-.4.4-.8.4l.3-4.1 7.5-6.8c.3-.3-.1-.5-.5-.2l-9.3 5.9-4-1.3c-.9-.3-.9-.9.2-1.2z" /> },
+    { href: INSTAGRAM_URL, label: 'Instagram', aria: 'Follow us on Instagram', cls: 'ig', icon: <><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor" /></> },
   ].filter(Boolean);
   return (
-    <div className="hx-badges" aria-label="Get the app or join Telegram">
+    <div className="hx-badges" aria-label="Get the app, join Telegram or follow on Instagram">
       {items.map((b) => (
         <a key={b.label} className={`hx-badge ${b.cls}`} href={b.href} target="_blank" rel="noreferrer" aria-label={b.aria}>
           <svg viewBox="0 0 24 24" aria-hidden="true">{b.icon}</svg>
@@ -324,6 +325,10 @@ export function StoreButtons({ className = '' }) {
       <a className="store-btn tg" href={TELEGRAM_URL} target="_blank" rel="noreferrer" aria-label="Join the Telegram channel">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#229ED9"/><path fill="#fff" d="m5.6 11.6 11.1-4.3c.5-.2 1 .1.8.9l-1.9 8.9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.4-.1L8.3 13l-2.9-.9c-.6-.2-.6-.6.2-.9z"/></svg>
         <span><small>Join us on</small>Telegram</span>
+      </a>
+      <a className="store-btn ig" href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="Follow us on Instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor" /></></svg>
+        <span><small>Follow us on</small>Instagram</span>
       </a>
     </div>
   );

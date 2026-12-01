@@ -774,16 +774,17 @@ table.pattern tr.total td { font-weight: 800; }
 
 /* ---------- hero: slim Play / App Store / Telegram badges (both tabs, phone and desktop) ---------- */
 .hx-stores { margin-top: 20px; }
-.hx-badges { display: flex; gap: 8px; max-width: 420px; }
-.hx-badge { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; border-radius: 10px; font-size: 0.86rem; font-weight: 700; white-space: nowrap;
+.hx-badges { display: flex; flex-wrap: wrap; gap: 8px; max-width: 520px; }
+.hx-badge { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; border-radius: 10px; font-size: 0.86rem; font-weight: 700; white-space: nowrap;
   background: #111; color: #fff; border: 1px solid rgba(255, 255, 255, 0.18); transition: transform 0.2s var(--ease), box-shadow 0.2s; }
 .hx-badge:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
 .hx-badge svg { width: 15px; height: 15px; flex: none; }
 .hx-badge.tg { background: #1f8fd0; border-color: #1f8fd0; }
+.hx-badge.ig, .store-btn.ig { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); border-color: transparent; color: #fff; }
 @media (max-width: 640px) {
   .hx-stores { display: block; margin-top: 14px; }
   .hx-badges { max-width: none; }
-  .hx-badge { padding: 7px 6px; font-size: 0.8rem; }
+  .hx-badge { padding: 7px 6px; font-size: 0.8rem; flex: 1 1 40%; }
 }
 .app-band.only-buttons { justify-content: center; padding: 20px; }
 .app-band.only-buttons .store-row { justify-content: center; }
