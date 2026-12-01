@@ -12,7 +12,7 @@
 export const INFOSYS_SP_DSE = {
   company: 'infosys',
   title: 'Specialist Programmer and Digital Specialist Engineer (SP / DSE)',
-  about: 'Infosys hires Specialist Programmers (about ₹9.5 LPA) and Digital Specialist Engineers (about ₹6.25 LPA) through a separate coding round. A higher score is reported to lead to SP and a moderate one to DSE; shortlisted candidates then have a technical interview and an HR interview.',
+  about: 'Infosys hires Specialist Programmers (₹11, 16 or 21 LPA by level, as announced for 2026) and Digital Specialist Engineers (about ₹6.25–7 LPA) through a separate coding round. A higher score is reported to lead to SP and a moderate one to DSE; shortlisted candidates then have a technical interview and an HR interview.',
   pattern: [
     ['Problem 1 (easy: arrays, strings, basic algorithms)', 1, 'about 30 min', 20],
     ['Problem 2 (medium: usually greedy)', 1, 'about 50 min', 30],

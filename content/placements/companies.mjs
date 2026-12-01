@@ -7,7 +7,14 @@ export const COMPANIES = [
   {
     id: 'tcs-nqt',
     name: 'TCS NQT',
-    full: 'TCS National Qualifier Test',
+    full: 'National Qualifier Test for the Ninja, Digital and Prime roles',
+    // Reported pay (CTC per year, UG; checked 1 Dec 2026 against PrepInsta, FACE Prep and EnggWave).
+    rolesNote: 'All three roles come from the same NQT: your score decides which one you are offered. The full mocks below cover the whole test, so they prepare you for every role.',
+    roles: [
+      { role: 'Ninja', pay: 'about ₹3.36 LPA', test: 'The Foundation part of the NQT: numerical, verbal and reasoning (65 questions, about 76 minutes).', after: 'An interview round with technical, managerial and HR questions.' },
+      { role: 'Digital', pay: 'about ₹7–7.3 LPA', test: 'Foundation plus the Advanced part: advanced aptitude (25 minutes) and 2 coding problems (90 minutes), with a good score.', after: 'A technical interview of about 1–1.5 hours (data structures, coding, projects), then HR.' },
+      { role: 'Prime', pay: 'about ₹9–9.3 LPA', payNote: 'About ₹11.5 LPA for postgraduates.', test: 'The same NQT with the highest Advanced scores, especially in coding.', after: 'A longer, harder technical interview, then HR.' },
+    ],
     about: 'TCS hires most freshers, on campus and off campus, through the National Qualifier Test (NQT) on TCS iON. The Foundation part decides the Ninja role; the Advanced part (harder aptitude and two coding problems) opens Digital (about ₹7 LPA) and Prime (about ₹9 LPA). Tests run every few weeks for pre-final and final-year students and recent graduates.',
     careers: 'https://www.tcsion.com/hub/national-qualifier-test/',
     // 2026 pattern as reported by preparation sites (checked against PrepInsta's TCS NQT syllabus,
@@ -53,7 +60,16 @@ export const COMPANIES = [
   {
     id: 'infosys',
     name: 'Infosys',
-    full: 'Infosys online test (Systems Engineer)',
+    full: 'On-campus and off-campus test, InfyTQ and the SP / DSE coding round',
+    // Jobs, the test that leads to each, and reported pay (CTC per year). Sources, checked 1 Dec 2026:
+    // Business Standard (Infosys 2026 fresher pay: SP L1/L2/L3 ₹11/16/21 LPA, DSE ₹7 LPA), drive listings
+    // (DSE ₹6.25 LPA + joining bonus), AmbitionBox via upGrad (SE about ₹3.6 LPA), PrepInsta (tests).
+    roles: [
+      { role: 'Systems Engineer (SE)', pay: 'about ₹3.6 LPA', test: 'The online test (same on campus and off campus): 7 sections, 60 questions in 120 minutes.', after: 'One interview with technical and HR questions. Most Infosys freshers join in this role.', go: 'on-campus' },
+      { role: 'Digital Specialist Engineer (DSE)', pay: 'about ₹6.25–7 LPA', test: 'The SP / DSE coding round: 3 problems in 3 hours (4 in the November 2026 in-person rounds). A moderate score leads to DSE.', after: 'A technical interview (coding, data structures, projects) and an HR interview.', go: 'sp-dse' },
+      { role: 'Specialist Programmer (SP)', pay: '₹11, 16 or 21 LPA (levels L1–L3)', test: 'The same SP / DSE coding round with a higher score, or the HackWithInfy coding contest.', after: 'A deeper technical interview and an HR interview. The level depends on your performance.', go: 'sp-dse' },
+      { role: 'InfyTQ certification (a route, not a separate job)', pay: 'leads to SE, or DSE / SP', test: 'Round 1: 10 language MCQs (Python or Java), 10 DBMS MCQs and 2 coding problems in 3 hours; 65% clears it. Round 2 (optional): 3 harder coding problems.', after: 'Clearing round 1 gives a Systems Engineer interview; doing well in round 2 can lead to DSE or SP.', go: 'infytq' },
+    ],
     about: 'Infosys hires Systems Engineers through an online test with reasoning, maths, verbal, pseudocode and puzzle sections (the same on campus and off campus). Students can also come through the InfyTQ certification, and Specialist Programmer (SP) and Digital Specialist Engineer (DSE) roles have a harder coding round. Everything for all three is on this page.',
     careers: 'https://www.infosys.com/careers/',
     // 2026 pattern as reported by preparation sites (checked against PrepInsta's Infosys syllabus,

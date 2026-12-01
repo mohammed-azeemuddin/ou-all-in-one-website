@@ -500,6 +500,8 @@ for (const c of COMPANIES) {
     pattern: (c.pattern ?? c.sections).map(([title, , questions, minutes]) => ({ title, questions, minutes })),
     written: c.written ?? false,
     focus: c.focus ?? null,
+    roles: c.roles ?? null,
+    rolesNote: c.rolesNote ?? null,
     coding: codingFor(c.id),
     codingRound: c.id === INFOSYS_SP_DSE.company ? { ...INFOSYS_SP_DSE, papers: index.codingPapers.filter((x) => x.company === c.id).map((x) => x.id) } : null,
     mocks,

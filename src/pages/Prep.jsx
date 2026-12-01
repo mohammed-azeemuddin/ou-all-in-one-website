@@ -644,6 +644,30 @@ function PaperRow({ paper }) {
   );
 }
 
+/** Which job each test leads to, with reported pay. */
+function RolesSection({ c }) {
+  return (
+    <section className="section tight roles-strip">
+      <div className="wrap">
+        <h2 className="section-title" id="roles">{c.name} jobs, tests and salaries</h2>
+        <p className="muted small">Which test leads to which job, and what each job pays. Salaries are reported yearly packages (CTC) for freshers; your offer letter is final.</p>
+        <div className="role-cards">
+          {c.roles.map((r) => (
+            <div key={r.role} className="role-card">
+              <div className="role-head"><b>{r.role}</b><span className="pill pill-accent role-pay">{r.pay}</span></div>
+              {r.payNote ? <small className="muted">{r.payNote}</small> : null}
+              <p><span className="muted small">Test</span><br />{r.test}</p>
+              <p><span className="muted small">After the test</span><br />{r.after}</p>
+              {r.go ? <a href={`#${r.go === 'mocks' ? 'company-mocks' : `mocks-${r.go}`}`} className="more-link">Practise for this →</a> : null}
+            </div>
+          ))}
+        </div>
+        {c.rolesNote ? <p className="note spaced-top">{c.rolesNote} <a href="#company-mocks" className="more-link">Go to the full mocks ↓</a></p> : null}
+      </div>
+    </section>
+  );
+}
+
 /** Infosys SP / DSE coding round: pattern, notes, and the timed papers. */
 function CodingRound({ r, papers }) {
   const list = r.papers.map((id) => papers.find((x) => x.id === id)).filter(Boolean);
@@ -1053,7 +1077,8 @@ export function PrepCompany() {
       <PageHero eyebrow={<Link to="/placements/companies">← Companies</Link>} title={`${c.name} preparation`} sub={c.about}>
         <div className="hero-logo"><CompanyLogo c={c} size={64} /></div>
       </PageHero>
-      <section className="section tight company-mocks">
+      {c.roles ? <RolesSection c={c} /> : null}
+      <section className="section tight company-mocks" id="company-mocks">
         <div className="wrap">
           <h2 className="section-title">{c.name} mock tests</h2>
           {c.mockGroups ? (
@@ -1136,6 +1161,7 @@ export function PrepCompany() {
           </div>
           <nav className="jump" aria-label="On this page">
             <span className="muted small">On this page:</span>
+            {c.roles ? <a href="#roles" className="chip">Jobs and salaries</a> : null}
             <a href="#pattern" className="chip">Test pattern</a>
             <a href="#coding" className="chip">Coding questions</a>
             {c.codingRound ? <a href="#sp-dse" className="chip">SP / DSE coding round</a> : null}

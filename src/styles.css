@@ -961,3 +961,13 @@ a.asked-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift)
 .group-details summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .group-details > p, .group-details .table-wrap, .group-details .tips, .group-details .chips { margin-top: 10px; }
 .next-part { margin-bottom: 14px; border-color: var(--accent); }
+
+/* ---------- jobs, tests and salaries (company pages) ---------- */
+.role-cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 10px; }
+.role-card { padding: 14px 16px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--text) 14%, transparent); background: var(--surface); }
+.role-card p { margin: 10px 0 0; }
+.role-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; }
+.role-pay { white-space: normal; text-align: left; }
+.company-mocks { scroll-margin-top: 70px; }
+.role-card .role-head + small { display: block; margin-top: 6px; }
+.note .more-link { margin-top: 6px; }
