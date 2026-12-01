@@ -15,6 +15,7 @@ import { ASKED } from '../content/placements/asked.mjs';
 import { COMPANIES } from '../content/placements/companies.mjs';
 import { PROBLEMS } from '../content/placements/coding.mjs';
 import { CODING_PAPERS, INFOSYS_SP_DSE } from '../content/placements/coding-papers.mjs';
+import CODING_TESTS from '../content/placements/coding-tests.json' with { type: 'json' };
 import { fullExplanation } from '../content/placements/explain.mjs';
 import { makeTechExplainer } from '../content/placements/tech-explain/index.mjs';
 import { INTERVIEWS } from '../content/placements/interviews.mjs';
@@ -282,6 +283,12 @@ index.codingPapers = CODING_PAPERS.map((paper) => {
   write(`coding-papers/${paper.id}.json`, { ...paper, minutes, marks, problems: probs.map(publicProblem) });
   return { id: paper.id, kind: paper.kind, company: paper.company, date: paper.date, title: paper.title, minutes, levels: probs.map((x) => x.level) };
 });
+// Hidden test cases (made by scripts/coding-tests.py): one file per problem, loaded only when a student
+// presses Submit. The expected outputs come from our checked solutions.
+for (const p of PROBLEMS) {
+  if (!CODING_TESTS[p.id]?.length) throw new Error(`No test cases for coding problem ${p.id}: run python3 scripts/coding-tests.py`);
+  write(`coding-tests/${p.id}.json`, CODING_TESTS[p.id]);
+}
 const V2 = []; // filled below if the owner's v2 bank is switched on
 
 function topicSection(id, title, blurb, topics, makeQs, mockSpec) {

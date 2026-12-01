@@ -3,7 +3,7 @@
  * company-wise preparation, practice pages and timed mock tests. Data comes from
  * /data/placements (built by scripts/build-placements.mjs).
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useParams } from 'react-router-dom';
 
@@ -11,6 +11,16 @@ import ItemList from '../components/ItemList';
 import { Empty, Faq, PageHero, Reveal, TelegramCard, useTitle } from '../components/ui';
 import { FAQ } from '../lib/faq';
 import { answer, companyStats, groupStats, mockStats, recordMock, resetAll, resetTopic, TARGET, topicDone, useProgress } from '../lib/progress';
+
+// The code editor (CodeMirror) is large, so it downloads only on pages where you write code.
+const CodeRunner = lazy(() => import('../components/CodeRunner'));
+function Runner(props) {
+  return (
+    <Suspense fallback={<p className="muted small">Loading the code editor…</p>}>
+      <CodeRunner {...props} />
+    </Suspense>
+  );
+}
 
 const BASE = '/data/placements';
 const cache = new Map();
@@ -500,11 +510,11 @@ const LEVELS = ['Easy', 'Medium', 'Hard'];
 const LEVEL_PILL = { Easy: 'pill pill-accent', Medium: 'pill pill-warn', Hard: 'pill pill-hard' };
 const companyName = (companies, id) => companies.find((x) => x.id === id)?.name ?? id;
 
-/** Shown wherever coding problems are listed, until the in-browser editor and judge are built. */
+/** Shown on lists of coding problems: every problem now has an editor. */
 function CodingSoon() {
   return (
     <p className="soon-note">
-      <b>Live code editor with test cases: coming soon.</b> Until then, solve it in your own editor (or on paper) and check your answer against the sample.
+      <b>Write and run your code right here.</b> Open any problem, pick C, C++, Java, Python or JavaScript, and check your solution against the examples and hidden test cases.
     </p>
   );
 }
@@ -697,6 +707,24 @@ function CodingRound({ r, papers }) {
   );
 }
 
+/**
+ * Problem on the left, editor on the right (each side scrolls on its own, so there is no scrolling
+ * back and forth). On narrow screens the two sides become "Problem" and "Code" tabs.
+ */
+function SplitPane({ problem, code }) {
+  const [pane, setPane] = useState('problem');
+  return (
+    <div className={`split is-${pane}`}>
+      <div className="split-tabs" role="tablist" aria-label="Problem or code">
+        <button type="button" role="tab" aria-selected={pane === 'problem'} className={`chip ${pane === 'problem' ? 'on' : ''}`} onClick={() => setPane('problem')}>Problem</button>
+        <button type="button" role="tab" aria-selected={pane === 'code'} className={`chip ${pane === 'code' ? 'on' : ''}`} onClick={() => setPane('code')}>Code</button>
+      </div>
+      <div className="split-left">{problem}</div>
+      <div className="split-right">{code}</div>
+    </div>
+  );
+}
+
 /** /placements/coding/:id */
 export function PrepCodingProblem() {
   const { id } = useParams();
@@ -715,16 +743,22 @@ export function PrepCodingProblem() {
           <span>{data.topic}</span>
         </span>
       </PageHero>
-      <section className="section tight">
-        <div className="wrap coding-page">
-          <div className="coding-asked">
-            <span className="muted small">{data.asked.length ? 'Reported in' : 'Practice problem'}</span>
-            {data.asked.length ? <AskedBadges asked={data.asked} companies={companies} link /> : null}
-          </div>
-          <ProblemBody p={data} />
-          <CodingSoon />
-          {hint ? <p className="note"><b>Hint:</b> {data.hint}</p> : <button type="button" className="btn btn-ghost btn-small" onClick={() => setHint(true)}>Show hint</button>}
-          <p className="muted small spaced-top">Written for OU All In One. Company tags are memory-based candidate reports, not official questions.</p>
+      <section className="section tight coding-section">
+        <div className="wrap coding-page coding-wide">
+          <SplitPane
+            problem={(
+              <>
+                <div className="coding-asked">
+                  <span className="muted small">{data.asked.length ? 'Reported in' : 'Practice problem'}</span>
+                  {data.asked.length ? <AskedBadges asked={data.asked} companies={companies} link /> : null}
+                </div>
+                <ProblemBody p={data} />
+                {hint ? <p className="note"><b>Hint:</b> {data.hint}</p> : <button type="button" className="btn btn-ghost btn-small" onClick={() => setHint(true)}>Show hint</button>}
+                <p className="muted small spaced-top">Written for OU All In One. Company tags are memory-based candidate reports, not official questions.</p>
+              </>
+            )}
+            code={<Runner problem={data} />}
+          />
         </div>
       </section>
     </>
@@ -772,7 +806,11 @@ export function PrepCodingPaper() {
   const back = data.prev ? <Link to={`/placements/mock/${data.prev}`}>← Part 1 (multiple choice)</Link> : company ? <Link to={`/placements/companies/${company.id}#${data.anchor ?? 'sp-dse'}`}>← {company.name}</Link> : <Link to="/placements/coding">← Coding practice</Link>;
   const part1 = data.prev ? mockStats(progress, data.prev).last : null;
   const marks = st.marks ?? {};
-  const score = data.problems.reduce((a, p, i) => a + data.marks[i] * (SELF.find((x) => x[0] === marks[p.id])?.[2] ?? 0), 0);
+  // A problem's score is the share of hidden test cases passed by your best submission; if you never
+  // submitted it, it falls back to how you marked yourself.
+  const tests = st.tests ?? {};
+  const fraction = (p) => (tests[p.id] ? tests[p.id].passed / tests[p.id].total : SELF.find((x) => x[0] === marks[p.id])?.[2] ?? 0);
+  const score = data.problems.reduce((a, p, i) => a + data.marks[i] * fraction(p), 0);
   const total = data.marks.reduce((a, b) => a + b, 0);
   const p = data.problems[Math.min(tab, data.problems.length - 1)];
   const running = st.end && !st.finished;
@@ -792,7 +830,7 @@ export function PrepCodingPaper() {
                 </tbody>
               </table>
             </div>
-            <p>You get {dur(data.minutes)} for {data.problems.length === 2 ? 'both' : `all ${data.problems.length}`} problems and can switch between them freely. Write your code in your own editor or IDE and test it on the examples. When you finish (or time runs out), mark how far you got on each problem to see your estimated score and the hints.</p>
+            <p>You get {dur(data.minutes)} for {data.problems.length === 2 ? 'both' : `all ${data.problems.length}`} problems and can switch between them freely. Write your code in the editor on each problem (C, C++, Java, Python or JavaScript), run it on the examples, and press Submit to check it against the hidden test cases, the way the real test marks you. Your score is the share of test cases your best submission passes.</p>
             <p className="muted small">The timer keeps running if you refresh or close the page, like the real test.</p>
             <button type="button" className="btn" onClick={() => { save({ end: Date.now() + data.minutes * 60000, marks: {} }); window.scrollTo(0, 0); }}>Start the {dur(data.minutes).replace(/s$/, '').replace(' ', '-')} paper</button>
             <p className="muted small spaced-top">{data.kind === 'reported' ? `Problems are reported from memory by candidates and rewritten in our own words; they are not official ${company?.name ?? ''} questions.` : 'Practice problems written for this site in the style of the real test; not official questions.'}</p>
@@ -807,13 +845,13 @@ export function PrepCodingPaper() {
       <PageHero eyebrow={back} title={data.title}>
         {running ? <span className="paper-timer" role="timer" aria-live="off">⏱ {hms(left ?? 0)} left</span> : <span className="paper-timer done">Finished</span>}
       </PageHero>
-      <section className="section tight">
-        <div className="wrap coding-page">
+      <section className="section tight coding-section">
+        <div className="wrap coding-page coding-wide">
           {st.finished ? (
             <div className="note paper-result">
               {data.prev ? <b>Part 1 (multiple choice): {part1 ? `${part1.s} / ${part1.n}` : 'not taken yet'} · Part 2 (coding, estimated): {Math.round(score)} / {total}</b> : <b>Estimated score: {Math.round(score)} / {total}</b>}
               {data.prev && !part1 ? <p className="small"><Link to={`/placements/mock/${data.prev}`}>Take part 1 →</Link></p> : null}
-              <p className="muted small">Based on how you marked each problem (half marks for a partial solution). The real test scores by hidden test cases, so check large inputs and edge cases too.</p>
+              <p className="muted small">Based on the test cases your best submission passed for each problem (problems you never submitted use how you marked yourself). The real test scores the same way, by hidden test cases.</p>
               <button type="button" className="btn btn-ghost btn-small" onClick={() => { save({}); setTab(0); setHints({}); }}>Take it again</button>
             </div>
           ) : null}
@@ -824,28 +862,42 @@ export function PrepCodingPaper() {
               </button>
             ))}
           </div>
-          <div className="coding-meta">
-            <span className={LEVEL_PILL[p.level]}>{p.level}</span>
-            <span className="muted small">{p.topic} · {data.marks[tab]} marks</span>
-          </div>
-          <h2 className="paper-q-title">{p.title}</h2>
-          <ProblemBody p={p} />
-          <fieldset className="self-mark">
-            <legend>How far did you get?</legend>
-            {SELF.map(([v, label]) => (
-              <label key={v} className="radio-row">
-                <input type="radio" name={`mark-${p.id}`} checked={marks[p.id] === v} onChange={() => save({ ...st, marks: { ...marks, [p.id]: v } })} />
-                <span>{label}</span>
-              </label>
-            ))}
-          </fieldset>
-          {st.finished || hints[p.id] ? <p className="note"><b>Hint:</b> {p.hint}</p> : <button type="button" className="btn btn-ghost btn-small" onClick={() => setHints({ ...hints, [p.id]: true })}>Show hint</button>}
-          <div className="paper-actions">
-            {tab < data.problems.length - 1 ? <button type="button" className="btn btn-small" onClick={() => { setTab(tab + 1); document.querySelector('.paper-tabs')?.scrollIntoView({ block: 'start' }); }}>Next problem →</button> : null}
-            {running ? <button type="button" className="btn btn-ghost btn-small" onClick={() => { if (window.confirm('Finish the paper now?')) save({ ...st, finished: true }); }}>Finish paper</button> : null}
-            <Link to={`/placements/coding/${p.id}`} className="btn btn-ghost btn-small">Open this problem on its own page</Link>
-          </div>
-          <CodingSoon />
+          <SplitPane
+            problem={(
+              <>
+                <div className="coding-meta">
+                  <span className={LEVEL_PILL[p.level]}>{p.level}</span>
+                  <span className="muted small">{p.topic} · {data.marks[tab]} marks</span>
+                </div>
+                <h2 className="paper-q-title">{p.title}</h2>
+                <ProblemBody p={p} />
+                {st.finished || hints[p.id] ? <p className="note"><b>Hint:</b> {p.hint}</p> : <button type="button" className="btn btn-ghost btn-small" onClick={() => setHints({ ...hints, [p.id]: true })}>Show hint</button>}
+              </>
+            )}
+            code={(
+              <>
+                <Runner problem={p} onResult={(r) => {
+                  const prev = (st.tests ?? {})[p.id];
+                  if (!prev || r.passed / r.total >= prev.passed / prev.total) save({ ...st, tests: { ...(st.tests ?? {}), [p.id]: r } });
+                }} />
+                {(st.tests ?? {})[p.id] ? <p className="runner-best">Best submission so far: <b>{st.tests[p.id].passed} of {st.tests[p.id].total}</b> test cases passed.</p> : null}
+                <fieldset className="self-mark">
+                  <legend>Not able to run it? Mark how far you got</legend>
+                  {SELF.map(([v, label]) => (
+                    <label key={v} className="radio-row">
+                      <input type="radio" name={`mark-${p.id}`} checked={marks[p.id] === v} onChange={() => save({ ...st, marks: { ...marks, [p.id]: v } })} />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </fieldset>
+                <div className="paper-actions">
+                  {tab < data.problems.length - 1 ? <button type="button" className="btn btn-small" onClick={() => { setTab(tab + 1); document.querySelector('.paper-tabs')?.scrollIntoView({ block: 'start' }); }}>Next problem →</button> : null}
+                  {running ? <button type="button" className="btn btn-ghost btn-small" onClick={() => { if (window.confirm('Finish the paper now?')) save({ ...st, finished: true }); }}>Finish paper</button> : null}
+                  <Link to={`/placements/coding/${p.id}`} className="btn btn-ghost btn-small">Open this problem on its own page</Link>
+                </div>
+              </>
+            )}
+          />
         </div>
       </section>
     </>

@@ -55,5 +55,8 @@ function googleTags(env) {
 
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env };
-  return { plugins: [react(), googleTags(env)] };
+  // Local testing only: /api goes to scripts/dev-api.mjs (the Netlify functions). On Netlify the
+  // functions answer /api themselves.
+  const proxy = { '/api': 'http://localhost:8888' };
+  return { plugins: [react(), googleTags(env)], server: { proxy }, preview: { proxy } };
 });
