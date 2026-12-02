@@ -157,8 +157,17 @@ export const COMPANIES = [
   {
     id: 'wipro-elite-nth',
     name: 'Wipro Elite NTH',
-    full: 'Wipro Elite National Talent Hunt',
-    about: 'Wipro hires freshers through the Elite National Talent Hunt: an aptitude test, an essay and a coding round. Registration usually opens between July and September.',
+    full: 'Aptitude test, essay and coding round for the Project Engineer, Turbo and Elite roles',
+    // Jobs and reported pay (CTC per year). Source: PrepInsta's Wipro salary page (17 Feb 2025) and Elite NTH
+    // placement-papers page (2025), read 2 Dec 2026. PrepInsta gives no separate test for Turbo or WILP, and its
+    // 2025 pages conflict on a few details (verbal question count, essay length, adaptive or not).
+    rolesNote: 'PrepInsta describes one Wipro test (aptitude, essay and coding), not a separate one per role. Your score and the interviews decide the role, so the mocks below prepare you for all of them.',
+    roles: [
+      { role: 'Project Engineer', pay: 'about ₹3.5 LPA', payNote: 'Plus a ₹25,000 bonus after 6 months, as reported. A 12-month service agreement applies.', test: 'The Wipro online test: 3 aptitude sections (52 questions, 48 minutes), a written essay (20 minutes) and 2 coding problems (60 minutes).', after: 'A technical interview and an HR interview.' },
+      { role: 'Turbo Engineer', pay: 'up to about ₹7.5 LPA', payNote: 'PrepInsta gives this as a ceiling, not a fixed figure.', test: 'Reported as the higher role for strong coding scores in the same test.', after: 'A technical interview (coding, projects) and an HR interview.' },
+      { role: 'Elite National Talent Hunt (NTH)', pay: 'about ₹3.5 LPA', test: 'The same test, taken through the NTH drive (128 minutes in all).', after: 'A technical interview (C, digital electronics, your project) and an HR interview (why Wipro, higher studies, strengths).' },
+    ],
+    about: 'Wipro hires freshers through its online test (the Elite National Talent Hunt drive and campus drives): an aptitude test, an essay and a coding round, then technical and HR interviews. Reported pay is about ₹3.5 LPA for Project Engineer and Elite NTH, with Turbo reported up to about ₹7.5 LPA for strong coders. Registration usually opens between July and September, for final-year students (eligibility reported as 60% throughout and no backlogs; check your invitation).',
     careers: 'https://careers.wipro.com/',
     // Pattern as reported by PrepInsta's Wipro syllabus page (checked 30 Nov 2026; the page is labelled 2025):
     // Quants 16/16 min, Logical 14/14 min, Verbal 22/18 min, Written Communication (essay) 1/20 min,
@@ -177,7 +186,7 @@ export const COMPANIES = [
       ['Coding', null, 2, 60],
     ],
     written: 'Essay writing',
-    extra: 'The aptitude part (52 questions in 48 minutes) has about a minute per question, so speed matters more than in most tests. The mock tests here cover the three aptitude sections; practise the essay on the essay page (choose the Wipro timer: 20 minutes, 200+ words) and the coding problems below. Coding topics reported: arrays and matrices, strings, linked lists, stacks, searching and sorting.',
+    extra: 'The aptitude part (52 questions in 48 minutes) has about a minute per question, so speed matters more than in most tests. The mock tests here cover the three aptitude sections; practise the essay on the essay page (choose the Wipro timer: 20 minutes, 200+ words) and the coding problems below. Coding topics reported: arrays and matrices, strings, linked lists, stacks, searching and sorting, in C, C++, Java or Python. There is no negative marking and each section has its own cut-off. PrepInsta\'s pages disagree on the verbal question count (18 to 22), the essay length (100 to 400 words) and whether the test adapts, so trust your invitation over any guide.',
     focus: [
       ['aptitude/logarithms', 'Logarithms'], ['aptitude/surds-indices', 'Surds and indices'], ['aptitude/algebra', 'Algebra'], ['aptitude/coordinate-geometry', 'Coordinate geometry'],
       ['aptitude/trains', 'Problems on trains'], ['reasoning/decision-tables', 'Selection and decision tables'], ['reasoning/logical-word-sequence', 'Logical word sequence'], ['reasoning/logical-deduction', 'Statement and conclusion'],
