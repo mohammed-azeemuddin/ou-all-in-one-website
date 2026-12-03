@@ -487,9 +487,10 @@ aside .tg-card { margin-top: 18px; }
 .fade-up { animation: fadeUp 0.8s var(--ease) both; animation-delay: var(--delay, 0ms); }
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); transition-delay: var(--delay, 0ms); }
 .reveal.is-in { opacity: 1; transform: none; }
-@keyframes pageIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-@keyframes rowIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+/* The fades start at 0.01, not 0: the browser does not count fully transparent text as painted, which delayed the first paint (FCP/LCP) by the length of the fade. */
+@keyframes pageIn { from { opacity: 0.01; } to { opacity: 1; } }
+@keyframes fadeUp { from { opacity: 0.01; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes rowIn { from { opacity: 0.01; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
 @keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(-40px, 30px) scale(1.12); } }
 @keyframes shine { to { background-position: 200% center; } }
@@ -655,7 +656,7 @@ table.pattern tr.total td { font-weight: 800; }
 .hx-switch button.on { background: #fff; color: #2b2970; }
 .hx-switch button:focus-visible { outline: 2px solid #a5a2ff; outline-offset: 2px; }
 .hx-panel { min-height: 214px; animation: hxIn 0.35s var(--ease); }
-@keyframes hxIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes hxIn { from { opacity: 0.01; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .hx-panel .search-form { margin-top: 0; }
 .hx-panel-lead { margin: 0 0 12px; color: rgba(255, 255, 255, 0.85); }
 .hx-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 12px; max-width: 620px; }
