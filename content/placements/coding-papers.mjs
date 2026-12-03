@@ -35,6 +35,15 @@ export const INFOSYS_SP_DSE = {
 
 export const CODING_PAPERS = [
   {
+    id: 'campus-day1-coding',
+    kind: 'mock', company: 'campus-day1', date: 'Day 1',
+    title: 'Campus Day 1 Assessment: Coding',
+    note: 'Two previously asked problems (one easy, one medium) reported from TCS, Wipro, Infosys, Accenture and HCLTech tests. Python, JavaScript, C, C++ and Java are allowed.',
+    minutes: 40,
+    marks: [40, 60],
+    problems: ['first-unique-char', 'subarray-sum-k'],
+  },
+  {
     id: 'infosys-sp-dse-29-nov-2026',
     kind: 'reported', company: 'infosys', date: '29 Nov 2026',
     title: 'Infosys SP / DSE coding round, 29 Nov 2026 (shift 1)',

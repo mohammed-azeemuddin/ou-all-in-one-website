@@ -719,8 +719,11 @@ function SplitPane({ problem, code }) {
         <button type="button" role="tab" aria-selected={pane === 'problem'} className={`chip ${pane === 'problem' ? 'on' : ''}`} onClick={() => setPane('problem')}>Problem</button>
         <button type="button" role="tab" aria-selected={pane === 'code'} className={`chip ${pane === 'code' ? 'on' : ''}`} onClick={() => setPane('code')}>Code</button>
       </div>
-      <div className="split-left">{problem}</div>
-      <div className="split-right">{code}</div>
+      <div className="split-left lc-panel">
+        <div className="lc-strip"><span className="lc-strip-title">Description</span></div>
+        <div className="lc-body">{problem}</div>
+      </div>
+      <div className="split-right lc-panel">{code}</div>
     </div>
   );
 }
@@ -737,17 +740,17 @@ export function PrepCodingProblem() {
   const companies = idx.data.companies;
   return (
     <>
-      <PageHero eyebrow={<Link to="/placements/coding">← Coding practice</Link>} title={data.title}>
-        <span className="coding-meta hero-meta">
-          <span className={LEVEL_PILL[data.level]}>{data.level}</span>
-          <span>{data.topic}</span>
-        </span>
-      </PageHero>
-      <section className="section tight coding-section">
+      <section className="section tight coding-section lc-single">
         <div className="wrap coding-page coding-wide">
+          <nav className="lc-bar" aria-label="Breadcrumb"><Link to="/placements/coding">← Coding practice</Link></nav>
           <SplitPane
             problem={(
               <>
+                <h1 className="lc-title">{data.title}</h1>
+                <div className="coding-meta lc-meta">
+                  <span className={LEVEL_PILL[data.level]}>{data.level}</span>
+                  <span className="pill">{data.topic}</span>
+                </div>
                 <div className="coding-asked">
                   <span className="muted small">{data.asked.length ? 'Reported in' : 'Practice problem'}</span>
                   {data.asked.length ? <AskedBadges asked={data.asked} companies={companies} link /> : null}
@@ -872,14 +875,6 @@ export function PrepCodingPaper() {
                 <h2 className="paper-q-title">{p.title}</h2>
                 <ProblemBody p={p} />
                 {st.finished || hints[p.id] ? <p className="note"><b>Hint:</b> {p.hint}</p> : <button type="button" className="btn btn-ghost btn-small" onClick={() => setHints({ ...hints, [p.id]: true })}>Show hint</button>}
-              </>
-            )}
-            code={(
-              <>
-                <Runner problem={p} onResult={(r) => {
-                  const prev = (st.tests ?? {})[p.id];
-                  if (!prev || r.passed / r.total >= prev.passed / prev.total) save({ ...st, tests: { ...(st.tests ?? {}), [p.id]: r } });
-                }} />
                 {(st.tests ?? {})[p.id] ? <p className="runner-best">Best submission so far: <b>{st.tests[p.id].passed} of {st.tests[p.id].total}</b> test cases passed.</p> : null}
                 <fieldset className="self-mark">
                   <legend>Not able to run it? Mark how far you got</legend>
@@ -897,6 +892,12 @@ export function PrepCodingPaper() {
                 </div>
               </>
             )}
+            code={
+              <Runner problem={p} onResult={(r) => {
+                  const prev = (st.tests ?? {})[p.id];
+                  if (!prev || r.passed / r.total >= prev.passed / prev.total) save({ ...st, tests: { ...(st.tests ?? {}), [p.id]: r } });
+                }} />
+            }
           />
         </div>
       </section>

@@ -155,6 +155,31 @@ export const COMPANIES = [
     ],
   },
   {
+    // Day 1 of the college visits: one general paper for every student, whatever company they are aiming at.
+    // Unlisted (partOf), reached by link: /placements/mock/campus-day1-mock-1. Part 1 is 20 minutes of
+    // previously asked aptitude, then the coding paper (campus-day1-coding) gets the other 40 minutes so the
+    // code editor and judge get a real test before the paid company-pattern mock on Day 2.
+    id: 'campus-day1',
+    partOf: 'campus-day1',
+    name: 'Campus Day 1 Assessment',
+    full: 'General online mock assessment: aptitude and coding',
+    about: 'A one-hour general assessment used in college sessions: previously asked aptitude, reasoning and verbal questions (20 minutes), then coding (40 minutes).',
+    careers: 'https://ouallinone.com/placements/',
+    sections: [
+      ['Quantitative Aptitude', 'tcs-quant-pyq', 8, 8],
+      ['Logical Reasoning', 'tcs-reasoning-pyq', 6, 7],
+      ['Verbal Ability', 'verbal', 6, 5],
+    ],
+    mockPlans: [['Campus Day 1 Assessment', null, { next: 'campus-day1-coding', nextLabel: 'Coding: 2 problems, 40 min' }]],
+    pattern: [
+      ['Quantitative Aptitude', null, 8, 8],
+      ['Logical Reasoning', null, 6, 7],
+      ['Verbal Ability', null, 6, 5],
+      ['Coding', null, 2, 40],
+    ],
+    tips: [],
+  },
+  {
     id: 'wipro-elite-nth',
     name: 'Wipro Elite NTH',
     full: 'Aptitude test, essay and coding round for the Project Engineer, Turbo and Elite roles',

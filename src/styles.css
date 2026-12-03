@@ -483,7 +483,7 @@ aside .tg-card { margin-top: 18px; }
 .footer-note { margin-top: 32px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.82rem; color: rgba(255, 255, 255, 0.55); }
 
 /* ---------- motion ---------- */
-.page { animation: pageIn 0.5s var(--ease) both; }
+.page { animation: pageIn 0.5s var(--ease) both; min-height: 100vh; } /* keeps the footer below the fold while a page loads, so it does not jump (layout shift) */
 .fade-up { animation: fadeUp 0.8s var(--ease) both; animation-delay: var(--delay, 0ms); }
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); transition-delay: var(--delay, 0ms); }
 .reveal.is-in { opacity: 1; transform: none; }
@@ -980,6 +980,7 @@ a.asked-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift)
 .runner-lang select { padding: 8px 10px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--text) 20%, transparent); background: var(--surface); color: var(--text); font: inherit; min-width: 150px; }
 .code-editor { border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); border-radius: 12px; overflow: hidden; background: #14161d; }
 .code-editor .cm-editor { max-height: 520px; min-height: 260px; font-size: 14px; background: #14161d; color: #e6e9f2; }
+.lc-runner .code-editor .cm-editor { max-height: none; min-height: 0; }
 .code-editor .cm-scroller { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
 .code-editor .cm-gutters { background: #181b24; color: #6c7390; border-right: 1px solid #262a38; }
 .code-editor .cm-activeLine, .code-editor .cm-activeLineGutter { background: #1c2030; }
@@ -999,29 +1000,61 @@ a.asked-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift)
 .runner-case .sample-io { margin-top: 8px; }
 .runner-log { max-height: 220px; overflow: auto; white-space: pre-wrap; }
 .runner-best { margin: 8px 0; }
-@media (max-width: 640px) { .code-editor .cm-editor { min-height: 220px; font-size: 13px; } }
+@media (max-width: 640px) { .code-editor .cm-editor { min-height: 220px; font-size: 13px; } .lc-runner .code-editor .cm-editor { min-height: 0; } }
 
-/* ---------- problem on the left, editor on the right ---------- */
-.coding-page.coding-wide { width: min(1560px, 100% - 24px); }
+/* ---------- coding workspace (LeetCode-style): problem on the left, editor + test console on the right ---------- */
+.coding-page.coding-wide { width: min(1680px, 100% - 20px); }
 .coding-page.coding-wide > * { max-width: none; }
-.split-tabs { display: none; gap: 8px; margin: 0 0 12px; position: sticky; top: 64px; z-index: 5; padding: 8px 0; background: var(--bg, #0e0f14); }
+.lc-bar { display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: 0.9rem; font-weight: 600; }
+.lc-bar a { color: var(--muted); }
+.lc-bar a:hover { color: var(--text); }
+.split { --hdr: 64px; --split-h: calc(100dvh - var(--hdr) - 22px); }
+.lc-single .split { --split-h: calc(100dvh - var(--hdr) - 52px); }
+.split-tabs { display: none; gap: 8px; margin: 0 0 8px; position: sticky; top: var(--hdr); z-index: 5; padding: 8px 0; background: var(--bg, #0e0f14); }
 .split-left, .split-right { min-width: 0; }
-.split-left > * { max-width: 760px; }
 .split.is-problem .split-right, .split.is-code .split-left { display: none; }
+.lc-panel { display: flex; flex-direction: column; height: var(--split-h); min-height: 440px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.lc-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; min-height: 44px; padding: 4px 10px 4px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+.lc-strip-title { font-weight: 700; font-size: 0.92rem; }
+.lc-strip-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.lc-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 18px 24px; scrollbar-width: thin; }
+.lc-body > * { max-width: 780px; }
+.lc-title { font-size: 1.35rem; line-height: 1.25; margin: 0 0 10px; }
+.lc-meta { margin-bottom: 12px; }
+.lc-runner { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0; }
+.lc-runner .runner-lang select { padding: 5px 8px; border-radius: 8px; min-width: 0; font-size: 0.88rem; }
+.lc-runner .code-editor { flex: 1 1 auto; min-height: 150px; display: flex; flex-direction: column; border: 0; border-radius: 0; }
+.lc-runner .code-editor .cm-editor { flex: 1; min-height: 0; max-height: none; height: 100%; font-size: 14px; }
+.lc-runner .code-editor .cm-scroller { overflow: auto; }
+.lc-console { flex: 0 0 clamp(210px, 38%, 380px); min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+.lc-console-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px 14px; scrollbar-width: thin; }
+.lc-tabs { display: flex; gap: 4px; }
+.lc-tabs button { background: none; border: 0; padding: 7px 10px; border-radius: 8px; font: inherit; font-weight: 600; font-size: 0.9rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.lc-tabs button:hover { color: var(--text); }
+.lc-tabs button.on { color: var(--text); background: color-mix(in srgb, var(--text) 10%, transparent); }
+.lc-dot { width: 8px; height: 8px; border-radius: 50%; }
+.lc-dot.good { background: #3ecf8e; }
+.lc-dot.bad { background: #e5484d; }
+.lc-cases { margin: 0 0 10px; flex-wrap: wrap; }
+.lc-tabs button { white-space: nowrap; }
+.lc-strip-right .btn { white-space: nowrap; }
+.lc-empty { margin: 4px 0; }
+.lc-busy { max-width: 220px; }
+.lc-foot { margin: 14px 0 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 @media (min-width: 1000px) {
-  .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: start; }
+  .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 10px; align-items: start; }
   .split-tabs { display: none; }
-  /* Both sides are shown and scroll on their own, so the editor never moves out of sight. */
-  .split.is-problem .split-right, .split.is-code .split-left { display: block; }
-  .split-left, .split-right { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; padding-right: 6px; scrollbar-width: thin; }
-  .split-right .code-editor .cm-editor { min-height: 300px; max-height: 48vh; }
+  .split.is-problem .split-right, .split.is-code .split-left { display: flex; }
+  .lc-panel { position: sticky; top: calc(var(--hdr) + 8px); }
 }
 @media (max-width: 999px) {
   .split-tabs { display: flex; }
+  .split { --split-h: calc(100dvh - var(--hdr) - 70px); }
+  .lc-single .split { --split-h: calc(100dvh - var(--hdr) - 100px); }
+  .lc-strip { padding-left: 12px; }
 }
+@media (max-width: 640px) { .lc-strip-right { flex-wrap: nowrap; } .lc-strip { padding-right: 8px; } .lc-busy { display: none; } .lc-tabs button { padding: 7px 8px; } .lc-body { padding: 14px 14px 22px; } .lc-console { flex-basis: clamp(190px, 40%, 300px); } }
 
-/* The split view fills the screen, so it does not need the usual space under the content. */
-.section.tight.coding-section { padding-bottom: 12px; }
-@media (min-width: 1000px) {
-  .split-left, .split-right { max-height: calc(100vh - 88px); }
-}
+/* The workspace fills the screen, so it does not need the usual space under the content. */
+.section.tight.coding-section { padding-top: 8px; padding-bottom: 12px; }
