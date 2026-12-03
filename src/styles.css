@@ -483,7 +483,7 @@ aside .tg-card { margin-top: 18px; }
 .footer-note { margin-top: 32px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.82rem; color: rgba(255, 255, 255, 0.55); }
 
 /* ---------- motion ---------- */
-.page { animation: pageIn 0.5s var(--ease) both; min-height: 100vh; } /* keeps the footer below the fold while a page loads, so it does not jump (layout shift) */
+.page { animation: pageIn 0.5s var(--ease) backwards; min-height: 100vh; } /* backwards: no lingering transform, so full-screen children can cover the window */ /* keeps the footer below the fold while a page loads, so it does not jump (layout shift) */
 .fade-up { animation: fadeUp 0.8s var(--ease) both; animation-delay: var(--delay, 0ms); }
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); transition-delay: var(--delay, 0ms); }
 .reveal.is-in { opacity: 1; transform: none; }
@@ -1043,18 +1043,58 @@ a.asked-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift)
 .lc-foot { margin: 14px 0 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 @media (min-width: 1000px) {
-  .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 10px; align-items: start; }
+  .split { display: grid; grid-template-columns: minmax(0, var(--left, 42fr)) 10px minmax(0, var(--right, 58fr)); gap: 0; align-items: start; }
   .split-tabs { display: none; }
   .split.is-problem .split-right, .split.is-code .split-left { display: flex; }
   .lc-panel { position: sticky; top: calc(var(--hdr) + 8px); }
 }
 @media (max-width: 999px) {
+  .lc-vsplit { display: none; }
   .split-tabs { display: flex; }
   .split { --split-h: calc(100dvh - var(--hdr) - 70px); }
   .lc-single .split { --split-h: calc(100dvh - var(--hdr) - 100px); }
   .lc-strip { padding-left: 12px; }
 }
-@media (max-width: 640px) { .lc-strip-right { flex-wrap: nowrap; } .lc-strip { padding-right: 8px; } .lc-busy { display: none; } .lc-tabs button { padding: 7px 8px; } .lc-body { padding: 14px 14px 22px; } .lc-console { flex-basis: clamp(190px, 40%, 300px); } }
+@media (max-width: 640px) { .lc-strip-right .btn { padding: 6px 11px; } .lc-strip-right { gap: 4px; } .lc-console .lc-strip { padding-left: 6px; padding-right: 4px; } .lc-strip-right { flex-wrap: nowrap; } .lc-strip { padding-right: 8px; } .lc-busy { display: none; } .lc-tabs button { padding: 7px 8px; } .lc-body { padding: 14px 14px 22px; } .lc-console { flex-basis: clamp(190px, 40%, 300px); } }
 
+.lc-vsplit { display: none; }
+@media (min-width: 1000px) {
+  .lc-vsplit { display: block; position: sticky; top: calc(var(--hdr) + 8px); height: var(--split-h); min-height: 440px; cursor: col-resize; touch-action: none; border-radius: 6px; }
+  .lc-vsplit::after { content: ''; position: absolute; left: 4px; top: 50%; width: 2px; height: 40px; margin-top: -20px; border-radius: 2px; background: var(--border); transition: background 0.15s; }
+  .lc-vsplit:hover::after { background: var(--primary); }
+}
+.lc-hsplit { flex: none; height: 8px; margin: -4px 0; position: relative; z-index: 2; cursor: row-resize; touch-action: none; }
+.lc-hsplit::after { content: ''; position: absolute; left: 50%; top: 3px; width: 40px; height: 2px; margin-left: -20px; border-radius: 2px; background: var(--border); }
+.lc-hsplit:hover::after { background: var(--primary); }
+.lc-console.is-closed { flex: none; }
+.lc-console.is-closed .lc-console-body { display: none; }
+.lc-console.is-closed .lc-strip { border-bottom: 0; }
+.lc-icon { background: none; border: 1px solid transparent; color: var(--muted); width: 32px; height: 32px; border-radius: 8px; font-size: 1.05rem; line-height: 1; display: inline-grid; place-items: center; }
+.lc-icon:hover, .lc-icon.on { color: var(--text); background: color-mix(in srgb, var(--text) 10%, transparent); }
+.lc-strip { position: relative; }
+.lc-scrim { position: fixed; inset: 0; z-index: 70; }
+.lc-settings { position: absolute; z-index: 71; right: 8px; top: calc(100% + 6px); width: min(300px, calc(100% - 16px)); padding: 14px; display: grid; gap: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-lift, 0 12px 40px rgba(0, 0, 0, 0.35)); }
+.lc-set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.92rem; font-weight: 600; }
+.lc-set-check { cursor: pointer; }
+.lc-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+.lc-seg button { background: none; border: 0; padding: 6px 12px; font: inherit; font-size: 0.86rem; font-weight: 600; color: var(--muted); }
+.lc-seg button.on { background: var(--primary); color: #fff; }
+.lc-step { display: inline-flex; align-items: center; gap: 8px; }
+.lc-step button { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 8px; padding: 5px 10px; font: inherit; font-weight: 700; }
+.lc-step b { min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; }
+/* Editor font size and the light editor */
+.code-editor .cm-editor { font-size: var(--cm-fs, 14px); }
+.lc-runner .code-editor .cm-editor { font-size: var(--cm-fs, 14px); }
+.code-editor[data-cm="light"] { background: #ffffff; }
+.code-editor[data-cm="light"] .cm-editor { background: #ffffff; color: #1f2330; }
+.code-editor[data-cm="light"] .cm-gutters { background: #f5f5fa; color: #8a8fa3; border-right: 1px solid #e4e4ee; }
+.code-editor[data-cm="light"] .cm-activeLine, .code-editor[data-cm="light"] .cm-activeLineGutter { background: #f0f1f9; }
+.code-editor[data-cm="light"] .cm-cursor { border-left-color: #111; }
+.code-editor[data-cm="light"] .cm-selectionBackground, .code-editor[data-cm="light"] .cm-focused .cm-selectionBackground { background: #cdd7ff !important; }
+/* Full screen workspace */
+.split.is-full { position: fixed; inset: 0; z-index: 60; padding: 8px; background: var(--bg); --split-h: calc(100dvh - 16px); height: 100dvh; }
+.split.is-full .lc-panel, .split.is-full .lc-vsplit { top: 8px; }
+@media (max-width: 999px) { .split.is-full .split-tabs { top: 0; } .split.is-full { display: block; overflow: auto; } }
 /* The workspace fills the screen, so it does not need the usual space under the content. */
+.page:has(.coding-section) { min-height: 0; } /* the workspace is already about a screen tall: no blank strip before the footer */
 .section.tight.coding-section { padding-top: 8px; padding-bottom: 12px; }

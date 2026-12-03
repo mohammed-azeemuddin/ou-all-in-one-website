@@ -3,7 +3,7 @@
  * company-wise preparation, practice pages and timed mock tests. Data comes from
  * /data/placements (built by scripts/build-placements.mjs).
  */
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { cloneElement, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useParams } from 'react-router-dom';
 
@@ -713,8 +713,31 @@ function CodingRound({ r, papers }) {
  */
 function SplitPane({ problem, code }) {
   const [pane, setPane] = useState('problem');
+  const [full, setFull] = useState(false);
+  const [pct, setPct] = useState(() => { try { return Number(localStorage.getItem('oua-split-pct')) || 42; } catch { return 42; } });
+  const box = useRef(null);
+  // Full screen: the workspace covers the whole window (Esc leaves it), for the most room to type.
+  useEffect(() => {
+    if (!full) return undefined;
+    const esc = (e) => { if (e.key === 'Escape') setFull(false); };
+    window.addEventListener('keydown', esc);
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', esc); document.body.style.overflow = ''; };
+  }, [full]);
+  function drag(e) {
+    e.preventDefault();
+    const r = box.current.getBoundingClientRect();
+    const move = (ev) => setPct(Math.round(Math.min(65, Math.max(25, ((ev.clientX - r.left) / r.width) * 100))));
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      setPct((p) => { try { localStorage.setItem('oua-split-pct', String(p)); } catch { /* private mode */ } return p; });
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
   return (
-    <div className={`split is-${pane}`}>
+    <div ref={box} className={`split is-${pane} ${full ? 'is-full' : ''}`} style={{ '--left': `${pct}fr`, '--right': `${100 - pct}fr` }}>
       <div className="split-tabs" role="tablist" aria-label="Problem or code">
         <button type="button" role="tab" aria-selected={pane === 'problem'} className={`chip ${pane === 'problem' ? 'on' : ''}`} onClick={() => setPane('problem')}>Problem</button>
         <button type="button" role="tab" aria-selected={pane === 'code'} className={`chip ${pane === 'code' ? 'on' : ''}`} onClick={() => setPane('code')}>Code</button>
@@ -723,7 +746,8 @@ function SplitPane({ problem, code }) {
         <div className="lc-strip"><span className="lc-strip-title">Description</span></div>
         <div className="lc-body">{problem}</div>
       </div>
-      <div className="split-right lc-panel">{code}</div>
+      <div className="lc-vsplit" role="separator" aria-orientation="vertical" aria-label="Drag to resize the problem and the editor" onPointerDown={drag} onDoubleClick={() => { setPct(42); try { localStorage.setItem('oua-split-pct', '42'); } catch { /* private mode */ } }} />
+      <div className="split-right lc-panel">{cloneElement(code, { expanded: full, onToggleExpand: () => setFull(!full) })}</div>
     </div>
   );
 }
