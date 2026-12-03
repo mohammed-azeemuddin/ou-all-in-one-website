@@ -178,7 +178,7 @@ export function PageHero({ eyebrow, title, sub, children, art }) {
         </div>
         {art ? (
           <div className="page-hero-art fade-up" style={{ '--delay': '160ms' }}>
-            <img src={art} alt="" loading="eager" />
+            <img src={art} alt="" loading="lazy" decoding="async" /> {/* lazy: the art is hidden on phones, so they no longer download the big GIF */}
           </div>
         ) : null}
       </div>

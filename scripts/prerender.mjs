@@ -503,7 +503,7 @@ write('/404', {
       h1: paper.title,
       intro: paper.note,
       priority: 0.7,
-      body: `<p>${paper.problems.length} problems, ${dur(paper.minutes)}, marks ${paper.marks.join(' / ')}.</p>${paper.problems.map((q, i) => `<h2>Problem ${i + 1}: ${esc(q.title)} (${q.level}, ${paper.marks[i]} marks)</h2><p>${esc(q.statement)}</p><p><b>Input:</b> ${esc(q.input)}</p><p><b>Output:</b> ${esc(q.output)}</p><p><b>Constraints:</b> ${esc(q.constraints)}</p><pre class="code"><code>Input:\n${esc(q.samples[0].in)}\n\nOutput:\n${esc(q.samples[0].out)}</code></pre><p><a href="/placements/coding/${q.id}">More examples and a hint</a></p>`).join('')}<p><a href="/placements/companies/${paper.company}">${esc(co)} test pattern and mock tests</a> · <a href="/placements/coding">All coding practice</a></p>`,
+      body: `<p>${paper.problems.length} problems, ${dur(paper.minutes)}, marks ${paper.marks.join(' / ')}.</p>${paper.problems.map((q, i) => `<h2>Problem ${i + 1}: ${esc(q.title)} (${q.level}, ${paper.marks[i]} marks)</h2><p>${esc(q.statement)}</p><p><b>Input:</b> ${esc(q.input)}</p><p><b>Output:</b> ${esc(q.output)}</p><p><b>Constraints:</b> ${esc(q.constraints)}</p><pre class="code"><code>Input:\n${esc(q.samples[0].in)}\n\nOutput:\n${esc(q.samples[0].out)}</code></pre><p><a href="/placements/coding/${q.id}">More examples and a hint</a></p>`).join('')}<p>${idx.companies.some((c) => c.id === paper.company) ? `<a href="/placements/companies/${paper.company}">${esc(co)} test pattern and mock tests</a> · ` : ''}<a href="/placements/coding">All coding practice</a></p>`,
       jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Coding practice', '/placements/coding'], [paper.title, `/placements/coding/papers/${x.id}`]])],
     });
   }
