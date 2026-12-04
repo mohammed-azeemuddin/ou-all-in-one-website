@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { Link } from '../components/Link';
 
 import { PageHero, useTitle } from '../components/ui';
 import { GUIDES, inline } from '../lib/guides';

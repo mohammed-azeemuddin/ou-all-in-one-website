@@ -5,7 +5,8 @@
  */
 import { cloneElement, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { Link } from '../components/Link';
 
 import ItemList from '../components/ItemList';
 import { Empty, Faq, PageHero, Reveal, TelegramCard, useTitle } from '../components/ui';

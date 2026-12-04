@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link } from '../components/Link';
 
 import ItemList, { Row } from '../components/ItemList';
 import { Empty, Faq, PageHero, Reveal, useTitle } from '../components/ui';

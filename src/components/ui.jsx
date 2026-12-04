@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import { Link, NavLink } from './Link';
 
 import { APP_STORE_URL, CONTACT_EMAIL, INSTAGRAM_URL, PLAY_URL, TELEGRAM_URL } from '../lib/courses';
 

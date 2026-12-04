@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../components/Link';
 
 import { Faq, Reveal, useTitle } from '../components/ui';
 import { FAQ } from '../lib/faq';
