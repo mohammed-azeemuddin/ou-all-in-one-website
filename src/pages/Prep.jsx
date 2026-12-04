@@ -1045,10 +1045,7 @@ export function PrepInterviewCompany() {
                 </div>
               ))}
             </div>
-            <p className="muted small spaced-top">Summarised in our own words from these public candidate write-ups. Questions change between drives and interviewers.</p>
-            <ul className="sources">
-              {data.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer nofollow">{s.title} ↗</a></li>)}
-            </ul>
+            <p className="muted small spaced-top">Summarised in our own words from public candidate write-ups. Questions change between drives and interviewers.</p>
           </div>
           <aside>
             <h2 className="section-title">Prepare for {c.name}</h2>

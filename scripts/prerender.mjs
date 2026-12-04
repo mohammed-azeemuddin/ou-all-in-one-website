@@ -542,7 +542,7 @@ write('/404', {
         h1: `${name} interview experience and questions`,
         intro: iv.summary,
         priority: 0.8,
-        body: `<h2>Selection process</h2><ol>${iv.rounds.map((r) => `<li><b>${esc(r.title)}</b>: ${esc(r.what)}</li>`).join('')}</ol><h2>Technical questions candidates reported</h2>${qList(iv.technical)}<h2>HR and managerial questions</h2>${qList(iv.hr)}<h2>Tips</h2><ul>${iv.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><h2>Reported experiences</h2>${iv.reports.map((r) => `<h3>${esc(r.label)}</h3><p>${esc(r.text)}</p>`).join('')}<h2>Sources</h2><ul>${iv.sources.map((x) => `<li><a href="${esc(x.url)}" rel="nofollow noreferrer">${esc(x.title)}</a></li>`).join('')}</ul><p><a href="/placements/companies/${company}">${esc(name)} test pattern and mock tests</a></p>`,
+        body: `<h2>Selection process</h2><ol>${iv.rounds.map((r) => `<li><b>${esc(r.title)}</b>: ${esc(r.what)}</li>`).join('')}</ol><h2>Technical questions candidates reported</h2>${qList(iv.technical)}<h2>HR and managerial questions</h2>${qList(iv.hr)}<h2>Tips</h2><ul>${iv.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><h2>Reported experiences</h2>${iv.reports.map((r) => `<h3>${esc(r.label)}</h3><p>${esc(r.text)}</p>`).join('')}<p><a href="/placements/companies/${company}">${esc(name)} test pattern and mock tests</a></p>`,
         jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Interviews', '/placements/interviews'], [name, `/placements/interviews/${company}`]])],
       });
     }

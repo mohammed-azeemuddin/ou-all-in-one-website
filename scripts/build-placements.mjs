@@ -262,7 +262,7 @@ const resolve = (company, [text, link]) => {
   return { text, subject: q.subject, qid: q.id, title: q.q };
 };
 const interviewCompanies = INTERVIEWS.map((iv) => ({ ...iv, technical: iv.technical.map((t) => resolve(iv.company, t)), hr: iv.hr.map((t) => resolve(iv.company, t)) }));
-for (const iv of interviewCompanies) write(`interviews/company/${iv.company}.json`, { ...iv, rounds: iv.rounds.map(([title, what]) => ({ title, what })), reports: iv.reports.map(([label, text]) => ({ label, text })), sources: iv.sources.map(([title, url]) => ({ title, url })) });
+for (const iv of interviewCompanies) write(`interviews/company/${iv.company}.json`, { ...iv, sources: undefined, rounds: iv.rounds.map(([title, what]) => ({ title, what })), reports: iv.reports.map(([label, text]) => ({ label, text })) }); // sources stay in content/ only: no source names on the site
 for (const s of SUBJECTS) write(`interviews/subject/${s.id}.json`, { id: s.id, title: s.title, blurb: s.blurb, qs: s.qs.map((q) => ({ ...q, asked: [...(askedBy.get(q.id) ?? [])] })) });
 index.interviews = {
   companies: interviewCompanies.map((iv) => ({ company: iv.company, technical: iv.technical.length, hr: iv.hr.length })),

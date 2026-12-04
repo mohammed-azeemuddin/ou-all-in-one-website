@@ -832,8 +832,6 @@ a.asked-badge:hover { background: color-mix(in srgb, var(--primary) 18%, var(--s
 .reported-q { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
 .answer-link { flex: none; font-weight: 800; font-size: 0.85rem; color: var(--primary); white-space: nowrap; }
 .report p { margin: 6px 0 0; }
-.sources { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.9rem; }
-.sources a { color: var(--primary); }
 .qa { border-radius: 14px; background: var(--surface); border: 1px solid var(--border); scroll-margin-top: 80px; }
 .qa.open { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
 .qa-q { width: 100%; display: flex; align-items: flex-start; gap: 12px; padding: 14px; text-align: left; background: none; border: 0; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
