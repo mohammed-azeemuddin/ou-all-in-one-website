@@ -804,6 +804,7 @@ export function PrepCodingProblem() {
                 <ProblemBody p={data} />
                 {hint ? <p className="note"><b>Hint:</b> {data.hint}</p> : <button type="button" className="btn btn-ghost btn-small" onClick={() => setHint(true)}>Show hint</button>}
                 {data.video ? <VideoWalkthrough id={data.video} title={data.title} /> : null}
+                <TelegramCard compact place="coding-problem" className="tg-end" title="Get job updates on Telegram" text="Coding rounds, drives and openings for freshers." />
                 <p className="muted small spaced-top">Written for OU All In One. Company tags are memory-based candidate reports, not official questions.</p>
               </>
             )}

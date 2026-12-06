@@ -516,7 +516,7 @@ write('/404', {
       h1: p.title,
       intro: p.statement,
       priority: 0.6,
-      body: `${p.asked.length ? `<p>Reported in: ${esc(askedText(p.asked))} (memory-based)</p>` : ''}<h2>Input</h2><p>${esc(p.input)}</p><h2>Output</h2><p>${esc(p.output)}</p><h2>Constraints</h2><p>${esc(p.constraints)}</p>${p.samples.map((s, i) => `<h2>Example ${i + 1}</h2><pre class="code"><code>Input:\n${esc(s.in)}\n\nOutput:\n${esc(s.out)}</code></pre>`).join('')}<p><b>Hint:</b> ${esc(p.hint)}</p>${p.video ? `<p><a href="https://www.youtube.com/watch?v=${p.video}">Video walkthrough on YouTube</a></p>` : ''}<p><a href="/placements/coding">All coding practice</a></p>`,
+      body: `${p.asked.length ? `<p>Reported in: ${esc(askedText(p.asked))} (memory-based)</p>` : ''}<h2>Input</h2><p>${esc(p.input)}</p><h2>Output</h2><p>${esc(p.output)}</p><h2>Constraints</h2><p>${esc(p.constraints)}</p>${p.samples.map((s, i) => `<h2>Example ${i + 1}</h2><pre class="code"><code>Input:\n${esc(s.in)}\n\nOutput:\n${esc(s.out)}</code></pre>`).join('')}<p><b>Hint:</b> ${esc(p.hint)}</p>${p.video ? `<p><a href="https://www.youtube.com/watch?v=${p.video}">Video walkthrough on YouTube</a></p>` : ''}<p><a href="${TELEGRAM}">Get job updates on Telegram (t.me/ouallinone)</a></p><p><a href="/placements/coding">All coding practice</a></p>`,
       jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Coding practice', '/placements/coding'], [p.title, `/placements/coding/${id}`]])],
     });
   }
