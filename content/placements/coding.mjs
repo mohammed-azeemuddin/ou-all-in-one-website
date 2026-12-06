@@ -1999,6 +1999,7 @@ export const PROBLEMS = [
   "output": "The largest number of clothes that fit.",
   "constraints": "1 ≤ N ≤ 10^5; 1 ≤ L, A[i] ≤ 10^9.",
   "hint": "K clothes use (sum of their widths) + K + 1 units of rope. To fit as many as possible, take the narrowest clothes first and stop when the next one does not fit.",
+  "video": "NNHAOZhsujc",
   "samples": [
    {
     "in": "5 10\n2 3 5 4 6",

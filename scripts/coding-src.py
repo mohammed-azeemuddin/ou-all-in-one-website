@@ -1508,7 +1508,7 @@ def run(sol, text):
 
 
 # Our YouTube walkthroughs (video id), shown on the problem page.
-VIDEOS = {'pick-cards-ends': 'bHIkSaOrsgs', 'loose-stones': 'hBzvEmfZRuY', 'hallway-tiling': 'UtI_8i9ZP-U'}
+VIDEOS = {'pick-cards-ends': 'bHIkSaOrsgs', 'loose-stones': 'hBzvEmfZRuY', 'hallway-tiling': 'UtI_8i9ZP-U', 'clothes-on-rope': 'NNHAOZhsujc'}
 
 ids = set()
 problems = []
