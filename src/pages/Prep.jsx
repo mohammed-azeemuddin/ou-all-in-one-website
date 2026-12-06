@@ -754,6 +754,27 @@ function SplitPane({ problem, code }) {
 }
 
 /** /placements/coding/:id */
+/** Our YouTube walkthrough: a thumbnail first, the player loads only on tap (keeps the page fast). */
+function VideoWalkthrough({ id, title }) {
+  const [on, setOn] = useState(false);
+  return (
+    <div className="video-walk">
+      <p className="video-walk-label"><b>Video walkthrough</b> <span className="muted small">(try it yourself first)</span></p>
+      <div className="video-frame">
+        {on ? (
+          <iframe src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`} title={`${title}: video walkthrough`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+        ) : (
+          <button type="button" className="video-thumb" onClick={() => setOn(true)} aria-label={`Play the ${title} video walkthrough`}>
+            <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" />
+            <span className="video-play" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      <a className="muted small" href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+    </div>
+  );
+}
+
 export function PrepCodingProblem() {
   const { id } = useParams();
   const idx = useJson('index.json');
@@ -782,6 +803,7 @@ export function PrepCodingProblem() {
                 </div>
                 <ProblemBody p={data} />
                 {hint ? <p className="note"><b>Hint:</b> {data.hint}</p> : <button type="button" className="btn btn-ghost btn-small" onClick={() => setHint(true)}>Show hint</button>}
+                {data.video ? <VideoWalkthrough id={data.video} title={data.title} /> : null}
                 <p className="muted small spaced-top">Written for OU All In One. Company tags are memory-based candidate reports, not official questions.</p>
               </>
             )}

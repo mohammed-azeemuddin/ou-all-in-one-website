@@ -1507,6 +1507,9 @@ def run(sol, text):
     return out.getvalue().rstrip()
 
 
+# Our YouTube walkthroughs (video id), shown on the problem page.
+VIDEOS = {'pick-cards-ends': 'bHIkSaOrsgs', 'loose-stones': 'hBzvEmfZRuY', 'hallway-tiling': 'UtI_8i9ZP-U'}
+
 ids = set()
 problems = []
 for p in P:
@@ -1524,6 +1527,7 @@ for p in P:
             a['when'] = when
         asked.append(a)
     problems.append({**{k: p[k] for k in ['id', 'title', 'topic', 'level', 'statement', 'input', 'output', 'constraints', 'hint']},
+                     **({'video': VIDEOS[p['id']]} if p['id'] in VIDEOS else {}),
                      'samples': samples, 'asked': asked, 'solution': p['solution']})
 
 if '--check' in sys.argv:

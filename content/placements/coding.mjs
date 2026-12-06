@@ -2034,6 +2034,7 @@ export const PROBLEMS = [
   "output": "The number of valid tile sequences modulo 10^9 + 7.",
   "constraints": "1 ≤ L ≤ 10^6.",
   "hint": "Build the row left to right and remember what the last tile is: a 1, a 3 that already has a 1 before it, or a 3 that still needs a 1 after it. A 3 may not follow a 3 that is still waiting for its 1, and the row may not end with one.",
+  "video": "UtI_8i9ZP-U",
   "samples": [
    {
     "in": "4",
@@ -2174,6 +2175,7 @@ export const PROBLEMS = [
   "output": "The minimum cost, or -1.",
   "constraints": "1 ≤ N ≤ 10^5; 1 ≤ X, Y ≤ 10^4.",
   "hint": "A move never takes you backwards past where you started, so find the cheapest cost for positions 0, 1, 2, … in order: from p try both jumps, apply the slip, and update the place you end up.",
+  "video": "hBzvEmfZRuY",
   "samples": [
    {
     "in": "3\n010\n1 3",
@@ -2279,6 +2281,7 @@ export const PROBLEMS = [
   "output": "The largest sum.",
   "constraints": "1 ≤ K ≤ N ≤ 10^5; 0 ≤ R ≤ K; −10^4 ≤ values ≤ 10^4.",
   "hint": "If r cards come from the right, the other K − r come from the left. Try every r from 0 to R and use prefix sums to get each total in O(1).",
+  "video": "bHIkSaOrsgs",
   "samples": [
    {
     "in": "6 3 1\n1 2 3 4 5 6",
