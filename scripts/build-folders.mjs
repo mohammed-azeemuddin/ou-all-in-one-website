@@ -40,7 +40,8 @@ async function list(id) {
         const isFolder = !!sub || mime === 'application/vnd.google-apps.folder';
         const kind = isFolder ? 'folder' : mime === 'application/pdf' || mime === 'application/vnd.google-apps.shortcut' ? 'pdf' : 'other';
         const name = decode(title).trim();
-        entries.push({ id: sub?.[1] ?? eid, name: kind === 'pdf' ? name.replace(/\.pdf$/i, '') : name, kind });
+        if (/^(\..+|desktop\.ini|thumbs\.db)$/i.test(name)) continue; // system files (.picasa.ini etc.), not notes
+        entries.push({ id: sub?.[1] ?? eid, name: (kind === 'pdf' ? name.replace(/\.pdf$/i, '') : name).trim(), kind });
       }
       return entries;
     } catch {
@@ -62,7 +63,7 @@ async function worker() {
     const entries = await list(id);
     if (!entries) { delete out[id]; unreadable++; continue; }
     out[id] = entries;
-    if (depth < 2) for (const e of entries) if (e.kind === 'folder') queue.push([e.id, depth + 1]);
+    if (depth < 6) for (const e of entries) if (e.kind === 'folder') queue.push([e.id, depth + 1]);
   }
 }
 await Promise.all(Array.from({ length: 8 }, worker));
