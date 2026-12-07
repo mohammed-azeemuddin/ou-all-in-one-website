@@ -11,7 +11,17 @@ import { collectionDocs } from './lib/firestore.mjs';
 
 const COLLECTIONS = ['engineering', 'pharmacy', 'bba', 'law', 'other'].map((c) => `${c}_notes`).concat(['lab_manuals']);
 const FOLDER_RE = /drive\.google\.com\/drive\/(?:mobile\/)?(?:u\/\d+\/)?folders\/([\w-]{10,})/;
-const ENTRY = /class="flip-entry" id="entry-([\w-]+)"[\s\S]*?href="([^"]+)"[\s\S]*?\/type\/([^"]+)"[\s\S]*?flip-entry-title">([^<]*)</g;
+// One entry per "flip-entry" block. Files carry a /type/<mime> icon URL; shared subfolders show a
+// sprite icon instead (no /type/), so the type is optional and read only inside the entry's own block.
+const ENTRY_START = 'class="flip-entry" id="entry-';
+function entriesOf(html) {
+  return html.split(ENTRY_START).slice(1).map((block) => [
+    block.match(/^([\w-]+)"/)?.[1],
+    block.match(/href="([^"]+)"/)?.[1] ?? '',
+    block.match(/\/type\/([^"]+)"/)?.[1] ?? (/aria-label="Folder"/.test(block) ? 'application/vnd.google-apps.folder' : ''),
+    block.match(/flip-entry-title">([^<]*)</)?.[1] ?? '',
+  ]).filter(([id]) => id);
+}
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 
 async function docs(name) {
@@ -25,7 +35,7 @@ async function list(id) {
       if (!res.ok) return null;
       const html = await res.text();
       const entries = [];
-      for (const [, eid, href, mime, title] of html.matchAll(ENTRY)) {
+      for (const [eid, href, mime, title] of entriesOf(html)) {
         const sub = href.match(/folders\/([\w-]+)/);
         const isFolder = !!sub || mime === 'application/vnd.google-apps.folder';
         const kind = isFolder ? 'folder' : mime === 'application/pdf' || mime === 'application/vnd.google-apps.shortcut' ? 'pdf' : 'other';

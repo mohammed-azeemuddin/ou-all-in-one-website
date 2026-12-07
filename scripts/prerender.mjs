@@ -15,7 +15,7 @@ import { FAQ } from '../src/lib/faq.js';
 import { GUIDES, inline } from '../src/lib/guides.js';
 import { aboutSections, CONTACT_REASONS, matchingLabs, relatedSubjects, subjectSummary, THIN_SUBJECT_MAX } from '../src/lib/pageText.js';
 import { neutralLabels, unitSortKey } from '../src/lib/fileLabel.ts';
-import { ABOUT_NOTE } from '../src/lib/subjectAbout.js';
+import { ABOUT_NOTE, ABOUT_TIP, aboutPath } from '../src/lib/subjectAbout.js';
 import { parseName, sessionSortKey } from '../src/lib/subjects.ts';
 
 const SITE = 'https://www.ouallinone.com';
@@ -27,6 +27,7 @@ const COURSES = [
   { id: 'law', title: 'Law', long: 'Law (LL.B / BA LLB)' },
   { id: 'other', title: 'Other streams', long: 'other courses' },
 ];
+// Test entries, and entries whose link is not a web address (e.g. "Osmania University"), are skipped.
 const JUNK = /^https?:\/\/(?:www\.)?(?:cknscajk\.com|sdaggasdadyewfb\.com)\b/i;
 const DRIVE_FILE = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]{10,})/;
 const DRIVE_FOLDER = /drive\.google\.com\/drive\/(?:mobile\/)?(?:u\/\d+\/)?folders\/([\w-]{10,})/;
@@ -58,7 +59,7 @@ async function collection(name) {
     const f = d.fields ?? {};
     const name = f.name?.stringValue?.trim() ?? '';
     const url = f.url?.stringValue?.trim() ?? '';
-    if (name && url && !JUNK.test(url)) out.push({ id: d.name.split('/').pop(), name, url });
+    if (name && url && /^https?:\/\//i.test(url.trim()) && !JUNK.test(url)) out.push({ id: d.name.split('/').pop(), name, url });
   }
   return out;
 }
@@ -155,10 +156,13 @@ const paras = (ps) => ps.map((p) => `<p>${esc(p)}</p>`).join('');
 const guideLinks = new Set();
 const rich = (t) => inline(t).map((x) => (typeof x === 'string' ? esc(x) : (guideLinks.add(x.href), `<a href="${esc(x.href)}">${esc(x.text)}</a>`))).join('');
 const dur = (min) => (min % 60 ? `${min} minutes` : `${min / 60} hour${min === 60 ? '' : 's'}`);
-// What each papers subject covers, written per subject (content/subjects/papers-about.json, keyed course/slug).
-const ABOUT = JSON.parse(readFileSync(join('content', 'subjects', 'papers-about.json'), 'utf8'));
-const aboutHtml = (title, a) =>
-  a ? `<h2>About ${esc(title)}</h2><p>${esc(a.about)}</p><h2>Main topics</h2><ul>${a.topics.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><h2>How to prepare with these papers</h2><p>${esc(a.prep)}</p><p class="muted">${esc(ABOUT_NOTE)}</p>` : '';
+// What each subject covers, written per subject and per section (content/subjects/<section>-about.json, keyed course/slug).
+const ABOUT = Object.fromEntries(['papers', 'notes'].map((sec) => [sec, JSON.parse(readFileSync(join('content', 'subjects', `${sec}-about.json`), 'utf8'))]));
+const aboutHtml = (section, title, a) => {
+  if (!a) return '';
+  const t = ABOUT_TIP[section];
+  return `<h2>About ${esc(title)}</h2><p>${esc(a.about)}</p><h2>Main topics</h2><ul>${a.topics.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><h2>${esc(t.heading)}</h2><p>${esc(a[t.field])}</p><p class="muted">${esc(ABOUT_NOTE)}</p>`;
+};
 const list = (rows) => `<ul class="seo-list">${rows.map(([href, text, note]) => `<li><a href="${esc(href)}">${esc(text)}</a>${note ? ` <span class="muted">${esc(note)}</span>` : ''}</li>`).join('')}</ul>`;
 
 // ---------- data ----------
@@ -257,7 +261,7 @@ for (const section of ['papers', 'notes']) {
     h1: section === 'papers' ? 'OU previous question papers' : 'OU notes and references',
     intro: section === 'papers' ? 'Osmania University previous year question papers as PDF. Pick your course to browse by subject and year.' : 'Osmania University notes as PDF, printed and handwritten. Pick your course.',
     faq: FAQ[section],
-    body: list(COURSES.map((c) => [`/${section}/${c.id}`, `${c.title} ${S.what}`, c.long])),
+    body: list(COURSES.filter((c) => data[`${section}:${c.id}`].length).map((c) => [`/${section}/${c.id}`, `${c.title} ${S.what}`, c.long])), // same as the React page: courses with subjects only
     priority: 0.9,
     jsonld: [crumbs([['Home', '/'], [S.title, `/${section}`]])],
   });
@@ -269,6 +273,7 @@ for (const section of ['papers', 'notes']) {
       description: `Osmania University (OU) ${c.long} ${section === 'papers' ? 'previous year question papers' : 'notes'}, subject-wise: ${groups.length} subjects${groups.length ? `, including ${groups.slice(0, 4).map((g) => g.title).join(', ')}` : ''}. Read online or download the PDF free, no sign-up.`,
       h1: `OU ${c.id === 'other' ? 'other streams' : c.title} ${S.what}`,
       intro: `Osmania University ${c.long}. ${groups.length} subjects, A to Z.`,
+      index: groups.length > 0, // a course with no subjects yet is an empty page: keep it out of Google
       body: groups.length ? list(groups.map((g) => [`/${section}/${c.id}/${g.slug}`, g.title, `${g.items.length} ${g.items.length === 1 ? (section === 'papers' ? 'paper' : 'set') : section === 'papers' ? 'papers' : 'sets'}`])) : '<p>New material is added regularly.</p>',
       priority: 0.8,
       jsonld: [crumbs([['Home', '/'], [S.title, `/${section}`], [c.title, `/${section}/${c.id}`]])],
@@ -307,16 +312,17 @@ for (const section of ['papers', 'notes']) {
         ...labs.map((l) => [l.url, `${l.title} manual`, 'lab manual']),
       ];
       const summary = subjectSummary({ section, title: g.title, courseLong: c.long, sessions, codes, files: rows.length });
-      const about = section === 'papers' ? ABOUT[`${c.id}/${g.slug}`] : null;
+      const about = ABOUT[section][`${c.id}/${g.slug}`] ?? null;
       // The React page fetches the same text, so visitors and search engines read the same words.
       if (about) {
-        for (const dir of [join(DIST, 'data', 'about', c.id), join('public', 'data', 'about', c.id)]) {
-          mkdirSync(dir, { recursive: true });
-          writeFileSync(join(dir, `${g.slug}.json`), JSON.stringify(about));
+        for (const root of [DIST, 'public']) {
+          const file = join(root, aboutPath(section, c.id, g.slug));
+          mkdirSync(dirname(file), { recursive: true });
+          writeFileSync(file, JSON.stringify(about));
         }
       }
       write(path, {
-        index: Boolean(about) || rows.length > THIN_SUBJECT_MAX, // papers pages with their own subject text are not thin, even with one paper
+        index: Boolean(about) || rows.length > THIN_SUBJECT_MAX, // subject pages with their own text are not thin, even with one file
         title: `${g.title} ${what === 'notes' ? 'Notes PDF' : `Previous Question Papers${yearSpan(sessions) ? ` ${yearSpan(sessions)}` : ''}`} | OU ${c.title}${codes.length ? ` (${codes[0]})` : ''}`,
         description:
           section === 'papers'
@@ -324,7 +330,7 @@ for (const section of ['papers', 'notes']) {
             : `${g.title} notes PDF for Osmania University (OU) ${c.long}, unit by unit. Read online or download free, no sign-up.`,
         h1: `${g.title} ${what}`,
         intro: `Osmania University ${c.long}${codes.length ? ` · subject code ${codes.join(', ')}` : ''}${sessions.length ? ` · ${sessions.length} ${sessions.length === 1 ? 'exam' : 'exams'}` : ''}.`,
-        body: `${list(rows)}${aboutHtml(g.title, about)}${paras(summary)}${also.length ? `<h2>Also for ${esc(g.title)}</h2>${list(also)}` : ''}${related.length ? `<h2>More ${esc(c.title)} subjects</h2>${list(related.map((x) => [`/${section}/${c.id}/${x.slug}`, x.title]))}` : ''}<p><a href="/${section}/${c.id}">All ${esc(c.title)} ${section === 'papers' ? 'question papers' : 'notes'}, A to Z</a></p>`,
+        body: `${list(rows)}${aboutHtml(section, g.title, about)}${paras(summary)}${also.length ? `<h2>Also for ${esc(g.title)}</h2>${list(also)}` : ''}${related.length ? `<h2>More ${esc(c.title)} subjects</h2>${list(related.map((x) => [`/${section}/${c.id}/${x.slug}`, x.title]))}` : ''}<p><a href="/${section}/${c.id}">All ${esc(c.title)} ${section === 'papers' ? 'question papers' : 'notes'}, A to Z</a></p>`,
         priority: 0.7,
         jsonld: [
           crumbs([['Home', '/'], [S.title, `/${section}`], [c.title, `/${section}/${c.id}`], [g.title, path]]),

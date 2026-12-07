@@ -9,7 +9,7 @@ import { FAQ } from '../lib/faq';
 import { driveDownload, drivePreview, folderEmbed } from '../lib/files';
 import { loadCollection } from '../lib/firestore';
 import { aboutSections, CONTACT_REASONS, COURSE_LONG, relatedSubjects, subjectSummary } from '../lib/pageText';
-import { ABOUT_NOTE, loadSubjectAbout } from '../lib/subjectAbout';
+import { ABOUT_NOTE, ABOUT_TIP, loadSubjectAbout } from '../lib/subjectAbout';
 import { neutralLabels, unitSortKey } from '../lib/fileLabel';
 import { slugify, subjects as groupSubjects } from '../lib/seo';
 import { compareItems } from '../lib/sort';
@@ -123,7 +123,7 @@ export function SubjectPage({ section }) {
     const list = loadCollection(collectionFor(section, c.id))
       .then((all) => all.filter((i) => slugify(parseName(i.name).title) === subject).sort(compareItems('newest')))
       .catch(() => []);
-    const text = section === 'papers' ? loadSubjectAbout(c.id, subject) : Promise.resolve(null);
+    const text = loadSubjectAbout(section, c.id, subject);
     Promise.all([list, text]).then(([found, a]) => {
       if (!live) return;
       setAbout(a);
@@ -163,8 +163,8 @@ export function SubjectPage({ section }) {
                   <p>{about.about}</p>
                   <h2>Main topics</h2>
                   <ul>{about.topics.map((t) => <li key={t}>{t}</li>)}</ul>
-                  <h2>How to prepare with these papers</h2>
-                  <p>{about.prep}</p>
+                  <h2>{ABOUT_TIP[section].heading}</h2>
+                  <p>{about[ABOUT_TIP[section].field]}</p>
                   <p className="muted">{ABOUT_NOTE}</p>
                 </>
               ) : null}

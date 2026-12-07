@@ -85,7 +85,7 @@ async function loadCollectionOnce(name, { raw = false } = {}) {
     ? items
     : items
         .map((x) => ({ ...x, name: typeof x.name === 'string' ? x.name.trim() : '', url: typeof x.url === 'string' ? x.url.trim() : undefined }))
-        .filter((x) => x.name && (x.url || x.fileId) && !(x.url && JUNK.test(x.url)));
+        .filter((x) => x.name && (x.url || x.fileId) && !(x.url && (JUNK.test(x.url) || !/^https?:\/\//i.test(x.url.trim()))));
   memory.set(key, clean);
   try {
     sessionStorage.setItem(key, JSON.stringify(clean));
