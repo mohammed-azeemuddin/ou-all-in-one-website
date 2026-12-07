@@ -1117,3 +1117,11 @@ a.asked-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift)
 
 /* Placeholder while the placements code downloads after moving here from another page (App.jsx). */
 .page-loading { min-height: 70vh; padding-top: 48px; }
+
+/* Placeholders while the placement index loads (Home.jsx), so the hero keeps its final size. */
+.hx-logo-ph { background: rgba(255, 255, 255, 0.12); }
+.hx-chip-ph { color: transparent; }
+.hx-chip-ph small { display: inline-block; min-width: 3.2em; }
+/* The art sits at a fixed spot instead of being centred against the text, so text that changes
+   height after load (data, the notice) can't move it. */
+@media (min-width: 961px) { .hx-art { align-self: start; margin-top: 56px; } }

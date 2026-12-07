@@ -93,6 +93,8 @@ export function LatestPapers() {
 }
 
 const SECTION_ICON = { aptitude: '🧮', reasoning: '🧩', verbal: '📝', technical: '💻' };
+// Chip labels shown while the placement index loads (the same words the loaded chips use).
+const SECTION_LABEL = { aptitude: 'Aptitude', reasoning: 'Reasoning', verbal: 'Verbal Ability', technical: 'Technical' };
 const LOGO_ORDER = ['tcs-nqt', 'infosys', 'wipro-elite-nth', 'accenture', 'cognizant-genc', 'capgemini', 'hcltech', 'deloitte', 'tech-mahindra', 'ltimindtree'];
 const TAB_KEY = 'ou-home-tab';
 
@@ -144,6 +146,8 @@ function PlacementsPanel({ idx }) {
       <p className="hx-panel-lead">Company-wise prep and {mocks || 'over 100'} timed mock tests, free.</p>
       <div className="hx-logos">
         <div className="hx-logos-track">
+          {/* Until index.json arrives, empty logo boxes hold the same space, so nothing below jumps (layout shift). */}
+          {!idx ? LOGO_ORDER.map((id) => <span key={id} className="hx-logo hx-logo-ph" aria-hidden="true" />) : null}
           {[0, 1].map((copy) =>
             companies.map((c) => (
               <Link key={`${copy}-${c.id}`} to={`/placements/companies/${c.id}`} className={`hx-logo ${copy ? 'hx-dup' : ''}`} title={`${c.name} preparation`} aria-hidden={copy ? 'true' : undefined} tabIndex={copy ? -1 : undefined}>
@@ -154,6 +158,13 @@ function PlacementsPanel({ idx }) {
         </div>
       </div>
       <div className="hx-chips">
+        {!idx
+          ? Object.keys(SECTION_ICON).map((id) => (
+              <span key={id} className="hx-chip hx-chip-ph" aria-hidden="true">
+                <span>{SECTION_ICON[id]}</span> {SECTION_LABEL[id]} <small>&nbsp;</small>
+              </span>
+            ))
+          : null}
         {(idx?.sections ?? []).map((s) => (
           <Link key={s.id} to={`/placements/${s.id}`} className="hx-chip">
             <span aria-hidden="true">{SECTION_ICON[s.id]}</span> {s.title.replace(' MCQs', '').replace('Quantitative ', '').replace('Logical ', '')} <small>{s.topics.reduce((a, t) => a + t.count, 0).toLocaleString('en-IN')}</small>
