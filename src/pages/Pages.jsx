@@ -9,6 +9,7 @@ import { FAQ } from '../lib/faq';
 import { driveDownload, drivePreview, folderEmbed } from '../lib/files';
 import { loadCollection } from '../lib/firestore';
 import { aboutSections, CONTACT_REASONS, COURSE_LONG, relatedSubjects, subjectSummary } from '../lib/pageText';
+import { ABOUT_NOTE, loadSubjectAbout } from '../lib/subjectAbout';
 import { neutralLabels, unitSortKey } from '../lib/fileLabel';
 import { slugify, subjects as groupSubjects } from '../lib/seo';
 import { compareItems } from '../lib/sort';
@@ -114,12 +115,20 @@ export function SubjectPage({ section }) {
   const c = courseById(course);
   const s = SECTIONS[section];
   const [items, setItems] = useState(null);
+  const [about, setAbout] = useState(null);
   useEffect(() => {
     if (!c) return;
     let live = true;
-    loadCollection(collectionFor(section, c.id))
-      .then((all) => live && setItems(all.filter((i) => slugify(parseName(i.name).title) === subject).sort(compareItems('newest'))))
-      .catch(() => live && setItems([]));
+    // The list and the subject text arrive together, so the page fills in once instead of twice.
+    const list = loadCollection(collectionFor(section, c.id))
+      .then((all) => all.filter((i) => slugify(parseName(i.name).title) === subject).sort(compareItems('newest')))
+      .catch(() => []);
+    const text = section === 'papers' ? loadSubjectAbout(c.id, subject) : Promise.resolve(null);
+    Promise.all([list, text]).then(([found, a]) => {
+      if (!live) return;
+      setAbout(a);
+      setItems(found);
+    });
     return () => {
       live = false;
     };
@@ -148,6 +157,17 @@ export function SubjectPage({ section }) {
           )}
           {items?.length ? (
             <div className="page-text">
+              {about ? (
+                <>
+                  <h2>About {title}</h2>
+                  <p>{about.about}</p>
+                  <h2>Main topics</h2>
+                  <ul>{about.topics.map((t) => <li key={t}>{t}</li>)}</ul>
+                  <h2>How to prepare with these papers</h2>
+                  <p>{about.prep}</p>
+                  <p className="muted">{ABOUT_NOTE}</p>
+                </>
+              ) : null}
               {subjectSummary({ section, title, courseLong: COURSE_LONG[c.id] ?? c.title, sessions, codes, files: items.length }).map((p) => <p key={p}>{p}</p>)}
             </div>
           ) : null}

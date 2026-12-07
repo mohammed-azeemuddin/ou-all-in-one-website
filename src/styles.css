@@ -362,6 +362,7 @@ aside .tg-card { margin-top: 18px; }
 .subject-index p { margin: 16px 0 0; }
 .page-text ul, .page-text ol { margin: 0 0 14px; padding-left: 22px; line-height: 1.65; }
 .page-text li { padding: 3px 0; }
+.page-text p.muted { font-size: 0.9rem; }
 .guide-list { display: grid; gap: 16px; }
 .guide-card h2 { font-size: 1.15rem; margin: 0 0 6px; }
 .guide-card p { margin: 0 0 10px; }

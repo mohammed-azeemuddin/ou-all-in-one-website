@@ -15,6 +15,7 @@ import { FAQ } from '../src/lib/faq.js';
 import { GUIDES, inline } from '../src/lib/guides.js';
 import { aboutSections, CONTACT_REASONS, matchingLabs, relatedSubjects, subjectSummary, THIN_SUBJECT_MAX } from '../src/lib/pageText.js';
 import { neutralLabels, unitSortKey } from '../src/lib/fileLabel.ts';
+import { ABOUT_NOTE } from '../src/lib/subjectAbout.js';
 import { parseName, sessionSortKey } from '../src/lib/subjects.ts';
 
 const SITE = 'https://www.ouallinone.com';
@@ -154,6 +155,10 @@ const paras = (ps) => ps.map((p) => `<p>${esc(p)}</p>`).join('');
 const guideLinks = new Set();
 const rich = (t) => inline(t).map((x) => (typeof x === 'string' ? esc(x) : (guideLinks.add(x.href), `<a href="${esc(x.href)}">${esc(x.text)}</a>`))).join('');
 const dur = (min) => (min % 60 ? `${min} minutes` : `${min / 60} hour${min === 60 ? '' : 's'}`);
+// What each papers subject covers, written per subject (content/subjects/papers-about.json, keyed course/slug).
+const ABOUT = JSON.parse(readFileSync(join('content', 'subjects', 'papers-about.json'), 'utf8'));
+const aboutHtml = (title, a) =>
+  a ? `<h2>About ${esc(title)}</h2><p>${esc(a.about)}</p><h2>Main topics</h2><ul>${a.topics.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><h2>How to prepare with these papers</h2><p>${esc(a.prep)}</p><p class="muted">${esc(ABOUT_NOTE)}</p>` : '';
 const list = (rows) => `<ul class="seo-list">${rows.map(([href, text, note]) => `<li><a href="${esc(href)}">${esc(text)}</a>${note ? ` <span class="muted">${esc(note)}</span>` : ''}</li>`).join('')}</ul>`;
 
 // ---------- data ----------
@@ -302,8 +307,16 @@ for (const section of ['papers', 'notes']) {
         ...labs.map((l) => [l.url, `${l.title} manual`, 'lab manual']),
       ];
       const summary = subjectSummary({ section, title: g.title, courseLong: c.long, sessions, codes, files: rows.length });
+      const about = section === 'papers' ? ABOUT[`${c.id}/${g.slug}`] : null;
+      // The React page fetches the same text, so visitors and search engines read the same words.
+      if (about) {
+        for (const dir of [join(DIST, 'data', 'about', c.id), join('public', 'data', 'about', c.id)]) {
+          mkdirSync(dir, { recursive: true });
+          writeFileSync(join(dir, `${g.slug}.json`), JSON.stringify(about));
+        }
+      }
       write(path, {
-        index: rows.length > THIN_SUBJECT_MAX,
+        index: Boolean(about) || rows.length > THIN_SUBJECT_MAX, // papers pages with their own subject text are not thin, even with one paper
         title: `${g.title} ${what === 'notes' ? 'Notes PDF' : `Previous Question Papers${yearSpan(sessions) ? ` ${yearSpan(sessions)}` : ''}`} | OU ${c.title}${codes.length ? ` (${codes[0]})` : ''}`,
         description:
           section === 'papers'
@@ -311,7 +324,7 @@ for (const section of ['papers', 'notes']) {
             : `${g.title} notes PDF for Osmania University (OU) ${c.long}, unit by unit. Read online or download free, no sign-up.`,
         h1: `${g.title} ${what}`,
         intro: `Osmania University ${c.long}${codes.length ? ` · subject code ${codes.join(', ')}` : ''}${sessions.length ? ` · ${sessions.length} ${sessions.length === 1 ? 'exam' : 'exams'}` : ''}.`,
-        body: `${list(rows)}${paras(summary)}${also.length ? `<h2>Also for ${esc(g.title)}</h2>${list(also)}` : ''}${related.length ? `<h2>More ${esc(c.title)} subjects</h2>${list(related.map((x) => [`/${section}/${c.id}/${x.slug}`, x.title]))}` : ''}<p><a href="/${section}/${c.id}">All ${esc(c.title)} ${section === 'papers' ? 'question papers' : 'notes'}, A to Z</a></p>`,
+        body: `${list(rows)}${aboutHtml(g.title, about)}${paras(summary)}${also.length ? `<h2>Also for ${esc(g.title)}</h2>${list(also)}` : ''}${related.length ? `<h2>More ${esc(c.title)} subjects</h2>${list(related.map((x) => [`/${section}/${c.id}/${x.slug}`, x.title]))}` : ''}<p><a href="/${section}/${c.id}">All ${esc(c.title)} ${section === 'papers' ? 'question papers' : 'notes'}, A to Z</a></p>`,
         priority: 0.7,
         jsonld: [
           crumbs([['Home', '/'], [S.title, `/${section}`], [c.title, `/${section}/${c.id}`], [g.title, path]]),
