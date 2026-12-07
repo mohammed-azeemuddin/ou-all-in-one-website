@@ -7,6 +7,7 @@ import { cloneElement, lazy, Suspense, useCallback, useEffect, useMemo, useRef, 
 import { createPortal } from 'react-dom';
 import { useParams } from 'react-router-dom';
 import { Link } from '../components/Link';
+import { logoSize } from '../lib/imageSize';
 
 import ItemList from '../components/ItemList';
 import { Empty, Faq, PageHero, Reveal, TelegramCard, useTitle } from '../components/ui';
@@ -55,7 +56,7 @@ export function CompanyLogo({ c, size = 48 }) {
   if (!c.logo || failed) return <span className="company-ico" style={{ width: size, height: size }} aria-hidden="true">{c.name.slice(0, 2).toUpperCase()}</span>;
   return (
     <span className="company-logo" style={{ width: Math.round(size * 1.9), height: size }}>
-      <img src={c.logo} alt={`${c.name} logo`} loading="lazy" onError={() => setFailed(true)} />
+      <img src={c.logo} alt={`${c.name} logo`} loading="lazy" {...logoSize(c.logo)} onError={() => setFailed(true)} />
     </span>
   );
 }
@@ -765,7 +766,7 @@ function VideoWalkthrough({ id, title }) {
           <iframe src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`} title={`${title}: video walkthrough`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
         ) : (
           <button type="button" className="video-thumb" onClick={() => setOn(true)} aria-label={`Play the ${title} video walkthrough`}>
-            <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" />
+            <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="360" />
             <span className="video-play" aria-hidden="true" />
           </button>
         )}

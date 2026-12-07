@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from '../components/Link';
+import { logoSize } from '../lib/imageSize';
 
 import { Faq, Reveal, useTitle } from '../components/ui';
 import { FAQ } from '../lib/faq';
@@ -146,7 +147,7 @@ function PlacementsPanel({ idx }) {
           {[0, 1].map((copy) =>
             companies.map((c) => (
               <Link key={`${copy}-${c.id}`} to={`/placements/companies/${c.id}`} className={`hx-logo ${copy ? 'hx-dup' : ''}`} title={`${c.name} preparation`} aria-hidden={copy ? 'true' : undefined} tabIndex={copy ? -1 : undefined}>
-                <img src={c.logo} alt={copy ? '' : c.name} loading="lazy" />
+                <img src={c.logo} alt={copy ? '' : c.name} loading="lazy" {...logoSize(c.logo)} />
               </Link>
             )),
           )}

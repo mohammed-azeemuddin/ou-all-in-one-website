@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Link, NavLink } from './Link';
+import { artSize } from '../lib/imageSize';
 
 import { APP_STORE_URL, CONTACT_EMAIL, INSTAGRAM_URL, PLAY_URL, TELEGRAM_URL } from '../lib/courses';
 
@@ -179,7 +180,7 @@ export function PageHero({ eyebrow, title, sub, children, art }) {
         </div>
         {art ? (
           <div className="page-hero-art fade-up" style={{ '--delay': '160ms' }}>
-            <img src={art} alt="" loading="lazy" decoding="async" /> {/* lazy: the art is hidden on phones, so they no longer download the big GIF */}
+            <img src={art} alt="" loading="lazy" decoding="async" {...artSize(art)} /> {/* lazy: the art is hidden on phones, so they no longer download the big GIF */}
           </div>
         ) : null}
       </div>
