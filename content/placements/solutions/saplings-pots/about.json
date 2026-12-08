@@ -1,0 +1,31 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Scan all pots for each sapling",
+      "expect": "slow",
+      "idea": [
+        "Sort the saplings from narrowest to widest. For each sapling r, look at every pot and pick the narrowest unused pot that fits, meaning r ≤ pot ≤ 2 × r. Mark it as used and add 1 to count.",
+        "Why the narrowest fitting pot? Later saplings are at least as wide, so they need pots at least as wide too. Keeping the wider pots for them never hurts.",
+        "This gives the right answer, but for every sapling it scans all M pots, which is N × M steps. With 60000 saplings and 60000 pots that is 3.6 billion checks, far too slow, so it runs out of time on the big tests.",
+        "If the pots are sorted too, the narrowest fitting pot is always just after the pots we have already passed, so we never need to scan from the start again."
+      ],
+      "time": "O(N × M)",
+      "space": "O(N + M)"
+    },
+    {
+      "key": "optimal",
+      "title": "Sort both lists and sweep",
+      "expect": "pass",
+      "idea": [
+        "Sort the saplings and the pots by width. Then go through the saplings from the narrowest, keeping a pointer j to the narrowest pot not used or skipped yet.",
+        "If pots[j] is narrower than the current sapling r, skip it for good. Every later sapling is at least as wide as r, so this pot is too narrow for all of them too.",
+        "Now pots[j] is the narrowest pot that is wide enough. If it is also at most 2 × r, put the sapling in it. Why the narrowest one? Wider pots are more useful for the wider saplings that come later, so we keep them. If even this pot is wider than 2 × r, every other pot is wider still, so this sapling cannot be potted and we move on without using the pot.",
+        "Sorting takes O(N log N + M log M). After that each sapling and each pot is looked at once, because j only moves forward.",
+        "Example: saplings 2 3 5 and pots 4 6 11. Sapling 2 takes pot 4 (4 ≤ 4). Sapling 3 takes pot 6 (6 ≤ 6). Sapling 5 sees pot 11, which is more than 10, so it is skipped. Answer 2."
+      ],
+      "time": "O(N log N + M log M)",
+      "space": "O(N + M)"
+    }
+  ]
+}

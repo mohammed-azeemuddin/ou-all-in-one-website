@@ -1,0 +1,31 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every number of buckets",
+      "expect": "slow",
+      "idea": [
+        "Leftover paint is thrown away each day, so every room can be solved on its own and the costs added up.",
+        "The most direct idea for one room of l litres: try every number of buckets k, from 0 up to just enough buckets to cover the whole room. With k buckets, the remaining max(0, l − k × S) litres are bought singly, so the cost is k × b + max(0, l − k × S) × a. Keep the smallest cost in best.",
+        "This is correct because it really does try every sensible plan. But a room can need 10^9 litres and S can be 1, so one room alone can take up to 10^9 tries. With many such rooms it runs out of time on the big tests.",
+        "Looking at the costs, only the largest few values of k can ever win, which leads to the fast idea."
+      ],
+      "time": "O(N × max(l) / S)",
+      "space": "O(N)"
+    },
+    {
+      "key": "optimal",
+      "title": "Compare just three plans per room",
+      "expect": "pass",
+      "idea": [
+        "Leftover paint is thrown away at the end of the day. So the rooms do not affect each other: find the cheapest way to buy paint for one room, do it for every room, and add the costs.",
+        "For one room that needs l litres, let q = l / S (rounded down), the number of full buckets that fit inside l. Only three plans can be the cheapest: buy all l litres singly (l × a), buy q buckets and the remaining l − q × S litres singly, or buy q + 1 buckets and no single litres.",
+        "Why only these three? If buckets are worth using at all, each bucket that fits fully is used fully, so it is best to use all q of them. After that fewer than S litres are left, and they are covered either by single litres or by one more bucket. Buying even more buckets only wastes money.",
+        "The numbers can be as large as 10^9 × 10^9, and the total adds up many rooms, so use 64-bit integers (long long in C++, long in Java).",
+        "Example: the third sample has S = 4, a = 3, b = 10. Room of 5: min(15, 10 + 3, 20) = 13. Room of 9: min(27, 20 + 3, 30) = 23. Room of 12: min(36, 30 + 0, 40) = 30. Total 13 + 23 + 30 = 66."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "List every recording one by one",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: list every valid recording, one by one, and count them. Try every note i as the first recorded note. Then count_from(last, picked) tries every next note p after last, as long as at most G notes are skipped and s[p] is a different letter from s[last].",
+        "When picked reaches M, we have one complete recording, so it counts as 1. Adding up all the branches gives the answer.",
+        "This is correct, but it walks through every recording separately. The answer itself can be a huge number (that is why we print it modulo 10^9 + 7), and the brute force needs at least one step per recording. With a long song and a large M it would run for years, so it runs out of time on the big tests."
+      ],
+      "time": "O(number of recordings), exponential",
+      "space": "O(M) for the recursion"
+    },
+    {
+      "key": "dp",
+      "title": "Add up the window for each note",
+      "expect": "pass",
+      "idea": [
+        "Many recordings share the same ending. Instead of listing them, count them. Let ways[i] be the number of ways to record j notes so that the last recorded note is note i. For j = 1, ways[i] = 1 for every i.",
+        "To go from j notes to j + 1 notes ending at i, the previous note p must be in the window from i − G − 1 to i − 1 and must have a different letter. So nxt[i] is the sum of ways[p] over that window, skipping the same letter. Repeat this M − 1 times and add up ways at the end.",
+        "This is much faster than listing recordings and passes every test here. But for every i it adds up the whole window again, up to G + 1 numbers, so it is O(M · |S| · G) work. At the full limits that is around two billion steps; the last step removes the repeated adding."
+      ],
+      "time": "O(M · |S| · G)",
+      "space": "O(|S|)"
+    },
+    {
+      "key": "optimal",
+      "title": "Slide the window, track each letter",
+      "expect": "pass",
+      "idea": [
+        "Think of the recording one note at a time. Let ways[i] be the number of ways to record j notes so that the last recorded note is note i. For j = 1 every note can be the first one, so ways[i] = 1 for all i.",
+        "To add one more note at position i, the note before it must be close enough: at most G notes skipped, so it sits somewhere from i − G − 1 to i − 1. It must also be a different letter. So the new count at i is the sum of ways[p] over that window, minus the p that have the same letter as note i.",
+        "Adding up the whole window again for every i would be slow. Instead, slide the window from left to right. Keep window, the total of ways[p] inside it, and letter[x], the part of that total that comes from letter x. When i moves right, note i − 1 comes in and note i − G − 2 drops out. Then the new count is simply window − letter[c[i]], found in O(1).",
+        "Repeat this M − 1 times, and the answer is the sum of ways over all positions, modulo 10^9 + 7.",
+        "Example: S = abca, M = 3, G = 1, so the note before i must be at i − 1 or i − 2. Start with ways = 1 1 1 1. For 2 notes: position 1 (b) gets 1 from a, position 2 (c) gets 1 + 1 from a and b, position 3 (a) gets 1 + 1 from b and c, so ways = 0 1 2 2. For 3 notes: position 2 gets 0 + 1 = 1 and position 3 gets 1 + 2 = 3, so ways = 0 0 1 3. The answer is 1 + 3 = 4."
+      ],
+      "time": "O(M · |S|)",
+      "space": "O(|S|)"
+    }
+  ]
+}

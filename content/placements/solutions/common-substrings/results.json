@@ -1,0 +1,38 @@
+{
+ "brute": {
+  "python": {
+   "passed": 11,
+   "total": 15
+  },
+  "cpp": {
+   "passed": 15,
+   "total": 15
+  },
+  "java": {
+   "passed": 15,
+   "total": 15
+  },
+  "javascript": {
+   "passed": 15,
+   "total": 15
+  }
+ },
+ "optimal": {
+  "python": {
+   "passed": 15,
+   "total": 15
+  },
+  "cpp": {
+   "passed": 15,
+   "total": 15
+  },
+  "java": {
+   "passed": 15,
+   "total": 15
+  },
+  "javascript": {
+   "passed": 15,
+   "total": 15
+  }
+ }
+}

@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every colouring in order",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: try every way to paint the street, in lexicographic order (1 1 1, then 1 1 2, then 1 1 3, ...). For each colouring, split it into blocks and check that there are exactly R blocks and each has at least 2 houses. The first colouring that passes is the smallest one, so print it and stop.",
+        "This is correct, but there are K^N colourings. Even with K = 2 and N = 30 that is over a billion, so it only works for tiny streets. It passes the small tests and runs out of time on the big ones.",
+        "It is still a good first step in an exam: it gives the right answers for small inputs, which helps you check a faster idea."
+      ],
+      "time": "O(K^N × N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "optimal",
+      "title": "Build the smallest colouring directly",
+      "expect": "pass",
+      "idea": [
+        "First decide when it is impossible. Each block needs at least 2 houses, so R blocks need at least 2R houses: if 2R > N, print -1. Neighbouring blocks must have different colours, so with only one colour you can make just one block: if R > 1 and K = 1, print -1.",
+        "Otherwise only colours 1 and 2 are ever needed. Blocks next to each other just have to differ, so alternating 1, 2, 1, 2 works, and smaller colours make the answer smaller.",
+        "To make the answer as small as possible, keep colour 1 at the front for as long as you can. Give the first block every spare house: N − 2(R − 1) houses. Every block after it gets exactly 2 houses, so colour 1 comes back as early as possible.",
+        "Example: N = 5, R = 2 gives a first block of 5 − 2 = 3 houses, then one block of 2: 1 1 1 2 2."
+      ],
+      "time": "O(N)",
+      "space": "O(N) for the output"
+    }
+  ]
+}

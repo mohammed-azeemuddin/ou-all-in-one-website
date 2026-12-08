@@ -1,0 +1,30 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every set of strips to finish",
+      "expect": "slow",
+      "idea": [
+        "One cut always gives one piece of length L, except the last cut on a strip that is an exact multiple of L, which gives two. So split the strips: exact holds m = x / L for every strip that is an exact multiple, and pool counts x / L one-piece cuts for every other strip.",
+        "The only real choice is which exact strips to finish. So try every choice, like counting in binary with chosen. For each one, finishing costs the sum of m - 1 cuts. If that fits in K, we get the sum of m pieces, and each cut left over takes one more piece from pool plus the m - 1 cuts of the strips we did not finish.",
+        "This always finds the best answer, but with E exact strips there are 2^E choices. With just 40 exact strips that is over a trillion, so it runs out of time on the big tests."
+      ],
+      "time": "O(2^E × E), E = number of exact strips",
+      "space": "O(N)"
+    },
+    {
+      "key": "optimal",
+      "title": "Finish the shortest exact strips first",
+      "expect": "pass",
+      "idea": [
+        "Count what one cut is worth. Cutting a piece of length L off a strip gives you one piece. So in general, one cut gives one piece. A strip of length x can give at most x / L pieces (rounded down).",
+        "There is one bonus. If a strip is an exact multiple of L, say m times L, then the last cut splits it into two good pieces at once. So it gives m pieces for only m - 1 cuts. A strip of exactly L gives 1 piece for 0 cuts. Strips that are not exact multiples never give this bonus.",
+        "So we want as many bonuses as possible. Each exact strip costs m - 1 cuts to finish, so finish the cheapest ones first: sort them by m and finish them while the cuts last. This is the greedy choice, because a cheaper strip earns the same one bonus for fewer cuts.",
+        "Every other possible cut gives exactly one piece. Put them all in pool: x / L cuts for each strip that is not an exact multiple, plus m - 1 for any exact strip we could not finish. The cuts left over each take one piece from pool, so the answer is total + min(cuts, pool).",
+        "Example: K = 3, L = 4, strips 8 4 6. The 4 is done with 0 cuts (1 piece). The 8 takes 1 cut for 2 pieces (2 cuts left). The 6 gives pool = 1, so one more cut adds 1 piece. Total 1 + 2 + 1 = 4."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    }
+  ]
+}

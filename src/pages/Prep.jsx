@@ -713,8 +713,11 @@ function CodingRound({ r, papers }) {
  * Problem on the left, editor on the right (each side scrolls on its own, so there is no scrolling
  * back and forth). On narrow screens the two sides become "Problem" and "Code" tabs.
  */
-function SplitPane({ problem, code }) {
+function SplitPane({ problem, solution, code }) {
   const [pane, setPane] = useState('problem');
+  const [left, setLeft] = useState('description');
+  const leftBody = useRef(null);
+  const showLeft = (tab) => { setLeft(tab); if (leftBody.current) leftBody.current.scrollTop = 0; };
   const [full, setFull] = useState(false);
   const [pct, setPct] = useState(() => { try { return Number(localStorage.getItem('oua-split-pct')) || 42; } catch { return 42; } });
   const box = useRef(null);
@@ -745,12 +748,66 @@ function SplitPane({ problem, code }) {
         <button type="button" role="tab" aria-selected={pane === 'code'} className={`chip ${pane === 'code' ? 'on' : ''}`} onClick={() => setPane('code')}>Code</button>
       </div>
       <div className="split-left lc-panel">
-        <div className="lc-strip"><span className="lc-strip-title">Description</span></div>
-        <div className="lc-body">{problem}</div>
+        {solution ? (
+          <div className="lc-strip">
+            <div className="lc-tabs" role="tablist" aria-label="Description or solution">
+              <button type="button" role="tab" aria-selected={left === 'description'} className={left === 'description' ? 'on' : ''} onClick={() => showLeft('description')}>Description</button>
+              <button type="button" role="tab" aria-selected={left === 'solution'} className={left === 'solution' ? 'on' : ''} onClick={() => showLeft('solution')}>Solution</button>
+            </div>
+          </div>
+        ) : <div className="lc-strip"><span className="lc-strip-title">Description</span></div>}
+        <div className="lc-body" ref={leftBody}>{solution && left === 'solution' ? solution : problem}</div>
       </div>
       <div className="lc-vsplit" role="separator" aria-orientation="vertical" aria-label="Drag to resize the problem and the editor" onPointerDown={drag} onDoubleClick={() => { setPct(42); try { localStorage.setItem('oua-split-pct', '42'); } catch { /* private mode */ } }} />
       <div className="split-right lc-panel">{cloneElement(code, { expanded: full, onToggleExpand: () => setFull(!full) })}</div>
     </div>
+  );
+}
+
+const SOL_LANGS = [['python', 'Python'], ['cpp', 'C++'], ['java', 'Java'], ['javascript', 'JavaScript']];
+/** Runs of 3+ numbers ("1 1 2 2") read as one number in the body font, so show them in code style. */
+const withNumberRuns = (text) => text.split(/(-?\d+(?: -?\d+){2,})/).map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
+/** How one approach did on the hidden tests, in the chosen language (from scripts/check-solutions.py). */
+function SolResult({ r }) {
+  if (!r) return null;
+  const all = r.passed === r.total;
+  return <p className={`sol-result ${all ? 'ok' : 'slow'}`}>{all ? `✓ Passes all ${r.total} test cases` : `Passes ${r.passed} of ${r.total} test cases: correct, but too slow for the bigger ones`}</p>;
+}
+/** Worked solutions from brute force to optimal: the idea in plain words, the complexity, checked code in
+ *  four languages and how each approach does on the hidden tests (hidden until asked). */
+function Solution({ ed, title, video }) {
+  const last = ed.approaches.length - 1;
+  const [ai, setAi] = useState(0);
+  const [lang, setLang] = useState('python');
+  const top = useRef(null);
+  const next = () => { setAi(ai + 1); top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const [copied, setCopied] = useState(false);
+  const ap = ed.approaches[ai];
+  const copy = () => navigator.clipboard?.writeText(ap.code[lang]).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
+  return (
+    <section className="sol" ref={top} aria-label={`${title}: solution`}>
+      <h1 className="lc-title">{title}: solution</h1>
+      <p className="muted small">From the first idea that works to the fastest one. Each step fixes what made the one before it slow.</p>
+      <div className="sol-steps" role="tablist" aria-label="Approach">
+        {ed.approaches.map((x, i) => (
+          <button key={x.key} type="button" role="tab" aria-selected={ai === i} className={`sol-step${ai === i ? ' on' : ''}`} onClick={() => setAi(i)}>
+            <span className="sol-step-n">{i + 1}</span>{x.title}{i === last ? <span className="sol-best">best</span> : null}
+          </button>
+        ))}
+      </div>
+      {ap.idea.map((para, i) => <p key={`${ap.key}-${i}`}>{withNumberRuns(para)}</p>)}
+      <p className="sol-cx"><span><b>Time:</b> {ap.time}</span><span><b>Space:</b> {ap.space}</span></p>
+      <div className="sol-bar">
+        <div className="lc-tabs sol-langs" role="tablist" aria-label="Solution language">
+          {SOL_LANGS.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={lang === id} className={lang === id ? 'on' : ''} onClick={() => setLang(id)}>{label}</button>)}
+        </div>
+        <button type="button" className="btn btn-ghost btn-small" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+      </div>
+      <pre className="code sol-code"><code>{ap.code[lang]}</code></pre>
+      <SolResult r={ap.results[lang]} />
+      {ai < last ? <button type="button" className="btn btn-small" onClick={next}>Next: {ed.approaches[ai + 1].title} →</button> : null}
+      {video ? <VideoWalkthrough id={video} title={title} /> : null}
+    </section>
   );
 }
 
@@ -791,6 +848,7 @@ export function PrepCodingProblem() {
         <div className="wrap coding-page coding-wide">
           <nav className="lc-bar" aria-label="Breadcrumb"><Link to="/placements/coding">← Coding practice</Link></nav>
           <SplitPane
+            key={data.id}
             problem={(
               <>
                 <h1 className="lc-title">{data.title}</h1>
@@ -809,6 +867,7 @@ export function PrepCodingProblem() {
                 <p className="muted small spaced-top">Written for OU All In One. Company tags are memory-based candidate reports, not official questions.</p>
               </>
             )}
+            solution={data.editorial ? <Solution key={data.id} ed={data.editorial} title={data.title} video={data.video} /> : null}
             code={<Runner problem={data} />}
           />
         </div>

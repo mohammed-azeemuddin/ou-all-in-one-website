@@ -1,0 +1,42 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every loading by recursion",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: try every way to load the ships. The function go(i, a, b) has already placed containers 0 to i - 1, with ship A carrying a and ship B carrying b. It tries container i on ship A and on ship B, and adds up the counts from both choices.",
+        "When all n containers are placed, the loading counts as 1 if a ≤ CA, b ≤ CB and |a - b| < D, otherwise 0.",
+        "This is correct, but every container doubles the work, so there are 2^N loadings. With 40 containers that is about a trillion, and N can be 100. It only finishes for tiny inputs and runs out of time on the bigger tests."
+      ],
+      "time": "O(2^N)",
+      "space": "O(N) for the recursion"
+    },
+    {
+      "key": "memo",
+      "title": "Remember answers for each (i, a)",
+      "expect": "pass",
+      "idea": [
+        "Look at the recursion again. After placing the first i containers, ship B's load is not new information: it is pre[i] - a, where pre[i] is the weight of containers 0 to i - 1. So the state is just (i, a), and go(i, a) gives the same answer every time it is called with the same pair.",
+        "So store each answer in memo[i][a] the first time it is worked out, and reuse it after that. Also stop early when a > CA or b > CB, because loads only grow and that can never be fixed later.",
+        "Now each pair (i, a) is solved once, so the work is about N × min(CA, tot) instead of 2^N, and it passes every test. It still makes many function calls and keeps a table of N × min(CA, tot) answers. The next step turns it into a simple loop over one array, which is shorter, uses less memory and runs faster."
+      ],
+      "time": "O(N × min(CA, total weight))",
+      "space": "O(N × min(CA, total weight))"
+    },
+    {
+      "key": "optimal",
+      "title": "Count ways for each ship A load",
+      "expect": "pass",
+      "idea": [
+        "Every container goes on ship A or ship B, so there are 2^N ways in total. That is far too many to try one by one when N is 100. But notice that once we know how much ship A carries, we also know ship B's load: it is tot minus that, where tot is the sum of all weights.",
+        "Loads only grow while we load, so the capacity limits only need to be checked at the very end. That means we just need to know, for every possible load a of ship A, how many ways lead to it. Store this in ways[a]. At the start nothing is loaded, so ways[0] = 1.",
+        "For each container of weight x, every way either puts x on ship B (ship A's load stays a) or on ship A (load a - x becomes a). So the new ways[a] is the old ways[a] plus the old ways[a - x]. Walking a from high to low lets us update the same array without counting a container twice. This is the classic 0/1 knapsack counting trick. We never need a above min(CA, tot).",
+        "At the end, for every a, ship B carries b = tot - a. Add ways[a] to the answer if b ≤ CB and |a - b| < D. Keep everything modulo 10^9 + 7.",
+        "Example: weights 1 2 3, CA = 4, CB = 4, D = 1. Here tot = 6, and the difference must be 0, so a = 3 and b = 3. Ship A can get {3} or {1, 2}, so the answer is 2."
+      ],
+      "time": "O(N × min(CA, total weight))",
+      "space": "O(min(CA, total weight))"
+    }
+  ]
+}

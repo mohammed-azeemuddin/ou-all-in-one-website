@@ -1,0 +1,38 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+int n;
+
+bool valid(const vector<int>& outs) {
+    // Build the tiling column by column from the chosen outs and check every rule.
+    int cov = 0, sq = 0;
+    for (int col = 0; col < n; col++) {
+        int out = outs[col];
+        if (out & cov) return false;               // that cell is already covered
+        if (out && col == n - 1) return false;     // a domino cannot stick out of the board
+        int rest = 3 & ~cov & ~out;                // cells still empty in this column
+        if (rest == 3) sq = 0;                     // both empty: one vertical domino
+        else if (rest & sq) return false;          // a square beside a square on the left
+        else sq = rest;
+        cov = out;
+    }
+    return true;
+}
+
+int main() {
+    cin >> n;
+    const long long MOD = 1000000007LL;
+    // outs[col] = rows where a horizontal domino starts in column col (0 to 3).
+    // Count up like an odometer through all 4^N choices.
+    vector<int> outs(n, 0);
+    long long ways = 0;
+    while (true) {
+        if (valid(outs)) ways = (ways + 1) % MOD;
+        int i = n - 1;
+        while (i >= 0 && outs[i] == 3) outs[i--] = 0;
+        if (i < 0) break;                          // tried every choice
+        outs[i]++;
+    }
+    cout << ways << "\n";
+    return 0;
+}

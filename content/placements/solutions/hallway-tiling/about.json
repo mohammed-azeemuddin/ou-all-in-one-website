@@ -1,0 +1,43 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Build every tile sequence",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: build every possible tile sequence, one tile at a time, and count the good ones. We remember pos, how many metres are covered, and last, what the last tile is: ONE, OK (a 3 with a 1 before it) or NEED (a 3 still waiting for a 1). START means nothing is placed yet.",
+        "From any state a 1 can go next. A 3 can go next only if it fits and the last tile is not a waiting 3. When pos reaches L, the sequence counts if it does not end with a waiting 3. A stack holds the states still to explore, so very long hallways do not break the program with deep recursion.",
+        "This is correct, but it visits every valid sequence one by one, and the number of sequences grows exponentially with L. For L = 60 there are already about 2 billion of them, so it runs out of time on the big tests."
+      ],
+      "time": "O(number of sequences), exponential in L",
+      "space": "O(L)"
+    },
+    {
+      "key": "memo",
+      "title": "Remember ways from each spot",
+      "expect": "pass",
+      "idea": [
+        "The brute force keeps meeting the same situation again and again: \"pos metres are covered and the last tile is last\". How many ways there are to finish the row from there does not depend on how we got there. So ways(pos, last) only needs to be worked out once.",
+        "ways(pos, last) puts a 1 next, which gives ways(pos + 1, ONE), and, if it fits and last is not a waiting 3, a 3, which gives ways(pos + 3, OK or NEED). At pos = L it returns 1, or 0 if the row ends with a waiting 3. Each answer is saved in memo[last][pos], so the second time we just read it.",
+        "There are only about 3L different situations, and each takes O(1) work, so this is O(L) and passes. One catch: called straight from pos = 0, the recursion would go L calls deep and could crash. So we first call ways from the far end backwards. Every call then finds its answers already saved and stays shallow.",
+        "The next step drops the recursion completely and fills a table from left to right, which is simpler and a little faster."
+      ],
+      "time": "O(L)",
+      "space": "O(L)"
+    },
+    {
+      "key": "optimal",
+      "title": "Count rows by their last tile",
+      "expect": "pass",
+      "idea": [
+        "Build the row from left to right, one tile at a time. The rule about 3-metre tiles only looks at the tile just before and just after, so we only need to remember what the last tile was.",
+        "There are three kinds of endings. one[i] counts rows of length i that end with a 1. ok[i] counts rows that end with a 3 that already has a 1 right before it, so it is happy. need[i] counts rows that end with a 3 that is still waiting for a 1 after it.",
+        "A 1 can go after anything, so one[i] = one[i − 1] + ok[i − 1] + need[i − 1]. A 3 placed after a 1 is happy, so ok[i] = one[i − 3]. A 3 placed after a happy 3, or at the very start, has no 1 before it, so it must wait: need[i] = ok[i − 3], and need[3] = 1. A 3 can never follow a waiting 3, because that waiting 3 would never get its 1.",
+        "At the end, a waiting 3 is not allowed, so the answer is one[L] + ok[L]. Take everything modulo 10^9 + 7 as you go.",
+        "Example: L = 4. one[1] = 1, one[2] = 1, one[3] = 1 and need[3] = 1. Then one[4] = 1 + 0 + 1 = 2 and ok[4] = one[1] = 1. The answer is 2 + 1 = 3: [1, 1, 1, 1], [3, 1] and [1, 3]."
+      ],
+      "time": "O(L)",
+      "space": "O(L)"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every order of folds",
+      "expect": "pass",
+      "idea": [
+        "The most direct idea: try every fold line, and for each one solve the strip that is left in the same way. best(strip) tries every k, lifts the shorter side (the left side if both are equal), adds its weight as cost, and calls best on the rest. A strip of one square costs 0. This tries every possible order of folds.",
+        "The number of fold orders grows very fast: about 3 times bigger for each extra square. A strip of 14 squares already has around 666,000 calls, and 20 squares would need tens of millions. The same strips are solved again and again from scratch.",
+        "Here N is at most 14, so this still finishes in time. But it is wasteful, and the moment N grows a little it becomes far too slow. The next step fixes that by remembering answers."
+      ],
+      "time": "O(about 3^N × N)",
+      "space": "O(N^2) for the recursion"
+    },
+    {
+      "key": "optimal",
+      "title": "Remember each folded strip",
+      "expect": "pass",
+      "idea": [
+        "There is no simple greedy rule here: the cheapest first fold is not always part of the cheapest plan. But N is at most 14, so we can simply try every fold line and let recursion explore what happens next.",
+        "After a fold, the paper is again just a row of squares, each with some weight stacked on it. So the problem after the fold is the same problem on a shorter strip. best(strip) returns the cheapest way to fold that strip down to one square. A strip of one square costs 0.",
+        "For each fold line k, split the strip into left and right. The shorter side is lifted (the left side if both are equal). The cost is the total weight of the lifted side, and each lifted square is added onto the square it lands on, mirrored around the fold. Then the answer for this choice is cost + best(rest), and we keep the smallest.",
+        "Different fold orders often lead to the very same strip of weights. Memoisation stores the answer for each strip we have already solved, so it is computed only once. The strip gets shorter with every fold, so the number of different strips stays small.",
+        "Example: weights 1 2 3. Folding after 1 lifts 1 (cost 1) and gives 3 3, which costs 3 more: total 4. Folding after 2 lifts 3 (cost 3) and gives 1 5, which costs 1 more: total 4. The answer is 4."
+      ],
+      "time": "O(S · N^2), where S is the number of different strips reached",
+      "space": "O(S · N)"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every gear at every segment",
+      "expect": "slow",
+      "idea": [
+        "Write cost(i, h): the cheapest cost of riding segments 0 to i, with segment i ridden in gear h. Riding it costs ride = |slope - h| × length. For the first segment that is all, because choosing the starting gear costs nothing.",
+        "For a later segment, the segment before was ridden in some gear g. We do not know which, so try every g: cost(i - 1, g) + s × |g - h|, and keep the smallest. The answer is the smallest cost(n - 1, h) over all gears h.",
+        "This is correct, but nothing is remembered. Every call makes G more calls, so the total is about G^N calls. Even 10 segments with 10 gears means billions of calls, so it runs out of time."
+      ],
+      "time": "O(G^N)",
+      "space": "O(N) for the recursion"
+    },
+    {
+      "key": "memo",
+      "title": "Remember each (segment, gear) answer",
+      "expect": "pass",
+      "idea": [
+        "The brute force asks for the same cost(i, h) over and over. Its answer never changes, so write it in memo the first time and read it back after that.",
+        "Now there are only N × G different states, and each one tries all G gears for the segment before. That is N × G × G steps: fast for small inputs, and a huge improvement over G^N.",
+        "With N = 150 and G = 60 that is about half a million steps, so it passes every test here. On the real limits (N = G = 2000) it would be 8 billion steps, which is why the last step is worth learning. The recursion is also N calls deep."
+      ],
+      "time": "O(N × G²)",
+      "space": "O(N × G)"
+    },
+    {
+      "key": "table",
+      "title": "Fill a table segment by segment",
+      "expect": "pass",
+      "idea": [
+        "We can fill the same answers without recursion. dp[i][h] means exactly what cost(i, h) meant. Fill row 0 first, then row 1 from row 0, and so on, because each row only needs the row before it.",
+        "For each dp[i][h], try every gear g for the segment before: dp[i - 1][g] + s × |g - h|, keep the smallest, and add the riding cost.",
+        "There is no recursion now and it passes every test here, but the work is still N × G × G steps. To go faster on bigger inputs we must stop trying every g for every h."
+      ],
+      "time": "O(N × G²)",
+      "space": "O(N × G)"
+    },
+    {
+      "key": "optimal",
+      "title": "Two sweeps over the gears",
+      "expect": "pass",
+      "idea": [
+        "Go segment by segment. Let dp[h] be the cheapest total cost of the segments done so far, if the last one was ridden in gear h. For the first segment there is no gear change, so dp[h] = |slope - h| × length.",
+        "To ride the next segment in gear h, you finish the previous one in some gear g and pay s × |g - h| to switch. Trying every g for every h works, but that is G × G steps per segment, about 8 billion in total for the biggest input, as in the table approach.",
+        "The trick: changing gear costs s per step, so moving from g to h is the same as stepping one gear at a time. Let start[h] be the cheapest way to begin the segment in gear h. Copy dp into start, then sweep up: carry the best start so far one gear higher, adding s each step, and keep whichever is smaller, carry or start[h]. That brings in every lower gear. Then sweep down the same way, which brings in every higher gear. Two sweeps of G steps replace the G × G loop.",
+        "Then add the riding cost: dp[h] = start[h] + |slope - h| × length. After the last segment the answer is the smallest dp[h]. Costs can reach about 2 × 10^11, so use 64-bit numbers.",
+        "Example: G = 5, s = 2, segments (1, 10), (5, 6), (2, 3). Ride the first in gear 1 (cost 0), switch up to gear 5 (cost 8), ride the second for 0, switch down to gear 2 (cost 6), ride the third for 0. Total 14."
+      ],
+      "time": "O(N × G)",
+      "space": "O(G)"
+    }
+  ]
+}

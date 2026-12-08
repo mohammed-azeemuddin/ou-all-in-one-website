@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Check every pair of photos",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: try every pair of different photographs with two nested loops, i and then j after i. If w[i] + w[j] ≤ L, the pair fits, and s[i] + s[j] is a candidate. Keep the largest one in best, which starts at -1 for the case where nothing fits.",
+        "This is clearly correct, because it looks at every pair. But N photographs make about N²/2 pairs. With N = 20000 that is 2 × 10^8 checks, which runs out of time in Python on the big tests (C++, Java and JavaScript are fast enough to get through it here)."
+      ],
+      "time": "O(N²)",
+      "space": "O(N)"
+    },
+    {
+      "key": "optimal",
+      "title": "Sort by width, then binary search",
+      "expect": "pass",
+      "idea": [
+        "Trying every pair of photos means about N²/2 = 2 × 10^8 checks, which is too slow. Instead, sort the photos by width, narrowest first, and for each photo find its best partner quickly.",
+        "Look at photo j in sorted order, with width wj and score sj. We only pair it with photos that come before it (narrower or equal width). Any pair is still found this way, because when we reach the wider photo of the pair, the narrower one is already behind it.",
+        "A partner fits if its width is at most L - wj. Since widths are sorted, all fitting partners sit at the front of the list. Binary search on widths gives k, how many photos have width at most L - wj. We cap k at j so photo j never pairs with itself or with a photo after it.",
+        "To get the best partner at once, keep pre[j] = the highest score among the first j + 1 photos. Then the best partner for photo j has score pre[k - 1], and pre[k - 1] + sj is a candidate answer. Keep the largest one in best, which starts at -1 for the case where no pair fits.",
+        "Example: L = 9, photos (width, score) sorted are (3, 4), (4, 6), (5, 7), (6, 10). For (5, 7) the partner width must be at most 4, so the best is 6 and the sum is 13. For (6, 10) the partner width must be at most 3, so the best is 4 and the sum is 14. The answer is 14."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    }
+  ]
+}

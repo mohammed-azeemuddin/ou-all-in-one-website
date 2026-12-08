@@ -15,7 +15,7 @@ export const LANGUAGES = [
 export const STARTERS = {
   python: 'import sys\n\ndata = sys.stdin.read().split()\n# Write your solution here and print the answer.\n',
   cpp: '#include <iostream>\n#include <vector>\n#include <string>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    // Read the input with cin and print the answer with cout.\n\n    return 0;\n}\n',
-  java: 'import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read lines with br.readLine() and print the answer with System.out.println.\n\n    }\n}\n',
+  java: 'import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read the input with sc.nextInt() and print the answer with System.out.println.\n\n    }\n}\n',
   c: '#include <stdio.h>\n\nint main(void) {\n    // Read the input with scanf and print the answer with printf.\n\n    return 0;\n}\n',
   javascript: "const input = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/);\n// Write your solution here and print the answer with console.log.\n",
 };

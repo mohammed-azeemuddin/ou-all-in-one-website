@@ -268,7 +268,29 @@ index.interviews = {
   companies: interviewCompanies.map((iv) => ({ company: iv.company, technical: iv.technical.length, hr: iv.hr.length })),
   subjects: SUBJECTS.map((s) => ({ id: s.id, title: s.title, blurb: s.blurb, count: s.qs.length, asked: s.qs.filter((q) => askedBy.has(q.id)).length })),
 };
-for (const { solution, asked, ...p } of PROBLEMS) write(`coding/${p.id}.json`, { ...p, asked: asked.map(({ company, when }) => (when ? { company, when } : { company })) });
+// Published solutions, brute force to optimal (content/placements/solutions/<id>/: about.json, one folder per
+// approach with sol.py, sol.cpp, Main.java, sol.js, and results.json from scripts/check-solutions.py).
+// Only the problem page gets them, never the timed papers.
+const SOL_DIR = 'content/placements/solutions';
+const SOL_FILES = [['python', 'sol.py'], ['cpp', 'sol.cpp'], ['java', 'Main.java'], ['javascript', 'sol.js']];
+const editorial = (id) => {
+  const d = join(SOL_DIR, id);
+  if (!existsSync(join(d, 'about.json')) || !existsSync(join(d, 'results.json'))) return undefined;
+  const about = JSON.parse(readFileSync(join(d, 'about.json'), 'utf8'));
+  const results = JSON.parse(readFileSync(join(d, 'results.json'), 'utf8'));
+  if (!about.approaches?.length) return undefined;
+  return {
+    approaches: about.approaches.map((ap) => {
+      if (!results[ap.key]) throw new Error(`solutions/${id}: run python3 scripts/check-solutions.py ${id} (no results for ${ap.key})`);
+      return {
+        key: ap.key, title: ap.title, idea: ap.idea, time: ap.time, space: ap.space, results: results[ap.key],
+        code: Object.fromEntries(SOL_FILES.map(([lang, f]) => [lang, readFileSync(join(d, ap.key, f), 'utf8').trimEnd()])),
+      };
+    }),
+  };
+};
+for (const id of existsSync(SOL_DIR) ? readdirSync(SOL_DIR) : []) if (!PROBLEMS.some((p) => p.id === id)) throw new Error(`solution folder ${id} has no problem`);
+for (const { solution, asked, ...p } of PROBLEMS) write(`coding/${p.id}.json`, { ...p, asked: asked.map(({ company, when }) => (when ? { company, when } : { company })), editorial: editorial(p.id) });
 
 // Timed coding papers (reported rounds by date, and mocks): each paper file carries its problems in full.
 const publicProblem = ({ solution, asked, ...p }) => ({ ...p, asked: asked.map(({ company, when }) => (when ? { company, when } : { company })) });

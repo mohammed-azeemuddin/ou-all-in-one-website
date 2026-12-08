@@ -1,0 +1,30 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every group of students",
+      "expect": "slow",
+      "idea": [
+        "Sort the heights h first. The most direct idea is then to try every group of students. The array chosen marks who is in the group, and we count it up like a binary odometer so that every group appears once.",
+        "For one group, the rows have no choice: each row must be taller than the one in front, so the rows are just the sorted group cut into pieces of w. The group works if its size m is a multiple of w and, at every cut, the shortest student of the new row is at least the tallest of the row in front plus g. Keep the largest m / w in best.",
+        "This is correct, but N students give 2^N groups. Even 40 students means about a trillion groups, so it only finishes for tiny inputs and runs out of time on the bigger tests."
+      ],
+      "time": "O(2^N × N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "optimal",
+      "title": "Sort, then build rows from the front",
+      "expect": "pass",
+      "idea": [
+        "First sort the heights h from shortest to tallest. Then build the rows from the front row backwards.",
+        "For the front row, pick the w shortest students. Why? What matters for the rows behind is only the tallest student of this row. Picking the w shortest makes that tallest student as short as possible, which leaves the most students tall enough for the next row.",
+        "After a row is made, every student in the next row must be at least need = (tallest of this row) + g. Move the pointer i past everyone shorter than need, since they can never be used again. Then the next row is the next w students. The same reasoning as before says these w shortest allowed students are the best choice.",
+        "Stop when fewer than w students are left. Each student is looked at once after sorting, so the loop is fast. Heights plus g can pass 2 × 10^9, so need is a 64-bit number in C++ and Java.",
+        "Example: heights 1 2 3 4 5 6, w = 2, g = 2. Front row is 1 2, so need = 2 + 2 = 4. Skip 3. Next row is 4 5, so need = 7. Only 6 is left, which is not enough. The answer is 2 rows."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    }
+  ]
+}

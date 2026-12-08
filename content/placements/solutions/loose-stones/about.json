@@ -1,0 +1,54 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try both jumps from every stone",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: write min_cost(pos), the cheapest way to get from position pos to the far bank. At the far bank (pos = N + 1) the cost is 0. Otherwise try both jumps: a jump of 1 costs X, a jump of 2 costs Y. If you land on a loose stone (a 1 in S), slip back one place. Skip a jump that goes past N + 1 or slips you back to pos itself. The answer is min_cost(0).",
+        "Each call tries both jumps and calls itself again for each one, so the number of calls roughly doubles with every step forward. For a street of N stones that is close to 2^N calls, and the same positions are solved again and again.",
+        "This gives the right answer on small inputs, but it runs out of time once N reaches a few dozen."
+      ],
+      "time": "O(2^N)",
+      "space": "O(N) for the recursion"
+    },
+    {
+      "key": "memo",
+      "title": "Remember each stone's answer",
+      "expect": "pass",
+      "idea": [
+        "The brute force is slow only because it solves the same position many times. But the answer for a position never changes: the cheapest way from pos to the bank is the same no matter how you got to pos.",
+        "So keep a notebook, memo. The first time we solve a position we write the answer in memo[pos]. Every later call for the same pos just reads it back.",
+        "Now each position is solved once, and each one tries only two jumps, so the whole thing takes O(N) work.",
+        "The recursion goes as deep as the street is long, one call per stone, so it needs a raised recursion limit in Python."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "table",
+      "title": "Fill an array from the far bank",
+      "expect": "pass",
+      "idea": [
+        "Every jump ends ahead of where it started, even after a slip. So the answer for pos only needs answers for positions after it. That means we can skip the recursion and fill the answers in an array, f, from the far bank backwards: pos = N, N - 1, ..., 0.",
+        "Start with f[N + 1] = 0. For each pos, try both jumps, apply the slip, and keep the cheapest price + f[land]. By the time we reach pos, f[land] is already filled in.",
+        "This is the same work as the memo version, O(N), but with a plain loop. No recursion means no deep call stack, which is safer for long streets."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "optimal",
+      "title": "Keep only the next two answers",
+      "expect": "pass",
+      "idea": [
+        "Look at the array version: to fill f[pos] we only read f[pos + 1] and f[pos + 2]. Everything further ahead is never read again. So we do not need the whole array.",
+        "Keep just two numbers: next1, the answer for pos + 1, and next2, the answer for pos + 2. For each pos, try both jumps, apply the slip, and add the price to next1 or next2 depending on where you land. Then slide one step left: next2 becomes next1, and next1 becomes the new best.",
+        "The far bank can always be reached: from any stone a jump of 2 moves you at least one place forward, and from stone N a jump of 1 reaches the bank. So the answer is never -1.",
+        "Example: N = 3, S = 010, X = 1, Y = 3. Jump 1 to stone 1 (cost 1). A jump of 2 to stone 3 costs 3 more (total 4). A jump of 1 to the bank costs 1 more, so the answer is 5."
+      ],
+      "time": "O(N)",
+      "space": "O(1) besides the input"
+    }
+  ]
+}

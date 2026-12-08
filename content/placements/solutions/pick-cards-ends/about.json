@@ -1,0 +1,42 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Add up every split again",
+      "expect": "slow",
+      "idea": [
+        "The order of picking does not matter. In the end you hold some cards from the right end and the rest from the left end. If right cards come from the right, then left = K - right cards come from the left: the first left cards and the last right cards.",
+        "So try every value of right from 0 to R. For each one, add up the first left cards and the last right cards one by one, and keep the best total.",
+        "This is correct, but each try adds up K cards. With K and R near 100,000 that is about 10 billion additions, which runs out of time."
+      ],
+      "time": "O(R × K)",
+      "space": "O(N)"
+    },
+    {
+      "key": "prefix",
+      "title": "Prefix sums for each split",
+      "expect": "pass",
+      "idea": [
+        "Trying every value of right from 0 to R is fine: that is at most 100,001 tries. The slow part of the brute force is adding up the same cards again for every try.",
+        "So add them up once. Build prefix sums: pre[i] is the sum of the first i cards. Then the first left cards sum to pre[left], and the last right cards sum to pre[n] - pre[n - right]. Each try now costs O(1).",
+        "Values can be negative, so start best at the smallest possible number, not at 0.",
+        "Example: cards 1 2 3 4 5 6, K = 3, R = 1. With right = 0 we take 1 + 2 + 3 = 6. With right = 1 we take 1 + 2 from the left and 6 from the right, which is 9. The answer is 9."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "optimal",
+      "title": "Swap one card at a time",
+      "expect": "pass",
+      "idea": [
+        "We can do the same thing without the prefix array. Start with all K cards from the left: total is the sum of the first K cards.",
+        "Now go from right = 0 to right = 1. The only change is that the last left card, cards[k - 1], goes back, and the last card of the row, cards[n - 1], comes in. In general, going to right cards swaps cards[k - right] out and cards[n - right] in. So one subtraction and one addition update total.",
+        "Keep the best total over right = 0 to R. Each step is O(1), and we only keep two numbers, total and best.",
+        "Example: cards 1 2 3 4 5 6, K = 3, R = 1. Start with 1 + 2 + 3 = 6. For right = 1, swap out 3 and swap in 6: total = 6 - 3 + 6 = 9. The answer is 9."
+      ],
+      "time": "O(N)",
+      "space": "O(1) besides the input"
+    }
+  ]
+}

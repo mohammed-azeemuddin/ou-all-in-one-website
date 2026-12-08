@@ -1,0 +1,31 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every choice of dominoes",
+      "expect": "slow",
+      "idea": [
+        "A tiling can be described column by column. For each column, outs[col] says which rows start a horizontal domino there (0 = none, 1 = top, 2 = bottom, 3 = both). Once these choices are known, the rest is forced: if both cells of a column are still empty they take a vertical domino, otherwise any empty cell takes a 1 × 1 square.",
+        "The most direct idea: try all 4^N lists of outs, counting up like an odometer. For each list, build the tiling from left to right and check every rule: no domino starts on a covered cell, nothing sticks out of the last column, and no square sits next to another square. Every list that passes is one tiling, so add 1 to ways.",
+        "This is correct because every tiling matches exactly one list. But 4^N grows very fast: N = 20 already means about a trillion lists. It runs out of time on all but the tiniest boards.",
+        "While checking, notice that the next column only depends on cov (what sticks into it) and sq (where the squares were in the column before). That small state is the key to the fast solution."
+      ],
+      "time": "O(4^N × N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "optimal",
+      "title": "Count by column states",
+      "expect": "pass",
+      "idea": [
+        "Fill the board one column at a time, from left to right. To place the next column correctly we only need to know two small things about what came before, so we keep a count of ways for each case: dp[cov][sq].",
+        "cov tells which cells of the current column are already covered by a horizontal domino that started in the previous column. sq tells which rows of the previous column hold a 1 × 1 square. Each is a 2-bit mask (bit 0 = top row, bit 1 = bottom row), so there are only 4 × 4 cases.",
+        "For each case, choose out, the rows where a new horizontal domino starts in this column (not on a covered cell, and never in the last column). The cells left over, rest, must be filled inside this column. If both cells are left, they take one vertical domino, because two squares there would touch. If one cell is left, it takes a square, which is allowed only if the cell to its left (in sq) is not a square. The new case is nd[out][rest].",
+        "Because each case only depends on the column just before it, we never need to remember the whole board. The answer is the total of all cases at the end with nothing sticking out, that is cov = 0. Take every sum modulo 10^9 + 7.",
+        "Example: N = 2 has 2 tilings: two vertical dominoes, or two horizontal dominoes. Mixing in squares fails, because the leftover cells would make two squares share a side. So the answer is 2, as in the sample."
+      ],
+      "time": "O(N)",
+      "space": "O(1)"
+    }
+  ]
+}

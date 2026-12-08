@@ -336,6 +336,28 @@ def b_jobs():
         if all(ch[i][1] <= ch[i + 1][0] for i in range(len(ch) - 1)): best = max(best, sum(x[2] for x in ch))
     return f'{n}\n' + '\n'.join(f'{a} {b} {c}' for a, b, c in js), best
 
+def b_street():
+    n = R.randint(1, 9); k = R.randint(1, 4); r = R.randint(1, 5)
+    for c in itertools.product(range(1, k + 1), repeat=n):
+        runs = [len(list(g)) for _, g in itertools.groupby(c)]
+        if len(runs) == r and min(runs) >= 2: return f'{n} {k} {r}', j(c)
+    return f'{n} {k} {r}', -1
+
+def b_choir():
+    n = R.randint(1, 7); w = R.randint(1, 3); g = R.randint(0, 3); h = arr(n, 1, 8)
+    best = 0
+    for a in itertools.product(range(n // w + 1), repeat=n):  # 0 = left out, k = row k
+        m = max(a)
+        rows = [[h[i] for i in range(n) if a[i] == k] for k in range(1, m + 1)]
+        if all(len(r) == w for r in rows) and all(min(rows[k + 1]) >= max(rows[k]) + g for k in range(m - 1)):
+            best = max(best, m)
+    return f'{n} {w} {g}\n{j(h)}', best
+
+def b_photos():
+    n = R.randint(2, 7); L = R.randint(1, 16); sc = arr(n, 1, 9); w = arr(n, 1, 9)
+    best = max([sc[a] + sc[b] for a in range(n) for b in range(a + 1, n) if w[a] + w[b] <= L], default=-1)
+    return f'{n} {L}\n{j(sc)}\n{j(w)}', best
+
 CHECKS = {
     'clothes-on-rope': b_clothes, 'hallway-tiling': b_hallway, 'birdsong-subsequences': b_bird, 'loose-stones': b_stones,
     'common-substrings': b_common, 'cut-the-strips': b_strips, 'pick-cards-ends': b_cards, 'bike-gears': b_gears,
@@ -345,7 +367,7 @@ CHECKS = {
     'same-digit-base': b_base, 'vacation-days': b_vacation, 'terrain-digging': b_terrain, 'mountain-array': b_mountain,
     'gym-tired': b_gym, 'heroes-villains': b_heroes,
     'date-after-days': b_date, 'stock-k-trades': b_stock, 'railway-platforms': b_platforms, 'grid-paths-blocked': b_grid,
-    'subarray-sum-k': b_subk, 'distinct-subarray-or': b_or, 'closest-multiple': b_closest, 'sort-012': b_sort012, 'weighted-jobs': b_jobs,
+    'subarray-sum-k': b_subk, 'distinct-subarray-or': b_or, 'closest-multiple': b_closest, 'sort-012': b_sort012, 'weighted-jobs': b_jobs, 'street-blocks': b_street, 'choir-rows': b_choir, 'two-photos-frame': b_photos,
 }
 bad = 0
 for pid, gen in CHECKS.items():

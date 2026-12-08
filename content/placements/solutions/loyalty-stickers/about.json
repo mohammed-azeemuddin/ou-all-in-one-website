@@ -1,0 +1,44 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every group of customers",
+      "expect": "slow",
+      "idea": [
+        "First count the customers who already have R or more stickers, and drop the ones who need more than e[i] bonus stickers. The rest go into the list need, where need holds how many bonus stickers each one still needs.",
+        "The most direct idea: try every group of customers from need. The array chosen works like a binary counter (0 0 0, 0 0 1, 0 1 0, ...), so it goes through every group exactly once. If a group costs at most B stickers in total, it is allowed, and we keep the size of the largest allowed group in most. The answer is count + most.",
+        "This is correct because it checks every possible choice. But with m helpable customers there are 2^m groups. Even m = 40 means over a trillion groups, so it only works when very few customers need help and runs out of time on the bigger tests.",
+        "Since every customer counts as 1 no matter what they cost, it is enough to help the cheapest ones first. That is the next step."
+      ],
+      "time": "O(2^m × m)",
+      "space": "O(N)"
+    },
+    {
+      "key": "scan",
+      "title": "Pick the cheapest customer repeatedly",
+      "expect": "pass",
+      "idea": [
+        "Build count and need the same way. Every helped customer adds exactly 1, whatever they cost. So to help as many as possible, always help the cheapest customer who is still waiting.",
+        "Why is this safe? If a best plan helps someone expensive while a cheaper customer is left out, swap the two. The count stays the same and fewer stickers are spent. So some best plan always uses the cheapest customers.",
+        "Here we find the cheapest one by scanning the whole need list every time, using used to skip customers already helped. When nobody is left, or the cheapest costs more than what is left of B, we stop.",
+        "The idea is right and it passes every test here, but each pick scans all m customers, so it takes up to m × m steps. With tens of thousands of customers that would be billions of checks. Sorting need once gives the same order much faster."
+      ],
+      "time": "O(N + m^2)",
+      "space": "O(N)"
+    },
+    {
+      "key": "optimal",
+      "title": "Sort the costs, help the cheapest",
+      "expect": "pass",
+      "idea": [
+        "Split the customers into three groups. If s[i] ≥ R, the customer already has enough stickers and costs nothing, so count them straight away. Otherwise the customer needs R − s[i] bonus stickers. If that is more than e[i], they can never be helped, so ignore them. The rest go into the list need.",
+        "Now we have a budget of B stickers and a list of prices, and we want to help as many people as possible. Every helped customer counts as 1, no matter how much they cost. So sort need from small to large and help the cheapest customers first, until the next one costs more than what is left of B.",
+        "Why is cheapest first always best? Suppose some best plan helps a customer who costs more than one we skipped. Swap them: the count stays the same and we spend less. So there is always a best plan that uses the cheapest customers.",
+        "R and B can be up to 10^14, which does not fit in a 32-bit int. Use 64-bit integers (long long in C++, long in Java).",
+        "Example: the first sample has R = 6, B = 5. Customer (8, 0) already has 6 or more: count 1. Customer (5, 2) needs 1, customer (1, 9) needs 5, customer (3, 1) needs 3 but may get only 1, so drop them. Sorted need is 1, 5. Spend 1 (count 2, B = 4). The next costs 5 > 4, so stop. Answer 2."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    }
+  ]
+}

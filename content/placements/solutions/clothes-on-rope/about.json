@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every group of clothes",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: try every group of clothes. The array take marks which clothes are hung, and counting take up like a binary number lists every possible group. For each group, add up the widths into total and count the clothes.",
+        "A group of count clothes fits when total + count + 1 is at most L, because count clothes need count + 1 clips. Keep the largest count that fits in best.",
+        "This is always correct, but N clothes have 2^N groups. With just 40 clothes that is about a trillion groups, so it only works for tiny inputs and runs out of time on the big tests."
+      ],
+      "time": "O(2^N × N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "optimal",
+      "title": "Hang the narrowest first",
+      "expect": "pass",
+      "idea": [
+        "Every cloth costs its own width plus one clip, the clip on its right side. On top of that there is one extra clip at the far left end. So K clothes use (sum of their widths) + K + 1 units of rope.",
+        "We only care about how many clothes we hang, not which ones. Each cloth adds the same 1 unit for its clip, so the only thing that changes the cost is the width. Swapping a wide cloth for a narrower one never hurts. That means the best choice is always the narrowest clothes.",
+        "So sort the widths from small to large. Start with used = 1 for the first clip. Go through the clothes in order: if used + w + 1 still fits in L, hang it and add w + 1 to used. As soon as one does not fit, stop, because every cloth after it is at least as wide.",
+        "Example: L = 10 and widths 2 3 5 4 6. Sorted they are 2 3 4 5 6. Start with used = 1. Width 2 makes used = 4, width 3 makes used = 8, width 4 would need 8 + 5 = 13 > 10. So the answer is 2."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    }
+  ]
+}

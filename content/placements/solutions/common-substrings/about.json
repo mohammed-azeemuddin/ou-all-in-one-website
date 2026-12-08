@@ -1,0 +1,30 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Grow from every pair of starts",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: try every start position i in A and every start position j in B. From there, grow both pieces one letter at a time while the letters keep matching. Each length we reach is one equal pair, so add 1 to total every time length grows.",
+        "This is correct: every equal pair has one start in A and one start in B, and we count it exactly once, at the length it has.",
+        "But it is slow. There are |A| × |B| start pairs, up to 4 million, and from each one we may walk far. When both strings are all the same letter, the walks add up to about 2.7 billion steps, which runs out of time."
+      ],
+      "time": "O(|A| × |B| × min(|A|, |B|))",
+      "space": "O(1)"
+    },
+    {
+      "key": "optimal",
+      "title": "Count matches by where they end",
+      "expect": "pass",
+      "idea": [
+        "Every equal pair ends somewhere: at some letter A[i] in A and some letter B[j] in B. So we count, for each pair of end positions (i, j), how many equal pairs end exactly there, and add them all up.",
+        "Suppose the longest common piece ending at A[i] and B[j] has length cur[j]. Then the pieces of length 1, 2, ..., cur[j] ending there are all equal too, and nothing longer is. So exactly cur[j] equal pairs end at (i, j).",
+        "Finding cur[j] is easy. If A[i] and B[j] are different letters, nothing ends there and cur[j] = 0. If they match, take the common piece that ended one letter earlier in both strings and add this letter: cur[j] = prev[j - 1] + 1.",
+        "We only ever look at the previous row, so we keep two rows, prev and cur, instead of a full table. The total can reach about 2.7 billion for two strings of 2000 equal letters, so store it in a 64-bit number.",
+        "Example: A = aba, B = ab. The first a matches B's a (1 pair). The b matches B's b, extending that a, so cur = 2 (pairs b and ab). The last a matches B's a again (1 pair). Total 1 + 2 + 1 = 4."
+      ],
+      "time": "O(|A| × |B|)",
+      "space": "O(|B|)"
+    }
+  ]
+}

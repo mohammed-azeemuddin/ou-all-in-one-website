@@ -1,0 +1,42 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every group of speakers",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: try every possible group of speakers. The array chosen marks who is in the group, and we count it up like a binary odometer so that every group appears once.",
+        "For each group, count the speakers (count), add their ratings (total) and count how many come from each topic (used). If count ≤ K and no topic is used more than Q times, the group is allowed, and we keep the largest total in best.",
+        "This is always correct, because it looks at every option. But N people give 2^N groups. Even 40 people means about a trillion groups, so it only finishes for tiny inputs and runs out of time on the bigger tests."
+      ],
+      "time": "O(2^N × N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "scan",
+      "title": "Pick the best allowed speaker K times",
+      "expect": "pass",
+      "idea": [
+        "Instead of trying every group, build the answer one speaker at a time. In each of the K rounds, scan everyone and pick the speaker with the highest rating who is not taken yet and whose topic is used fewer than Q times. Add the rating to total. If nobody is allowed, stop.",
+        "This greedy choice is correct: both limits only count people, so taking the best allowed speaker can never block a better total later.",
+        "It passes every test here, but every round scans all N people, so the work is N × K. With N and K both near 10^5 that is up to 10^10 steps. Sorting the ratings once gives the same order of picks without rescanning, which is the final step."
+      ],
+      "time": "O(N × K)",
+      "space": "O(N)"
+    },
+    {
+      "key": "optimal",
+      "title": "Sort by rating, then pick greedily",
+      "expect": "pass",
+      "idea": [
+        "We want the biggest total, so we would love to take the highest ratings. The only things stopping us are the two limits: at most K speakers in total, and at most Q speakers from any one topic.",
+        "So sort the speakers from highest rating to lowest and walk down the list. Keep a count in used for every topic. If the speaker's topic has been used fewer than Q times, take them: add the rating to total and increase chosen. Otherwise skip them. Stop as soon as chosen reaches K.",
+        "Why is this always the best? Both limits only count how many people we take, not who they are. So whenever we skip a high rating and take a lower one with the same effect on the counts, the total can only go down. Taking the best allowed speaker at every step can never hurt.",
+        "Ratings go up to 10^9 and we can take up to 10^5 of them, so total needs a 64-bit integer (long long in C++, long in Java).",
+        "Example: ratings 9 (topic 1), 8 (topic 1), 7 (topic 2), 5 (topic 1), 4 (topic 3) with K = 3, Q = 1. Take 9 (topic 1), skip 8 and 5 (topic 1 is full), take 7 and 4. The total is 9 + 7 + 4 = 20."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    }
+  ]
+}

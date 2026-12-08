@@ -1,0 +1,31 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Search from each top stone separately",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: try every top-row stone as the start, one at a time. For each start, run a normal breadth-first search (BFS) from that one stone, only following jumps onto a strictly lower stone of a different colour.",
+        "Each search fills dist[r][c] with the fewest jumps from that start. Look at the bottom row, and keep the smallest distance seen over all starts in best. If no start ever reaches the bottom row, best stays -1.",
+        "This is correct, but it repeats a lot of work. There are N starts and each search can visit all N × N stones, so it is about N × N × N steps. For N = 330 that is around 36 million stone visits, which is far too slow in Python and runs out of time on the big tests.",
+        "Notice that the searches from different starts walk over the same stones again and again. That is the hint for the faster idea: run just one search that starts from all the top stones together."
+      ],
+      "time": "O(N^3)",
+      "space": "O(N^2)"
+    },
+    {
+      "key": "optimal",
+      "title": "One search from the whole top row",
+      "expect": "pass",
+      "idea": [
+        "Think of each stone as a place and each allowed jump as a road between two places. Every jump counts as 1, so the fewest jumps is a shortest path, and breadth-first search (BFS) finds it.",
+        "BFS visits stones in order of distance: first all stones 0 jumps away, then 1 jump, then 2, and so on. So the first time a stone is reached, dist[r][c] is already the smallest possible number of jumps to it.",
+        "We may start on any top-row stone, so we put all of them in the queue at the start with dist 0. This is like one search from many starting points at once. From a stone we only follow a jump if the neighbour is strictly lower and has a different colour.",
+        "When the search ends, look at the bottom row. The smallest dist there is the answer. If no bottom stone was reached, print -1. Each stone enters the queue at most once, so the work is about N × N steps.",
+        "Example: in the first sample, start at the top-left stone (height 9, colour 1). Jump down to height 6, colour 2, then down to height 3, colour 1. That reaches the bottom row in 2 jumps."
+      ],
+      "time": "O(N^2)",
+      "space": "O(N^2)"
+    }
+  ]
+}

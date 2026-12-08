@@ -3056,6 +3056,123 @@ export const PROBLEMS = [
   "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n,m,H=t[0],t[1],t[2]; v=t[3:3+n]\ndef win(s):\n    heroes=m; h=H; i=s\n    while i<n:\n        if heroes==0: return False\n        if h>v[i]: h-=v[i]; i+=1\n        elif h==v[i]: heroes-=1; h=H; i+=1\n        else: heroes-=1; h=H\n    return True\nlo,hi=0,n\nwhile lo<hi:\n    mid=(lo+hi)//2\n    if win(mid): hi=mid\n    else: lo=mid+1\nprint(lo)"
  },
  {
+  "id": "street-blocks",
+  "title": "Painting the street in blocks",
+  "topic": "Greedy",
+  "level": "Easy",
+  "statement": "A street has N houses in a row and you have K colours, numbered 1 to K. A block is a longest stretch of neighbouring houses painted the same colour. Paint every house so that the street has exactly R blocks and every block has at least 2 houses. Print the colour of each house from left to right. If several colourings work, print the lexicographically smallest one (compare house by house and prefer the smaller colour). If no colouring works, print -1.",
+  "input": "One line: N K R.",
+  "output": "N colours separated by spaces, or -1.",
+  "constraints": "1 ≤ N ≤ 10^4; 1 ≤ K ≤ 10^5; 1 ≤ R ≤ 10^4.",
+  "hint": "R blocks of at least 2 houses need 2R ≤ N, and two or more blocks need at least 2 colours (neighbouring blocks must differ). For the smallest colouring only colours 1 and 2 are ever needed, alternating. Make the first block (colour 1) as long as possible, N − 2(R − 1) houses, and give every later block exactly 2 houses, so colour 1 comes back as early as it can.",
+  "samples": [
+   {
+    "in": "5 2 2",
+    "out": "1 1 1 2 2"
+   },
+   {
+    "in": "6 3 3",
+    "out": "1 1 2 2 1 1"
+   },
+   {
+    "in": "5 4 3",
+    "out": "-1"
+   },
+   {
+    "in": "7 1 1",
+    "out": "1 1 1 1 1 1 1"
+   },
+   {
+    "in": "4 1 2",
+    "out": "-1"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate reports collected after the SP/DSE coding round of 6 Dec 2026 (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 6 Dec 2026"
+   }
+  ],
+  "solution": "n,k,r=map(int,input().split())\nif 2*r>n or (r>1 and k<2): print(-1)\nelse:\n    out=[1]*(n-2*(r-1))\n    for b in range(1,r): out+=[1 if b%2==0 else 2]*2\n    print(*out)"
+ },
+ {
+  "id": "choir-rows",
+  "title": "Arranging the choir",
+  "topic": "Greedy",
+  "level": "Easy",
+  "statement": "A choir director has N students; student i has height H[i]. The students stand in rows of exactly w students each. Every student in a row must be at least g taller than the tallest student of the row in front of it. Each student can be used at most once, and students may be left out. What is the largest number of rows the director can make?",
+  "input": "First line: N w g. Second line: N heights.",
+  "output": "The largest number of rows (0 if not even one row fits).",
+  "constraints": "1 ≤ w ≤ N ≤ 10^5; 0 ≤ g ≤ 10^9; 1 ≤ H[i] ≤ 10^9.",
+  "hint": "Sort the heights. Build the rows from the front: the front row should be the w shortest students, because that makes its tallest student as short as possible and leaves the most room for the rows behind. Each next row is the w shortest students left that are at least (tallest of the last row) + g tall.",
+  "samples": [
+   {
+    "in": "6 2 2\n1 2 3 4 5 6",
+    "out": "2"
+   },
+   {
+    "in": "7 3 1\n5 5 5 6 6 6 7",
+    "out": "2"
+   },
+   {
+    "in": "5 2 10\n1 2 3 4 5",
+    "out": "1"
+   },
+   {
+    "in": "3 4 0\n1 2 3",
+    "out": "0"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate reports collected after the SP/DSE coding round of 6 Dec 2026 (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 6 Dec 2026"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n,w,g=t[0],t[1],t[2]; h=sorted(t[3:3+n])\nrows=0; i=0; need=None\nwhile True:\n    while i<n and need is not None and h[i]<need: i+=1\n    if i+w>n: break\n    rows+=1; need=h[i+w-1]+g; i+=w\nprint(rows)"
+ },
+ {
+  "id": "two-photos-frame",
+  "title": "Two photos in one frame",
+  "topic": "Sorting and searching",
+  "level": "Easy",
+  "statement": "You have N photographs of the same height; photograph i has a score S[i] and a width W[i]. A frame holds photographs side by side with a total width of at most L. Choose exactly two different photographs that fit in the frame together and print the largest total score of the two. If no two photographs fit, print -1.",
+  "input": "First line: N L. Second line: N scores. Third line: N widths.",
+  "output": "The largest total score of two photographs that fit, or -1.",
+  "constraints": "2 ≤ N ≤ 20000; 1 ≤ S[i], W[i] ≤ 10^6; 1 ≤ L ≤ 2 × 10^6.",
+  "hint": "Checking every pair is N²/2 = 2 × 10^8 pairs, too slow. Sort the photographs by width. For each photograph, its partner must be one of the narrower ones with width at most L − its width; binary search finds how far that goes, and a running best score over the sorted list (prefix maximum) gives the best partner at once.",
+  "samples": [
+   {
+    "in": "4 9\n7 10 4 6\n5 6 3 4",
+    "out": "14"
+   },
+   {
+    "in": "4 6\n7 10 4 6\n5 6 3 4",
+    "out": "-1"
+   },
+   {
+    "in": "3 4\n8 8 1\n2 2 2",
+    "out": "16"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate reports collected after the SP/DSE coding round of 6 Dec 2026 (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 6 Dec 2026"
+   }
+  ],
+  "solution": "import sys,bisect\nt=list(map(int,sys.stdin.read().split())); n,L=t[0],t[1]\np=sorted(zip(t[2+n:2+2*n],t[2:2+n])); ws=[w for w,_ in p]\npre=[]; best=-1\nfor j,(w,sc) in enumerate(p):\n    k=min(j,bisect.bisect_right(ws,L-w))\n    if k>0: best=max(best,pre[k-1]+sc)\n    pre.append(max(pre[-1],sc) if pre else sc)\nprint(best)"
+ },
+ {
   "id": "date-after-days",
   "title": "The date after N days",
   "topic": "Maths",

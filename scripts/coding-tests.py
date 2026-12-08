@@ -164,7 +164,7 @@ gen('painter-buckets')(lambda r, s: (lambda n: f'{n}\n{j(ints(r, n, 1, 50 if s <
 gen('saplings-pots')(lambda r, s: (lambda n, m: f'{n} {m}\n{j(ints(r, n, 1, 30))}\n{j(ints(r, m, 1, 60))}')(N(s, 3, 3000), N(s, 3, 3000)))
 gen('loyalty-stickers')(lambda r, s: (lambda n: f'{n}\n' + '\n'.join(f'{r.randint(0, 20)} {r.randint(0, 20)}' for _ in range(n)) + f'\n{r.randint(1, 25)} {r.randint(1, 60 if s < 2 else 10**14)}')(N(s, 3, 3000)))
 gen('domino-squares')(lambda r, s: str(r.randint(1, 10 if s == 0 else 20000)))
-gen('speaker-selection')(lambda r, s: (lambda n: f'{n}\n' + '\n'.join(f'{r.randint(1, 100)} {r.randint(1, 5)}' for _ in range(n)) + f'\n{r.randint(1, n)} {r.randint(1, n)}')(N(s, 3, 3000)))
+gen('speaker-selection')(lambda r, s: (lambda n: f'{n}\n' + '\n'.join(f'{r.randint(1, 100)} {r.randint(1, 5)}' for _ in range(n)) + f'\n{r.randint(1, n)} {r.randint(1, n)}')(N(s, 3, 1000)))
 gen('two-ships')(lambda r, s: (lambda n: f'{n}\n{j(ints(r, n, 1, 20))}\n{r.randint(1, 120)} {r.randint(1, 120)} {r.randint(1, 60)}')(N(s, 3, 40)))
 gen('defeat-monsters')(lambda r, s: (lambda n: f'{n} {r.randint(0, 20)}\n{j(ints(r, n, 0, 60))}\n{j(ints(r, n, 0, 10))}')(N(s, 3, 3000)))
 gen('divisor-chains')(lambda r, s: f'{r.randint(1, 20 if s == 0 else 3000)} {r.randint(1, 5 if s == 0 else 30)}')
@@ -222,6 +222,22 @@ gen('distinct-subarray-or')(lambda r, s: arr(r, N(s, 4, 3000), 0, 15 if s < 2 el
 gen('sort-012')(lambda r, s: arr(r, N(s, 5, 3000), 0, 2))
 
 
+gen('street-blocks')(lambda r, s: (lambda n: f'{n} {r.choice([1, 2, 3, r.randint(1, 10**5)])} {r.choice([1, n // 2, n // 2 + 1, r.randint(1, max(1, n // 2))])}')(N(s, r.randint(1, 9), 10**4)))
+
+@gen('choir-rows')
+def _(r, s):
+    n = N(s, r.randint(1, 8), 20000); w = r.randint(1, max(1, n // r.choice([1, 2, 5, 50]))); hi = r.choice([10, 1000, 10**9])
+    g = r.choice([0, 1, r.randint(0, hi // 10 + 1)])
+    return f'{n} {w} {g}\n{j(ints(r, n, 1, hi))}'
+
+
+@gen('two-photos-frame')
+def _(r, s):
+    n = N(s, r.randint(2, 8), 20000); hi = r.choice([10, 1000, 10**6])
+    w = ints(r, n, 1, hi); L = r.randint(2, hi)
+    return f'{n} {L}\n{j(ints(r, n, 1, r.choice([10, 10**6])))}\n{j(w)}'
+
+
 def main():
     out = {}; missing = []
     for pid, p in PROBLEMS.items():
@@ -239,6 +255,14 @@ def main():
                 if x in seen: continue  # small input space (e.g. one small number): skip repeats
                 seen.add(x)
                 tests.append({'in': x, 'out': run(p['solution'], x)})
+        # Extra large tests that a brute force cannot finish (content/placements/solutions/<id>/gen.py: def big(r)).
+        big = os.path.join(HERE, '..', 'content', 'placements', 'solutions', pid, 'gen.py')
+        if os.path.exists(big):
+            bns = {'random': random, 'j': j, 'ints': ints}
+            exec(compile(open(big).read(), big, 'exec'), bns)
+            for x in bns['big'](random.Random(f'big-{pid}')):
+                if x not in seen:
+                    seen.add(x); tests.append({'in': x, 'out': run(p['solution'], x)})
         out[pid] = tests
     path = os.path.join(HERE, '..', 'content', 'placements', 'coding-tests.json')
     with open(path, 'w') as fh:

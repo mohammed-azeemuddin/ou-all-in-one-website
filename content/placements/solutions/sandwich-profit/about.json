@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every pair of counts",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: try every pair of numbers. For every count of club sandwiches c and every count of plain sandwiches p, check that the bread (2p + 3c slices) and the fillings (p + 2c) are enough. If they are, the money is p * x + c * y, and we keep the largest in best.",
+        "This is clearly correct, because it looks at every possible plan. But c can go up to about B / 3 and p up to about B / 2. With B and F near 10^6 that is around 10^11 pairs, which would take hours, so it runs out of time on the big tests.",
+        "Notice that for a fixed c we try every p, even though more plain sandwiches always earn more. That is the waste the next approach removes."
+      ],
+      "time": "O(B × F)",
+      "space": "O(1)"
+    },
+    {
+      "key": "optimal",
+      "title": "Fix the clubs, fill with plain",
+      "expect": "pass",
+      "idea": [
+        "Just grabbing the sandwich that sells for more is not safe. A club sandwich may pay more, but it eats more bread and fillings, and sometimes two plain ones would earn more with the same ingredients.",
+        "The trick is that once you fix the number of club sandwiches c, the rest is easy. You have b − 3c slices and f − 2c fillings left, and the only other thing to make is plain sandwiches. More plain sandwiches always means more money, so make as many as possible: p = min((b − 3c) / 2, f − 2c), rounding down.",
+        "So try every c from 0 up to min(b / 3, f / 2), work out p * x + c * y, and keep the best. B and F are at most 10^6, so this is at most about 333,000 tries, which is fast. The money can reach about 10^12, so use 64-bit numbers in C++ and Java.",
+        "Example: b = 6, f = 4, x = 3, y = 5. With c = 0 we make 3 plain ones for 9. With c = 1 we have 3 slices and 2 fillings left, so 1 plain one: 3 + 5 = 8. With c = 2 we need 6 slices and 4 fillings, leaving nothing: 10. The best is 10."
+      ],
+      "time": "O(min(B, F))",
+      "space": "O(1)"
+    }
+  ]
+}

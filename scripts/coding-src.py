@@ -37,6 +37,7 @@ S = {
     'inf_sp_29': 'Candidate posts (r/infosys) after the SP/DSE in-person coding round, 29 Nov 2026 (shared by the site owner)',
     'inf_sp_22': 'Candidate posts after the SP/DSE coding rounds of 22 Nov 2026, incl. KLU Bachupally morning shift (shared by the site owner)',
     'inf_sp_old': 'Infosys SP & DSE Java coding practice set (shared by the site owner)',
+    'inf_sp_6dec': 'Candidate reports collected after the SP/DSE coding round of 6 Dec 2026 (shared by the site owner)',
 }
 
 P = []
@@ -730,6 +731,7 @@ add(id='buzz-number', title='Buzz number', topic='Maths', level='Easy',
 SP29 = ('infosys', 'SP / DSE · 29 Nov 2026', S['inf_sp_29'])
 SP22 = ('infosys', 'SP / DSE · 22 Nov 2026', S['inf_sp_22'])
 SPOLD = ('infosys', 'SP / DSE · earlier papers', S['inf_sp_old'])
+SP6D = ('infosys', 'SP / DSE · 6 Dec 2026', S['inf_sp_6dec'])
 
 add(id='clothes-on-rope', title='Clothes on a rope', topic='Greedy', level='Easy',
     statement='A rope is L units long and you have N clothes; cloth i is A[i] units wide. Clothes hang side by side, and each cloth needs a clip at both ends, but two neighbouring clothes share the clip between them, so K clothes need K + 1 clips. Every clip also takes 1 unit of rope. What is the largest number of clothes you can hang?',
@@ -1267,6 +1269,53 @@ while lo<hi:
     if win(mid): hi=mid
     else: lo=mid+1
 print(lo)''')
+
+add(id='street-blocks', title='Painting the street in blocks', topic='Greedy', level='Easy',
+    statement='A street has N houses in a row and you have K colours, numbered 1 to K. A block is a longest stretch of neighbouring houses painted the same colour. Paint every house so that the street has exactly R blocks and every block has at least 2 houses. Print the colour of each house from left to right. If several colourings work, print the lexicographically smallest one (compare house by house and prefer the smaller colour). If no colouring works, print -1.',
+    input='One line: N K R.', output='N colours separated by spaces, or -1.',
+    constraints='1 ≤ N ≤ 10^4; 1 ≤ K ≤ 10^5; 1 ≤ R ≤ 10^4.',
+    samples=['5 2 2', '6 3 3', '5 4 3', '7 1 1', '4 1 2'],
+    hint='R blocks of at least 2 houses need 2R ≤ N, and two or more blocks need at least 2 colours (neighbouring blocks must differ). For the smallest colouring only colours 1 and 2 are ever needed, alternating. Make the first block (colour 1) as long as possible, N − 2(R − 1) houses, and give every later block exactly 2 houses, so colour 1 comes back as early as it can.',
+    asked=[SP6D],
+    solution='''n,k,r=map(int,input().split())
+if 2*r>n or (r>1 and k<2): print(-1)
+else:
+    out=[1]*(n-2*(r-1))
+    for b in range(1,r): out+=[1 if b%2==0 else 2]*2
+    print(*out)''')
+
+add(id='choir-rows', title='Arranging the choir', topic='Greedy', level='Easy',
+    statement='A choir director has N students; student i has height H[i]. The students stand in rows of exactly w students each. Every student in a row must be at least g taller than the tallest student of the row in front of it. Each student can be used at most once, and students may be left out. What is the largest number of rows the director can make?',
+    input='First line: N w g. Second line: N heights.', output='The largest number of rows (0 if not even one row fits).',
+    constraints='1 ≤ w ≤ N ≤ 10^5; 0 ≤ g ≤ 10^9; 1 ≤ H[i] ≤ 10^9.',
+    samples=['6 2 2\n1 2 3 4 5 6', '7 3 1\n5 5 5 6 6 6 7', '5 2 10\n1 2 3 4 5', '3 4 0\n1 2 3'],
+    hint='Sort the heights. Build the rows from the front: the front row should be the w shortest students, because that makes its tallest student as short as possible and leaves the most room for the rows behind. Each next row is the w shortest students left that are at least (tallest of the last row) + g tall.',
+    asked=[SP6D],
+    solution='''import sys
+t=list(map(int,sys.stdin.read().split())); n,w,g=t[0],t[1],t[2]; h=sorted(t[3:3+n])
+rows=0; i=0; need=None
+while True:
+    while i<n and need is not None and h[i]<need: i+=1
+    if i+w>n: break
+    rows+=1; need=h[i+w-1]+g; i+=w
+print(rows)''')
+
+add(id='two-photos-frame', title='Two photos in one frame', topic='Sorting and searching', level='Easy',
+    statement='You have N photographs of the same height; photograph i has a score S[i] and a width W[i]. A frame holds photographs side by side with a total width of at most L. Choose exactly two different photographs that fit in the frame together and print the largest total score of the two. If no two photographs fit, print -1.',
+    input='First line: N L. Second line: N scores. Third line: N widths.', output='The largest total score of two photographs that fit, or -1.',
+    constraints='2 ≤ N ≤ 20000; 1 ≤ S[i], W[i] ≤ 10^6; 1 ≤ L ≤ 2 × 10^6.',
+    samples=['4 9\n7 10 4 6\n5 6 3 4', '4 6\n7 10 4 6\n5 6 3 4', '3 4\n8 8 1\n2 2 2'],
+    hint='Checking every pair is N²/2 = 2 × 10^8 pairs, too slow. Sort the photographs by width. For each photograph, its partner must be one of the narrower ones with width at most L − its width; binary search finds how far that goes, and a running best score over the sorted list (prefix maximum) gives the best partner at once.',
+    asked=[SP6D],
+    solution='''import sys,bisect
+t=list(map(int,sys.stdin.read().split())); n,L=t[0],t[1]
+p=sorted(zip(t[2+n:2+2*n],t[2:2+n])); ws=[w for w,_ in p]
+pre=[]; best=-1
+for j,(w,sc) in enumerate(p):
+    k=min(j,bisect.bisect_right(ws,L-w))
+    if k>0: best=max(best,pre[k-1]+sc)
+    pre.append(max(pre[-1],sc) if pre else sc)
+print(best)''')
 
 
 # ---------------- TCS NQT Advanced Coding practice (written for this site) ----------------
