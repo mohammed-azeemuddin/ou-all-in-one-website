@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "text",
+      "title": "Pad both numbers as text and add column by column",
+      "expect": "pass",
+      "idea": [
+        "Do it the way you add on paper. Read both numbers as text and put zeros in front of the shorter one so both have the same length. Then go from the last column to the first: add the two digits and the carry from the column before. If the result is 10 or more, a carry happens: count it and pass 1 to the next column.",
+        "Example: 451 + 349. Column 1: 1 + 9 = 10, carry. Column 2: 5 + 4 + 1 = 10, carry. Column 3: 4 + 3 + 1 = 8, no carry. The answer is 2.",
+        "This passes here. It needs extra space for the padded text, and that is the only thing the next step improves."
+      ],
+      "time": "O(D), D = number of digits",
+      "space": "O(D)"
+    },
+    {
+      "key": "digits",
+      "title": "Peel off the last digits with % 10 and / 10",
+      "expect": "pass",
+      "idea": [
+        "Keep both numbers as integers. The last digit of a is a % 10, and a / 10 (whole-number division) removes it. So in a loop: s = a % 10 + b % 10 + carry, carry = 1 if s ≥ 10 else 0, add carry to the count, then divide both by 10. Stop when both numbers become 0.",
+        "When one number runs out of digits first, a % 10 is simply 0, so no padding is needed.",
+        "It does the same D steps but needs no copies of the numbers, only a few variables. Both numbers are at most 10^18, which fits in a 64-bit integer."
+      ],
+      "time": "O(D)",
+      "space": "O(1)"
+    }
+  ]
+}

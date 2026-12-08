@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Remove 0, 1, 2, ... villains and replay the fight each time",
+      "expect": "slow",
+      "idea": [
+        "First write win(s): remove the first s villains, then simply play out the fight. The current hero has health h. If h is more than the villain's health, the villain falls and h drops by that much. If they are equal, both are out and a fresh hero (health H) comes in for the next villain. If h is less, only the hero is out and the same villain faces the next hero. If we run out of heroes while villains remain, the heroes lose.",
+        "Now try s = 0, 1, 2, ... and print the first s where win(s) is true. s = N always works (no villains left), so we always stop. Example: N = 4, M = 2, H = 10, villains 5 7 3 4. With s = 0 the first hero beats 5 (health 5), loses to 7, the second hero beats 7 (health 3), ties with 3, and nobody is left for 4. With s = 1 the heroes win, so the answer is 1.",
+        "One replay can take about N + M steps, and we may replay almost N times. With N = 10^5 that is billions of steps, so it runs out of time on the big tests."
+      ],
+      "time": "O(N × (N + M))",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "binary",
+      "title": "Binary-search how many villains to remove",
+      "expect": "pass",
+      "idea": [
+        "Key fact: if the heroes win after removing s villains, they also win after removing s + 1. Removing the front villain only takes away a fight, so the heroes can never end up worse off. The answers look like lose, lose, ..., lose, win, win, ..., win.",
+        "When the answers switch from lose to win only once, binary search finds the switch point. Keep a range lo..hi that surely holds the answer (start with 0..N). Test the middle mid: if win(mid), the answer is mid or smaller, so hi = mid; otherwise it is bigger, so lo = mid + 1. Stop when lo = hi.",
+        "The range halves every time, so we call win only about log2(N) ≈ 17 times instead of up to N times. Each call is the same replay as before. This passes every test."
+      ],
+      "time": "O((N + M) log N)",
+      "space": "O(1) extra"
+    }
+  ]
+}

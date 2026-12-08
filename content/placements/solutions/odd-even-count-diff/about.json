@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "lists",
+      "title": "Split the numbers into an odd list and an even list",
+      "expect": "pass",
+      "idea": [
+        "The most direct idea: walk through the numbers and put each one into one of two lists. A number is odd when x % 2 is not 0, otherwise it is even. At the end, print the size of the odd list minus the size of the even list.",
+        "Example: 5 9 4 8 2 3 6. The odd list is 5 9 3 (size 3) and the even list is 4 8 2 6 (size 4), so the answer is 3 − 4 = −1.",
+        "It is one pass, so it passes every test here. But it stores a copy of every number, when all we need at the end is two sizes."
+      ],
+      "time": "O(N)",
+      "space": "O(N) extra for the two lists"
+    },
+    {
+      "key": "counter",
+      "title": "Keep one running total: +1 for odd, −1 for even",
+      "expect": "pass",
+      "idea": [
+        "We never need the numbers again, only how many of each kind we saw. So keep a single number diff, starting at 0. Add 1 for every odd number and subtract 1 for every even number. At the end diff is exactly odd count minus even count.",
+        "Example: 5 9 4 8 2 3 6 gives +1 +1 −1 −1 −1 +1 −1 = −1.",
+        "Same single pass, but now the extra memory is one number instead of two lists. In C++, Java and JavaScript, check x % 2 != 0 rather than x % 2 == 1, because a negative odd number gives −1 there."
+      ],
+      "time": "O(N)",
+      "space": "O(1) extra"
+    }
+  ]
+}

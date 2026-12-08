@@ -1,0 +1,30 @@
+{
+  "approaches": [
+    {
+      "key": "scan",
+      "title": "Find the most draining exercise each round",
+      "expect": "pass",
+      "idea": [
+        "To get tired in the fewest exercises, each exercise should take away as much energy as possible. So the best plan is greedy: do the most draining exercise twice, then the next most draining one twice, and so on, until the energy reaches 0 or less.",
+        "The simplest way to follow that plan: in each round, scan the whole list for the biggest exercise you have not used yet, mark it used, and do it up to two times. Stop the moment the energy is 0 or less. If every exercise has been used twice and you are still not tired, print -1.",
+        "Example: E = 10, exercises 1 5 2. The biggest is 5: after two goes the energy is 0, so the answer is 2.",
+        "Each round scans all N exercises, so in the worst case (answer -1) this is N rounds of N steps. With the sizes in these tests it passes, but for N = 10^5 it would be 10^10 steps."
+      ],
+      "time": "O(N²) in the worst case",
+      "space": "O(N)"
+    },
+    {
+      "key": "sort",
+      "title": "Sort once, biggest exercise first",
+      "expect": "pass",
+      "idea": [
+        "The scan above finds the next biggest exercise again and again. Sorting the list from biggest to smallest gives the same order in one go.",
+        "Then walk down the sorted list, take each value off the energy twice, and count. The first time the energy reaches 0 or less, print the count. If the list runs out first, print -1.",
+        "Why greedy is right: after k exercises, the energy used is the sum of the k values you picked. The biggest possible sum of k picks (each value at most twice) is exactly the first k values of the sorted list, each written twice. So no plan can get tired sooner.",
+        "Sorting takes O(N log N) and the walk is O(N), so it handles N = 10^5 easily. Energy can go well below zero, so use 64-bit numbers in C++ and Java."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    }
+  ]
+}

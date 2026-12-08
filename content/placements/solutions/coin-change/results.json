@@ -1,0 +1,56 @@
+{
+ "brute": {
+  "python": {
+   "passed": 5,
+   "total": 11
+  },
+  "cpp": {
+   "passed": 5,
+   "total": 11
+  },
+  "java": {
+   "passed": 5,
+   "total": 11
+  },
+  "javascript": {
+   "passed": 5,
+   "total": 11
+  }
+ },
+ "memo": {
+  "python": {
+   "passed": 11,
+   "total": 11
+  },
+  "cpp": {
+   "passed": 11,
+   "total": 11
+  },
+  "java": {
+   "passed": 11,
+   "total": 11
+  },
+  "javascript": {
+   "passed": 11,
+   "total": 11
+  }
+ },
+ "table": {
+  "python": {
+   "passed": 11,
+   "total": 11
+  },
+  "cpp": {
+   "passed": 11,
+   "total": 11
+  },
+  "java": {
+   "passed": 11,
+   "total": 11
+  },
+  "javascript": {
+   "passed": 11,
+   "total": 11
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Slide each even number left past the odd numbers before it",
+      "expect": "pass",
+      "idea": [
+        "Keep a count w of how many even numbers are already at the front. Walk the array. When you meet an even number at index i, every number between w and i - 1 is odd. Shift that block of odd numbers one place right and drop the even number into index w. Then w grows by one.",
+        "Nothing ever jumps over a number of its own group, so both groups keep their original order. Example: 3 8 5 2. At 8, shift 3 right: 8 3 5 2. At 2, shift 3 5 right: 8 2 3 5.",
+        "It works inside the same array, but each even number may shift almost the whole array. With many numbers that is about N × N moves. It passes the tests here, yet it is slow for an array of 10^5 numbers."
+      ],
+      "time": "O(N²)",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "optimal",
+      "title": "Print the even numbers in order, then the odd numbers",
+      "expect": "pass",
+      "idea": [
+        "The answer is simply all the even numbers in the order they came, followed by all the odd numbers in the order they came. So make one pass that collects the even numbers and another that collects the odd numbers, and join them.",
+        "Example: 3 8 5 2 9 4 1. Evens in order: 8 2 4. Odds in order: 3 5 9 1. Answer: 8 2 4 3 5 9 1.",
+        "Each number is looked at twice at most, so the work is about 2N steps instead of N × N. It uses a second list of size N, which is fine here, and it passes every test."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    }
+  ]
+}

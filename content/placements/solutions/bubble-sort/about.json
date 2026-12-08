@@ -1,0 +1,30 @@
+{
+  "approaches": [
+    {
+      "key": "simulate",
+      "title": "Run bubble sort and count each swap",
+      "expect": "pass",
+      "idea": [
+        "Do exactly what the statement says. Walk along the list and compare each pair of neighbours. If the left one is bigger, swap them and add 1 to the swap count. One full walk is called a pass.",
+        "After the first pass the biggest number has bubbled to the end, after the second pass the second biggest is in place, and so on. So each pass can stop one place earlier. If a pass makes no swap at all, the list is already sorted and we can stop.",
+        "Example: 3 1 2. Pass 1 swaps 3 and 1 (1 3 2), then 3 and 2 (1 2 3). Pass 2 makes no swap, so we stop with 2 swaps.",
+        "In the worst case (a list in reverse order) this makes about N² / 2 comparisons. With N ≤ 1000 that is only half a million, so it passes every test here. The next step shows how to get the swap count much faster, which matters when N is large."
+      ],
+      "time": "O(N²)",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "mergesort",
+      "title": "Count out-of-order pairs during merge sort",
+      "expect": "pass",
+      "idea": [
+        "Key fact: every bubble sort swap fixes exactly one pair (i, j) with i < j and a[i] > a[j]. Such a pair is called an inversion. A swap of two neighbours never creates or fixes any other pair, and the list is sorted only when no inversion is left. So the number of swaps is simply the number of inversions.",
+        "Merge sort can count inversions while it sorts. Sort the left half and the right half, then merge them. When the next smallest number comes from the right half, it is smaller than every number still waiting in the left half, so it forms an inversion with each of them: add the count of left numbers still waiting.",
+        "Example: merging 2 5 with 1 3. Take 1 from the right while 2 and 5 wait: +2. Take 2. Take 3 while 5 waits: +1. Take 5. Total 3 inversions, and indeed bubble sort on 2 5 1 3 makes 3 swaps.",
+        "This takes N log N steps instead of N², and the sorted list comes out of the same merge sort. It passes every test here and would still be fast for N = 10^5 or more. Use 64-bit numbers for the count, since it can reach about N² / 2."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "colours",
+      "title": "Write down every pen colour, then count green-to-red pairs",
+      "expect": "pass",
+      "idea": [
+        "Do what the teacher does. First turn the list into a list of pen colours: G for an odd number, R for an even number. Then walk along the colours and count every place where a G is followed straight away by an R.",
+        "Example: 1 2 3 5 4 6 becomes G R G G R R. The pairs G R appear at positions 1–2 and 4–5, so the answer is 2. Note that R to G switches (like 2 then 3) are not counted.",
+        "This is two simple passes and passes every test here. Its only waste is the extra list of N colours."
+      ],
+      "time": "O(N)",
+      "space": "O(N) extra for the colours"
+    },
+    {
+      "key": "previous",
+      "title": "Remember only the colour of the previous number",
+      "expect": "pass",
+      "idea": [
+        "A switch only depends on two neighbours: the number before and the current one. So we do not need the whole colour list. Keep just whether the previous number was odd (green).",
+        "For each number from the second one on: if the previous one was odd and this one is even, that is a green-to-red switch, so add 1. Then this number becomes the previous one.",
+        "Same single scan, but only a couple of variables of extra memory. Use x % 2 != 0 for odd so negative numbers would also work in C++, Java and JavaScript."
+      ],
+      "time": "O(N)",
+      "space": "O(1) extra"
+    }
+  ]
+}

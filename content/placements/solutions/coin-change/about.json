@@ -1,0 +1,41 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every coin as the last coin, recursively",
+      "expect": "slow",
+      "idea": [
+        "Write fewest(x): the fewest coins that make exactly x. If x = 0 the answer is 0. Otherwise the last coin we use is one of the coin values v (with v ≤ x), and before it we must make x − v. We do not know which v is best, so try all of them: fewest(x) = 1 + the smallest fewest(x − v). If no coin fits, x cannot be made.",
+        "Example: coins 1 2 5 and amount 11. Using 5 last leaves 6, using 5 again leaves 1, and one 1 finishes it: 3 coins.",
+        "This is correct, but nothing is remembered. fewest(6) is worked out again every time we reach 6 by a different path, and the number of paths grows exponentially with the amount. It finishes the small samples and runs out of time on the bigger amounts."
+      ],
+      "time": "O(N^(amount)) in the worst case",
+      "space": "O(amount) for the recursion"
+    },
+    {
+      "key": "memo",
+      "title": "Remember the answer for each amount",
+      "expect": "pass",
+      "idea": [
+        "fewest(x) depends only on x, so its answer never changes. The first time we work it out, write it in memo[x]. After that, read it back instead of recomputing.",
+        "Now there are only amount + 1 different values of x, and each one tries the N coins once. That is amount × N steps, at most 10^4 × 100 = 10^6, so it passes every test here.",
+        "Its weakness is the recursion: making 10^4 with a coin of 1 goes 10^4 calls deep, which needs a raised recursion limit in Python and can overflow the stack in some setups. The last step removes the recursion."
+      ],
+      "time": "O(amount × N)",
+      "space": "O(amount)"
+    },
+    {
+      "key": "table",
+      "title": "Fill a table from 0 up to the amount",
+      "expect": "pass",
+      "idea": [
+        "Compute the same answers in order instead. dp[0] = 0, and every other dp[x] starts as 'cannot make' (a very large number). For x = 1, 2, ..., amount, try every coin v ≤ x: if dp[x − v] + 1 is smaller, keep it.",
+        "This works because x − v is always smaller than x, so dp[x − v] is already final when we reach x.",
+        "Example: coins 1 2 5. dp[0..11] = 0 1 1 2 2 1 2 2 3 3 2 3, so the answer for 11 is 3. With coin 2 only and amount 3, dp[3] stays 'cannot make', so print -1.",
+        "Same amount × N steps as the memo, but just two loops: no recursion, no stack limit, and it passes every test here."
+      ],
+      "time": "O(amount × N)",
+      "space": "O(amount)"
+    }
+  ]
+}

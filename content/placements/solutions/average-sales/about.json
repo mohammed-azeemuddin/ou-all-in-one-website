@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "lists",
+      "title": "Store every item, then add up the sales",
+      "expect": "pass",
+      "idea": [
+        "Read all N items into lists: names, prices and quantities. Then loop over the lists and add price × quantity for each item. The average is that total divided by N, printed with two decimal places.",
+        "Example: apple 1.0 × 5 = 5, orange 10.0 × 5 = 50, kiwi 10.0 × 2 = 20. The total is 75 and 75 ÷ 3 = 25.00.",
+        "Divide with floating-point numbers, not integers, or the decimals are lost. This passes every test. Its only waste is memory: it keeps every item even though each one is used once."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "running",
+      "title": "Keep a running total while reading",
+      "expect": "pass",
+      "idea": [
+        "Each item is needed only once, to add its price × quantity. So add it to a running total as soon as it is read, and throw the item away. The name is never needed at all.",
+        "At the end print total ÷ N with two decimals. Same answer, same speed, but only a few variables of memory instead of three lists.",
+        "One detail when printing: when the average is exactly halfway, like 0.125, Python and C++ round to the even digit (0.12). Java's BigDecimal with HALF_EVEN does the same. JavaScript's toFixed rounds halves up, so the JavaScript code rounds by hand to match."
+      ],
+      "time": "O(N)",
+      "space": "O(1)"
+    }
+  ]
+}

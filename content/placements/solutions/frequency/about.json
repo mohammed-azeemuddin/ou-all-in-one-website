@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "rescan",
+      "title": "Count each new character with a fresh scan of the word",
+      "expect": "pass",
+      "idea": [
+        "Walk through the word from the left, keeping a list of characters already printed. When you meet a character for the first time, scan the whole word again and count how many times it appears, then add it and its count to the answer. Characters seen before are skipped, so each one is printed once, in order of first appearance.",
+        "Example: 'banana'. b is new: scanning gives 1. a is new: 3. n is new: 2. The rest are repeats. Answer: b1 a3 n2.",
+        "There are at most 26 different letters, so there are at most 26 extra scans of the word. That passes every test here, but it can read the word up to 27 times."
+      ],
+      "time": "O(26 × L), L = length of the word",
+      "space": "O(26) extra"
+    },
+    {
+      "key": "counts",
+      "title": "Count every letter in one pass, then print in first-seen order",
+      "expect": "pass",
+      "idea": [
+        "Keep an array count of 26 numbers, one per letter (index = letter − 'a'). In one pass, add 1 to the letter's count, and if the count just became 1, this is the letter's first appearance: append it to an order list.",
+        "After the pass, go through the order list and print each letter with its count. The order list holds at most 26 letters, so this last part is tiny.",
+        "Example: 'level'. The order list is l e v and the counts are l = 2, e = 2, v = 1, so the answer is l2 e2 v1.",
+        "Now the word is read once, no matter how many different letters it has."
+      ],
+      "time": "O(L)",
+      "space": "O(26) extra"
+    }
+  ]
+}

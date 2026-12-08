@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Slide each hyphen to the front as soon as you meet it",
+      "expect": "pass",
+      "idea": [
+        "Walk the string from left to right. Whenever you find a hyphen at position i, shift every character before it one place to the right and put the hyphen at position 0.",
+        "Shifting keeps the other characters in the same order, they just move one place. Example: ab-c. The hyphen at index 2 goes to the front and ab slides right: -abc.",
+        "Each hyphen can cause a shift of almost the whole string, so with many hyphens the work grows like N × N. It passes the tests here, but a string of 10^5 characters full of hyphens would need billions of moves."
+      ],
+      "time": "O(N²)",
+      "space": "O(N)"
+    },
+    {
+      "key": "optimal",
+      "title": "Count the hyphens and collect the other characters in one pass",
+      "expect": "pass",
+      "idea": [
+        "The hyphens are all the same, so we only need to know how many there are. Walk the string once: for a hyphen, add 1 to a counter; for any other character, append it to a new string.",
+        "The answer is that many hyphens followed by the collected characters. They were appended in the order they appeared, so their order is kept.",
+        "Example: Move-Hyphens-to-Front has 3 hyphens and the rest is MoveHyphenstoFront, so the answer is ---MoveHyphenstoFront.",
+        "Every character is handled once, so the work is N steps."
+      ],
+      "time": "O(N)",
+      "space": "O(N) for the output"
+    }
+  ]
+}

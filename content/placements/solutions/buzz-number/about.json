@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "text",
+      "title": "Read N as text and divide by 7 digit by digit",
+      "expect": "pass",
+      "idea": [
+        "Read N as text. Its last character tells you at once whether it ends with 7. For divisibility by 7, do long division like in school: keep a remainder r, start at 0, and for each digit from the left set r = (r × 10 + digit) % 7. If r is 0 at the end, N is divisible by 7.",
+        "Example: 147. r = 1, then (10 + 4) % 7 = 0, then (0 + 7) % 7 = 0. Divisible by 7, so Buzz.",
+        "This works even for numbers far too long for any integer type, and it passes here. But N ≤ 10^18 fits in a 64-bit integer, so we can do it more simply."
+      ],
+      "time": "O(D), D = number of digits",
+      "space": "O(D) for the text"
+    },
+    {
+      "key": "modulo",
+      "title": "Check N % 10 == 7 or N % 7 == 0",
+      "expect": "pass",
+      "idea": [
+        "Read N as a 64-bit integer. It ends with 7 exactly when N % 10 == 7, and it is divisible by 7 exactly when N % 7 == 0. Print Buzz if either is true, otherwise Not Buzz.",
+        "Example: 25. 25 % 10 = 5 and 25 % 7 = 4, so Not Buzz. Note that 0 is divisible by 7 (0 % 7 = 0), so 0 is Buzz.",
+        "Two operations, no loop. Use long long in C++ and long in Java; in JavaScript numbers above 2^53 lose digits, so use BigInt."
+      ],
+      "time": "O(1)",
+      "space": "O(1)"
+    }
+  ]
+}

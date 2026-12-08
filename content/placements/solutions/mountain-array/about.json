@@ -1,0 +1,41 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try the base each element suggests and count matches",
+      "expect": "slow",
+      "idea": [
+        "In a mountain, the value at position i (counting from 0) is base + min(i, N − 1 − i), where min(i, N − 1 − i) is the distance to the nearer end. So a whole mountain is fixed by one number, its base (the value at the two ends). Element i fits a mountain exactly when its base is A[i] − min(i, N − 1 − i). Call this the base element i suggests.",
+        "If we keep a mountain with some base, the elements that already match stay and every other element is changed. Keeping at least one element unchanged is always possible, so the best base is one that some element suggests. The direct idea: for each element, take the base it suggests, count how many elements suggest the same base, and keep the largest count. The answer is N minus that count.",
+        "Example: 3 4 5 9 4 3. The distances are 0 1 2 2 1 0, so the suggested bases are 3 3 3 7 3 3. Base 3 has five votes, so only one change is needed.",
+        "This is correct, but for each of the N elements it scans all N elements, about N² steps. With N = 10^5 that is 10^10 steps, far too many. It passes the small tests and runs out of time on the big ones."
+      ],
+      "time": "O(N²)",
+      "space": "O(N)"
+    },
+    {
+      "key": "sort",
+      "title": "Sort the suggested bases and find the longest run",
+      "expect": "pass",
+      "idea": [
+        "The first step was really asking: which value appears most often in the list of suggested bases? Sorting the list puts equal values next to each other, so each value becomes one block.",
+        "After sorting, walk through once and measure each block of equal values. The longest block is the most common base, and the answer is N minus its length. For 3 3 3 7 3 3, sorting gives 3 3 3 3 3 7: a block of five 3s, so the answer is 1.",
+        "Sorting takes O(N log N), which passes easily here. The next step finds the most common value without sorting at all."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "hashmap",
+      "title": "Count the suggested bases in a hash map",
+      "expect": "pass",
+      "idea": [
+        "Instead of sorting, keep a hash map from each suggested base to how many elements suggest it. Go through the array once: work out A[i] − min(i, N − 1 − i) and add 1 to its count, keeping track of the largest count seen so far.",
+        "A hash map adds 1 to a count in about constant time, so the whole thing is one pass over the array. The answer is N minus the largest count.",
+        "This is the expected answer: it turns the question into finding the most common value, and counts it in O(N). The bases can be as low as about −10^9 − 5 × 10^4, so use 64-bit keys in C++ and Java to be safe."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    }
+  ]
+}

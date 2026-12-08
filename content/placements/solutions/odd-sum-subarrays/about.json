@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every start and extend the end with a running sum",
+      "expect": "slow",
+      "idea": [
+        "Try every start i. Move the end j from i to the right, adding a[j] to a running sum, and count the subarray whenever the sum is odd. Because we keep a running sum, each subarray costs one addition, not a fresh total.",
+        "Example: 1 3 5. From 1: sums 1 (odd), 4, 9 (odd). From 3: 3 (odd), 8. From 5: 5 (odd). Answer 4.",
+        "It is correct, but it looks at all N(N + 1)/2 subarrays. With N = 10^5 that is 5 billion, far too slow. It passes the small tests and runs out of time on the big one."
+      ],
+      "time": "O(N²)",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "parity",
+      "title": "Count odd and even prefix sums",
+      "expect": "pass",
+      "idea": [
+        "The sum of a subarray is the difference of two prefix sums: prefix(j) − prefix(i). A difference is odd exactly when one of the two is odd and the other is even. The actual values do not matter, only whether they are odd or even.",
+        "So walk through the array keeping the running sum s, and count how many earlier prefix sums were odd and how many were even. Start with even = 1 for the empty prefix (sum 0). If s is odd, every earlier even prefix gives an odd subarray ending here, so add even. If s is even, add odd. Then increase the counter for s.",
+        "Example: 1 3 5. Prefix sums 1, 4, 9 are odd, even, odd. At 1: add even (1). At 4: add odd (1). At 9: add even (2). Total 4.",
+        "One pass with two counters, so N = 10^5 is instant. The answer can reach about 2.5 × 10^9, so use 64-bit numbers. Careful with negative numbers: in C++, Java and JavaScript, -3 % 2 is -1, so test s % 2 != 0 rather than s % 2 == 1."
+      ],
+      "time": "O(N)",
+      "space": "O(1) extra"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+ "brute": {
+  "python": {
+   "passed": 8,
+   "total": 10
+  },
+  "cpp": {
+   "passed": 10,
+   "total": 10
+  },
+  "java": {
+   "passed": 8,
+   "total": 10
+  },
+  "javascript": {
+   "passed": 8,
+   "total": 10
+  }
+ },
+ "grow": {
+  "python": {
+   "passed": 10,
+   "total": 10
+  },
+  "cpp": {
+   "passed": 10,
+   "total": 10
+  },
+  "java": {
+   "passed": 10,
+   "total": 10
+  },
+  "javascript": {
+   "passed": 10,
+   "total": 10
+  }
+ },
+ "window": {
+  "python": {
+   "passed": 10,
+   "total": 10
+  },
+  "cpp": {
+   "passed": 10,
+   "total": 10
+  },
+  "java": {
+   "passed": 10,
+   "total": 10
+  },
+  "javascript": {
+   "passed": 10,
+   "total": 10
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Start a run at every position and extend it",
+      "expect": "pass",
+      "idea": [
+        "The direct idea: try every starting position i. From there, keep stepping right while each element is strictly smaller than the one before it, and measure how long the run gets. The answer is the longest run found from any start.",
+        "Example: 9 7 4 6 5 3 1 2. From 9 the run is 9 7 4 (length 3). From 6 it is 6 5 3 1 (length 4). No start does better, so the answer is 4.",
+        "It passes here, but runs are measured again and again: starting at 9, then at 7, then at 4 all walk over the same stretch. If the whole array is decreasing, start i walks N − i steps, about N²/2 in total, which is 5 billion for N = 10^5."
+      ],
+      "time": "O(N²) worst case",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "optimal",
+      "title": "Grow or restart the current run in one pass",
+      "expect": "pass",
+      "idea": [
+        "Walk left to right once, keeping cur, the length of the decreasing run that ends at the current element. If a[i] < a[i − 1], the run continues, so cur goes up by 1. Otherwise the run is broken and a new one starts here, so cur goes back to 1. Keep the largest cur seen.",
+        "Example: 9 7 4 6 5 3 1 2 gives cur = 1, 2, 3, 1, 2, 3, 4, 1. The largest is 4.",
+        "Each element is looked at once, so it is O(N) even when the whole array is one long decreasing run. Note that equal neighbours break the run, because the drop must be strict."
+      ],
+      "time": "O(N)",
+      "space": "O(1) extra"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "step",
+      "title": "Move each character forward one place, K times",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: for each letter or digit, move it forward one place at a time, K times. A letter after z goes back to a (and Z to A), and a digit after 9 goes back to 0. Any other character is copied as it is.",
+        "Example with K = 3: O → P → Q → R, 2 → 3 → 4 → 5, and ! stays !. So OU2026 rocks! becomes RX5359 urfnv!.",
+        "This is correct, but each character costs K steps, so the total is N × K. K can be as large as 10^9, which means billions of steps for even one character. It works for small K and runs out of time on the tests with a huge K."
+      ],
+      "time": "O(N × K)",
+      "space": "O(N)"
+    },
+    {
+      "key": "modulo",
+      "title": "Jump straight there with K mod 26 and K mod 10",
+      "expect": "pass",
+      "idea": [
+        "Moving a letter forward 26 places brings it back to itself, so only K mod 26 matters for letters. In the same way only K mod 10 matters for digits. Instead of walking, jump straight to the answer.",
+        "For a lower-case letter, its position is p = ch − 'a' (0 for a, 25 for z). The new letter is at (p + K) mod 26. Upper-case letters work the same way with 'A', and digits use (d + K) mod 10.",
+        "Example: K = 27 and the message zZ9. 27 mod 26 = 1, so z → a and Z → A; 27 mod 10 = 7, so 9 → 6. The answer is aA6.",
+        "Each character now takes a constant amount of work, so the whole message is done in one pass however large K is. In C++ and Java, take K mod 26 first so that p + K never overflows."
+      ],
+      "time": "O(N)",
+      "space": "O(N) for the output"
+    }
+  ]
+}

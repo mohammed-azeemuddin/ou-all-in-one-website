@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "prefix",
+      "title": "Add up the first k houses again for every k",
+      "expect": "pass",
+      "idea": [
+        "The rats need need = R × U units in total. The direct idea: try k = 1, 2, 3, ... houses. For each k, add up the food in the first k houses from scratch. The first k whose total reaches need is the answer. If even k = N is not enough, print 0.",
+        "Example: R = 7, U = 2, so need = 14. Food 2 8 3 5 7 4 1 2. k = 1 gives 2, k = 2 gives 10, k = 3 gives 13, k = 4 gives 18, which reaches 14. The answer is 4.",
+        "It passes here, but each k re-adds all the houses before it, so in the worst case (not enough food at all) the work is 1 + 2 + ... + N, about N²/2 additions."
+      ],
+      "time": "O(N²) worst case",
+      "space": "O(N)"
+    },
+    {
+      "key": "running",
+      "title": "Keep a running total and stop when it is enough",
+      "expect": "pass",
+      "idea": [
+        "The total for k houses is just the total for k − 1 houses plus house k. So keep one running total: add each house's food as you go, and stop at the first house where the total reaches R × U. Its position (counting from 1) is the answer.",
+        "If the loop ends without reaching the need, all houses together are not enough, so print 0.",
+        "Each house is added once, so this is at most N steps. Use 64-bit numbers for R × U and the total, because they can grow large."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    }
+  ]
+}

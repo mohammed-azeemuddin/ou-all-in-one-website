@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every group of at most N/2 numbers",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: go through the numbers one by one and, for each, either skip it or take it (if we have taken fewer than N/2 so far). Carry the XOR of the numbers taken. When every number has been decided, the XOR is one candidate; keep the largest.",
+        "This is correct, because it looks at every allowed group. But there are close to 2^N groups. With N = 40 that is already about 5 × 10^11, so it runs out of time on everything except the smallest tests."
+      ],
+      "time": "O(2^N)",
+      "space": "O(N) for the recursion"
+    },
+    {
+      "key": "optimal",
+      "title": "Fewest numbers for every XOR value (knapsack)",
+      "expect": "pass",
+      "idea": [
+        "The values are below 2^14 = 16384, and the XOR of such numbers is also below 16384. So there are only 16384 possible results. For each result v keep fewest[v] = the fewest numbers that XOR to v. At the start only fewest[0] = 0 (choose nothing); everything else is 'not possible yet'.",
+        "Add the numbers one at a time, like a 0/1 knapsack. For a new number x, any result v we could make before becomes v XOR x with one more number: fewest[v XOR x] = min(fewest[v XOR x], old fewest[v] + 1). Build the new row from a copy of the old one, so x is used only once.",
+        "At the end the answer is the largest v with fewest[v] ≤ N/2. Example: 2 4 6 8 with N/2 = 2: 6 XOR 8 = 14 uses 2 numbers, and nothing bigger is possible, so the answer is 14.",
+        "This is N × 16384 steps, about 2 × 10^6 for N = 120, instead of 2^N, so it passes every test. Sizing the table to the largest value (the next power of two) makes the small tests even faster."
+      ],
+      "time": "O(N × 2^14)",
+      "space": "O(2^14)"
+    }
+  ]
+}

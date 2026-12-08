@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "each-rule",
+      "title": "Check each rule with its own loop",
+      "expect": "pass",
+      "idea": [
+        "Write one small check per rule, exactly as the statement lists them: the length is at least 8; a loop that looks for a capital letter; a loop that looks for a digit; a loop that makes sure there is no space and no slash; and a look at the first character to make sure it is not a digit. The password is Valid only if every check passes.",
+        "Example: 1Password is long enough, has a capital P and has a digit, but it starts with the digit 1, so it is Invalid. Ouall1nOne passes every rule, so it is Valid.",
+        "This is easy to read and to get right, and with at most 100 characters it passes easily. Its only weakness is that it walks over the password several times, once per rule."
+      ],
+      "time": "O(L), about 3 passes over the password",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "one-pass",
+      "title": "Set a flag for every rule in one pass",
+      "expect": "pass",
+      "idea": [
+        "All the loops above look at the same characters, so do them together. Keep three flags: hasUpper, hasDigit and hasBad (a space or a slash). Read the password once, and for each character set whichever flags apply.",
+        "After the loop, the password is Valid when its length is at least 8, hasUpper and hasDigit are true, hasBad is false, and the first character is not a digit.",
+        "The answer is the same, but each character is read only once. For long inputs this saves the repeated passes, and it is the version most interviewers expect."
+      ],
+      "time": "O(L)",
+      "space": "O(1) extra"
+    }
+  ]
+}

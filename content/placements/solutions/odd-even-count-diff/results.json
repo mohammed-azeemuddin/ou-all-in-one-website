@@ -1,0 +1,38 @@
+{
+ "lists": {
+  "python": {
+   "passed": 10,
+   "total": 10
+  },
+  "cpp": {
+   "passed": 10,
+   "total": 10
+  },
+  "java": {
+   "passed": 10,
+   "total": 10
+  },
+  "javascript": {
+   "passed": 10,
+   "total": 10
+  }
+ },
+ "counter": {
+  "python": {
+   "passed": 10,
+   "total": 10
+  },
+  "cpp": {
+   "passed": 10,
+   "total": 10
+  },
+  "java": {
+   "passed": 10,
+   "total": 10
+  },
+  "javascript": {
+   "passed": 10,
+   "total": 10
+  }
+ }
+}

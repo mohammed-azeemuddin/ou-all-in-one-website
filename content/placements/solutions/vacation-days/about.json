@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "pairs",
+      "title": "Try every pair of appointments as the two ends",
+      "expect": "slow",
+      "idea": [
+        "Sort the appointment days, and add day 0 and day N + 1 as walls at the two ends. Any run of days without appointments sits between two of these days that you keep. Everything strictly between them must be cancelled.",
+        "So the most direct idea is to try every pair of positions i < j in the sorted list. Between them are j − i − 1 appointments. If that is at most K, you can cancel them all, and the run is p[j] − p[i] − 1 days long. Keep the largest.",
+        "Example: N = 10, K = 1, days 3 6 8. With walls the list is 0 3 6 8 11. The pair 3 and 8 has one appointment (6) between them, so cancelling it clears days 4 to 7: 8 − 3 − 1 = 4 days. That is the answer.",
+        "This is correct, but there are about M² / 2 pairs. With M = 10^5 that is 5 × 10^9 pairs, far too many. It passes the small tests and runs out of time on the big ones."
+      ],
+      "time": "O(M²)",
+      "space": "O(M)"
+    },
+    {
+      "key": "window",
+      "title": "Cancel K neighbouring appointments and slide along",
+      "expect": "pass",
+      "idea": [
+        "Look again at the pairs from the first step. For a fixed left end i, moving the right end further only makes the run longer, so the best partner is the farthest one allowed: exactly K appointments in between, which is j = i + K + 1. Cancelling fewer than K never helps.",
+        "So after sorting and adding the walls 0 and N + 1, the answer is the largest p[i + K + 1] − p[i] − 1 over every i. This is like sliding a window that always covers K appointments across the sorted list.",
+        "If K ≥ M, every appointment can go and the answer is simply N. Sorting takes O(M log M) and the slide takes one pass, so this passes easily."
+      ],
+      "time": "O(M log M)",
+      "space": "O(M)"
+    }
+  ]
+}

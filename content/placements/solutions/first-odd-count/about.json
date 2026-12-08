@@ -1,0 +1,30 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Count each balloon's colour by scanning the whole list",
+      "expect": "pass",
+      "idea": [
+        "Walk the list from the start. For each balloon, scan the whole list and count how many balloons have its colour. The first balloon whose colour count is odd gives the answer. If no balloon has an odd count, print All are even.",
+        "Why does this give the colour with the earliest first appearance? If a colour has an odd count, we notice it at its very first balloon. Any colour that appears earlier with an odd count would have been noticed even earlier.",
+        "Example: red blue red green blue blue. red appears 2 times, blue 3 times, so the answer is blue.",
+        "Each balloon scans all N balloons, so the work is N × N. It passes the tests here, but with N = 10^5 that is 10^10 steps, and most of it recounts colours we have already counted."
+      ],
+      "time": "O(N²)",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "optimal",
+      "title": "Count every colour once in a hash map, then walk the list in order",
+      "expect": "pass",
+      "idea": [
+        "First pass: go through the list and keep a hash map (a dictionary) from colour to count. Each balloon adds one to its colour, which takes about the same time no matter how big the map is.",
+        "Second pass: walk the list again in the original order and look up each colour's count. The first colour with an odd count is the answer, for the same reason as before. If none is odd, print All are even.",
+        "Example: red blue red green blue blue gives red 2, blue 3, green 1. Walking in order: red is even, blue is odd, so print blue. green is also odd, but blue appeared first.",
+        "Two passes over the list, so about 2N steps instead of N × N. It passes every test."
+      ],
+      "time": "O(N)",
+      "space": "O(number of colours)"
+    }
+  ]
+}

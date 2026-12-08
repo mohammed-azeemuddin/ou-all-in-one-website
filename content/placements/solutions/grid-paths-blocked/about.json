@@ -1,0 +1,53 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Count paths back from each cell by recursion",
+      "expect": "slow",
+      "idea": [
+        "Think about the last step of a path into cell (r, c). It came from the cell above (r - 1, c), the cell to the left (r, c - 1), or the cell diagonally up-left (r - 1, c - 1). So ways(r, c) = ways(r - 1, c) + ways(r, c - 1) + ways(r - 1, c - 1).",
+        "The base cases: a blocked cell or a cell outside the grid has 0 ways, and the start cell (0, 0) has 1 way if it is not blocked. The answer is ways(R - 1, C - 1), taken modulo 10^9 + 7 at every addition so the numbers stay small.",
+        "Example: a 2 × 2 grid with no blocks. The bottom-right cell is reached from the right-top cell (1 way), the left-bottom cell (1 way) and the start diagonally (1 way), so 3 paths.",
+        "This is correct, but every call makes 3 more calls and nothing is remembered. The number of calls grows about like 3^(R + C), so even a 20 × 20 grid is far too slow."
+      ],
+      "time": "O(3^(R + C))",
+      "space": "O(R + C) for the recursion"
+    },
+    {
+      "key": "memo",
+      "title": "Remember the answer for each cell",
+      "expect": "pass",
+      "idea": [
+        "The recursion asks for the same cell many times. For example ways(1, 1) is needed by (2, 1), (1, 2) and (2, 2). The answer for a cell never changes, so store it in memo the first time and reuse it.",
+        "Now each of the R × C cells is worked out once, with 3 additions each. That is about 3 × R × C steps instead of exponential, and it passes every test here.",
+        "It still keeps an R × C table and goes up to R + C calls deep in recursion. The next steps remove the recursion and then most of the memory."
+      ],
+      "time": "O(R × C)",
+      "space": "O(R × C)"
+    },
+    {
+      "key": "table",
+      "title": "Fill a table row by row from the top-left",
+      "expect": "pass",
+      "idea": [
+        "Each cell only needs the cells above, to the left and up-left. If we fill the table row by row, left to right, those three are always ready before we need them. So no recursion is needed.",
+        "Use a table w with one extra row and column of zeros at the top and left, so cells on the edge need no special case. Set w[1][1] = 1 if the start is not blocked. For every other open cell, w[r][c] = (w[r - 1][c] + w[r][c - 1] + w[r - 1][c - 1]) mod 10^9 + 7. Blocked cells stay 0. The answer is w[R][C].",
+        "Same R × C work as the memo, with no deep recursion, and it passes every test. But it still stores the whole table, which is a million numbers on a 1000 × 1000 grid."
+      ],
+      "time": "O(R × C)",
+      "space": "O(R × C)"
+    },
+    {
+      "key": "rows",
+      "title": "Keep only the previous row",
+      "expect": "pass",
+      "idea": [
+        "Look again at the formula: row r only uses row r and row r - 1. Rows above that are never read again. So keep just two arrays: prev for the row above and cur for the row being filled.",
+        "For each cell: cur[c] = prev[c] + cur[c - 1] + prev[c - 1] for an open cell, 0 for a blocked one. When the row is done, it becomes prev for the next row. The last value of the last row is the answer.",
+        "The work is still R × C, which is the least possible because every cell must be read. But the memory drops from R × C numbers to about 2 × C numbers."
+      ],
+      "time": "O(R × C)",
+      "space": "O(C)"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "scan",
+      "title": "Check every bit from the right",
+      "expect": "pass",
+      "idea": [
+        "Look at the bits one by one from position 0: the bit at the current position is N % 2, then divide N by 2 to move to the next one. Every time the bit is 1, add 1 to the count. The first position where you see a 1 is the lowest; the last position where you see a 1 is the highest.",
+        "Example: 10 is 1010. Position 0 is 0, position 1 is 1 (lowest = 1), position 2 is 0, position 3 is 1 (highest = 3). Two 1s, so the answer is 2#1#3.",
+        "N up to 10^18 has at most 60 bits, so this passes here. It always walks through every bit, even the 0s."
+      ],
+      "time": "O(log N)",
+      "space": "O(1)"
+    },
+    {
+      "key": "tricks",
+      "title": "Use N & −N, N & (N − 1) and the bit length",
+      "expect": "pass",
+      "idea": [
+        "Lowest 1: N & −N keeps only the lowest 1 bit of N (for 1010 it gives 0010). Its position is the bit length of that value minus 1. Highest 1: it is simply the bit length of N minus 1.",
+        "Count: N & (N − 1) clears the lowest 1 bit. Repeat until N is 0 and count the repeats. This loops once per 1 bit, not once per bit, so 1000...0 needs just one step.",
+        "Most languages have these as built-ins: __builtin_popcountll, __builtin_ctzll and __builtin_clzll in C++, Long.bitCount, Long.numberOfTrailingZeros and Long.numberOfLeadingZeros in Java. Each is a single fast machine instruction, so this is the quickest way."
+      ],
+      "time": "O(number of 1 bits), O(1) with built-ins",
+      "space": "O(1)"
+    }
+  ]
+}

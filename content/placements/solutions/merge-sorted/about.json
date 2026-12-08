@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "mergesort",
+      "title": "Join both arrays and sort them with merge sort",
+      "expect": "pass",
+      "idea": [
+        "We may not call a sort function, but we can write our own sort. The direct idea: put all N + M numbers in one list and sort it with merge sort. Merge sort splits the list into two halves, sorts each half the same way, then merges the two sorted halves.",
+        "Example: join 1 4 7 and 2 3 8 9 into 1 4 7 2 3 8 9, then sort to get 1 2 3 4 7 8 9.",
+        "This is correct and passes here, but it throws away a useful fact: both arrays were already sorted. Merge sort spends about (N + M) × log(N + M) steps sorting things that were in order to begin with."
+      ],
+      "time": "O((N + M) log(N + M))",
+      "space": "O(N + M)"
+    },
+    {
+      "key": "twopointers",
+      "title": "Take the smaller front element with two pointers",
+      "expect": "pass",
+      "idea": [
+        "Look at the last step of merge sort: merging two sorted lists. Our input is already two sorted lists, so we only need that one merge.",
+        "Keep a pointer i at the front of the first array and j at the front of the second. The smallest remaining number is always a[i] or b[j]. Take the smaller one, write it out and move that pointer forward. When one array runs out, copy the rest of the other.",
+        "Example: 1 4 7 and 2 3 8 9. Take 1 (vs 2), 2 (vs 4), 3 (vs 4), 4 (vs 8), 7 (vs 8). The first array is done, so copy 8 9. Result 1 2 3 4 7 8 9.",
+        "Each number is written exactly once, so this takes N + M steps instead of (N + M) log(N + M)."
+      ],
+      "time": "O(N + M)",
+      "space": "O(N + M) for the output"
+    }
+  ]
+}

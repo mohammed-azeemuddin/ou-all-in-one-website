@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every way to split the numbers into pairs",
+      "expect": "slow",
+      "idea": [
+        "The direct idea: try every possible pairing and keep the best sum of minimums. To list them all, take the first number that has no partner yet, try pairing it with each other unpaired number in turn, and fill in the rest the same way (recursion).",
+        "Example: 1 4 3 2. The pairings are (1,4)(3,2) with sum 1 + 2 = 3, (1,3)(4,2) with sum 1 + 2 = 3, and (1,2)(4,3) with sum 1 + 3 = 4. The best is 4.",
+        "This is correct, but the number of pairings explodes: 3 for 4 numbers, 15 for 6, 945 for 10, and over 600 million for 20. It passes the tiny tests and runs out of time on the rest."
+      ],
+      "time": "O((2N − 1)!!), that is 1 × 3 × 5 × ... × (2N − 1)",
+      "space": "O(N) for the recursion"
+    },
+    {
+      "key": "sort",
+      "title": "Sort and pair each number with its neighbour",
+      "expect": "pass",
+      "idea": [
+        "Think about the smallest number. Whatever it is paired with, it is the minimum of its pair, so it always counts. Its partner never counts, so we lose the least by giving it the second-smallest number. Removing those two, the same reasoning applies to what is left.",
+        "So sort the numbers and pair them as (1st, 2nd), (3rd, 4th), and so on. The minimum of each pair is the first of the two, so the answer is the sum of the elements at positions 0, 2, 4, ... of the sorted array.",
+        "Example: 6 2 6 5 1 2 sorted is 1 2 2 5 6 6. Pairs (1,2), (2,5), (6,6) give 1 + 2 + 6 = 9.",
+        "Sorting takes 2N log(2N) steps, so even 10^5 numbers are instant."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    }
+  ]
+}

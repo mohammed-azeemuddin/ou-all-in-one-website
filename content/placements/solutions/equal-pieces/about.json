@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every number of pieces from the largest down",
+      "expect": "pass",
+      "idea": [
+        "Count how many times each letter appears. If we cut the string into k identical pieces, every piece must hold the same letters, so each letter count must split evenly into k parts. In other words, k must divide every letter count.",
+        "So try k = |S|, |S| - 1, ..., 1 and stop at the first k that divides every count. k = 1 always works, so we always stop. Example: aabbcc has counts 2, 2, 2. k = 6, 5, 4, 3 fail, and k = 2 works, so the answer is 2 (pieces abc and abc).",
+        "There are at most 26 different letters, so each k costs at most 26 checks. That is about 26 × |S| steps, which passes here. The next step gets the answer straight from the counts without trying every k."
+      ],
+      "time": "O(26 × |S|)",
+      "space": "O(26)"
+    },
+    {
+      "key": "optimal",
+      "title": "Take the GCD of the letter counts",
+      "expect": "pass",
+      "idea": [
+        "We want the largest k that divides every letter count. That is exactly the greatest common divisor (GCD) of the counts.",
+        "Start with g = 0 and fold in each count: g = gcd(g, count). gcd(0, x) = x, so the first count just becomes g. Example: abcabcabc has counts 3, 3, 3, so g = 3 and the pieces are abc, abc, abc. For ab the counts are 1 and 1, so the answer is 1.",
+        "Counting the letters is one pass over S, and the GCD of at most 26 numbers takes almost no time. So this is a single pass with no guessing."
+      ],
+      "time": "O(|S|)",
+      "space": "O(26)"
+    }
+  ]
+}

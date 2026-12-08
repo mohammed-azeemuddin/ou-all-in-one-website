@@ -1,0 +1,40 @@
+{
+  "approaches": [
+    {
+      "key": "every",
+      "title": "Divide each number by everything below it",
+      "expect": "slow",
+      "idea": [
+        "Go through every x from L to R and test it on its own. A number is prime when it is at least 2 and no d from 2 to x - 1 divides it. Print the primes you find, or -1 if there are none.",
+        "Example: for 24 to 28, every number has a small divisor (24, 26 and 28 by 2, 25 by 5, 27 by 3), so the answer is -1.",
+        "Composite numbers stop early, but a prime x makes you try all x - 2 divisors. Near 10^6 there are thousands of primes in a range, each costing up to a million divisions, which is billions of steps. It runs out of time on the big ranges."
+      ],
+      "time": "O((R - L + 1) × R)",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "sqrt",
+      "title": "Divide only up to the square root",
+      "expect": "pass",
+      "idea": [
+        "If x = a × b, the smaller of a and b is at most √x. So if nothing from 2 to √x divides x, it is prime. Write the condition as d × d ≤ x.",
+        "For x near 10^6 this is at most 1000 divisions instead of a million, so each prime costs 1000 times less. This passes every test here.",
+        "It still tests every number separately and repeats the same divisions again and again. The sieve does the work once for the whole range."
+      ],
+      "time": "O((R - L + 1) × √R)",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "sieve",
+      "title": "Cross out multiples with the Sieve of Eratosthenes",
+      "expect": "pass",
+      "idea": [
+        "Make a list of flags for 0 to R, all marked prime except 0 and 1. Take p = 2, 3, 4, ... while p × p ≤ R. If p is still marked prime, cross out its multiples p × p, p × p + p, and so on. Smaller multiples like 2p were already crossed out by a smaller prime.",
+        "Example up to 30: 2 crosses out 4, 6, 8, ...; 3 crosses out 9, 15, 21, 27, ...; 5 crosses out 25. The numbers left are 2, 3, 5, 7, 11, 13, 17, 19, 23, 29.",
+        "Each number is crossed out only a few times, so building the sieve up to 10^6 takes about R log log R steps, a few million at most. Then print the unmarked numbers from L to R. It passes every test and is the standard tool when you need many primes."
+      ],
+      "time": "O(R log log R)",
+      "space": "O(R)"
+    }
+  ]
+}

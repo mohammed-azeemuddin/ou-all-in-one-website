@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "loop",
+      "title": "Walk through 1 to M and add each number to one of two sums",
+      "expect": "pass",
+      "idea": [
+        "Keep two totals. Go through every number x from 1 to M: if x % N == 0, add it to the first total, otherwise add it to the second. At the end print the absolute difference.",
+        "Example: N = 3, M = 10. The multiples are 3, 6, 9 with sum 18. The rest are 1, 2, 4, 5, 7, 8, 10 with sum 37. The answer is |18 − 37| = 19.",
+        "This makes M steps. With M up to 10^6 that is fast enough, so it passes here. The sums can reach about 5 × 10^11, so use 64-bit integers (long long in C++, long in Java)."
+      ],
+      "time": "O(M)",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "formula",
+      "title": "Use the formula for the sum of 1 to k",
+      "expect": "pass",
+      "idea": [
+        "The sum 1 + 2 + ... + M is M × (M + 1) / 2. The multiples of N up to M are N, 2N, ..., kN with k = M / N (whole-number division), so their sum is N × (1 + 2 + ... + k) = N × k × (k + 1) / 2.",
+        "The numbers that are not multiples add up to the full sum minus the multiples. Print the absolute difference of the two.",
+        "Example: N = 3, M = 10. Full sum 55, k = 3, multiples sum 3 × 6 = 18, the rest 55 − 18 = 37, answer 19.",
+        "No loop at all: the answer takes a few multiplications however big M is. That is why this is the best way, even though the loop also passes."
+      ],
+      "time": "O(1)",
+      "space": "O(1)"
+    }
+  ]
+}

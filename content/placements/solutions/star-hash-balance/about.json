@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "cancel",
+      "title": "Cancel one star against one hash at a time",
+      "expect": "pass",
+      "idea": [
+        "A natural first idea is to pair them off. While the string still has at least one * and at least one #, remove one of each. When one kind runs out, whatever is left decides the answer: k stars left means +k, k hashes left means −k, and nothing left means 0.",
+        "Example: ###***#** has 5 stars and 4 hashes. Four rounds remove 4 pairs and leave one *, so the answer is 1.",
+        "This is correct, but every round has to search the string for a * and a # and then remove them, which shifts the rest of the string. That is about N/2 rounds of up to N work each, roughly N² in total. It passes here, but it does far more work than needed."
+      ],
+      "time": "O(N²)",
+      "space": "O(N)"
+    },
+    {
+      "key": "count",
+      "title": "Keep a running balance in one pass",
+      "expect": "pass",
+      "idea": [
+        "Pairing off is just subtraction in disguise: the answer is (number of *) − (number of #). So we do not need to remove anything.",
+        "Start a balance at 0 and read the string once. Add 1 for every * and subtract 1 for every #. The final balance is the answer, and it can be negative.",
+        "Example: ## gives 0 − 1 − 1 = −2. Each character is read once and only one number is stored, so this is the best possible."
+      ],
+      "time": "O(N)",
+      "space": "O(1) extra"
+    }
+  ]
+}

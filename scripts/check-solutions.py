@@ -11,7 +11,9 @@ Layout of one problem:
 
 Rules: only the first approach (trying everything) may have expect "slow"; every better step has
 expect "pass" and must pass every test in all four languages. A "slow" approach must never print a wrong answer and must run out of time on at least one test in
-Python. Like the site, a language stops at its first time-out (the rest count as not run).
+Python. The hidden tests follow the problem's own constraints, so whether the brute force passes depends on the level:
+Easy and Medium may let it pass when its complexity fits the limits (then it is expect "pass"); a Hard problem's
+brute force must be "slow", and so must a Medium one whose complexity is far too large for the limits. Like the site, a language stops at its first time-out (the rest count as not run).
 Every run has a 3 s limit; C++ is compiled without -O2. Every passing Python must stay under 0.6 s
 locally: the site runs Python in the browser (Pyodide), which is slower (more so on phones), with a 5 s limit.
 Run:  python3 scripts/check-solutions.py [id ...]
@@ -20,7 +22,12 @@ import json, os, shutil, subprocess, sys, tempfile, time
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SOLS = os.path.join(ROOT, 'content', 'placements', 'solutions')
-TESTS = json.load(open(os.path.join(ROOT, 'content', 'placements', 'coding-tests.json')))
+ARGS = sys.argv[1:]
+TESTS_PATH = os.path.join(ROOT, 'content', 'placements', 'coding-tests.json')
+if '--tests' in ARGS:  # a tests file made with: coding-tests.py --only <ids> --out <file>
+    i = ARGS.index('--tests'); TESTS_PATH = ARGS[i + 1]; del ARGS[i:i + 2]
+TESTS = json.load(open(TESTS_PATH))
+LEVEL = dict(__import__('re').findall(r'"id": "([^"]+)",\n(?:  "[^\n]*\n)*?  "level": "([^"]+)"', open(os.path.join(ROOT, 'content', 'placements', 'coding.mjs')).read()))
 LIMIT = 3
 LANGS = ['python', 'cpp', 'java', 'javascript']
 norm = lambda s: '\n'.join(' '.join(l.split()) for l in s.strip().splitlines())
@@ -64,6 +71,8 @@ def check(pid):
     if len(aps) < 2: problems.append('needs at least two approaches (brute force first, optimal last)')
     # Only the first step (trying everything) may be slow: every better step must pass all tests.
     if any(ap.get('expect') != 'pass' for ap in aps[1:]): problems.append('every step after the first must have expect "pass"')
+    # "bruteFitsLimits": the question's own limits are so small that even trying everything finishes (paper-folding: N <= 14).
+    if LEVEL.get(pid) == 'Hard' and aps and aps[0].get('expect') != 'slow' and not about.get('bruteFitsLimits'): problems.append('a Hard problem\'s brute force must be "slow" (run out of time on the bigger tests)')
     tests = TESTS[pid]; out = {}
     for ap in aps:
         key = ap['key']
@@ -85,7 +94,7 @@ def check(pid):
     return not problems
 
 
-ids = sys.argv[1:] or sorted(x for x in os.listdir(SOLS) if os.path.isdir(os.path.join(SOLS, x)))
+ids = ARGS or sorted(x for x in os.listdir(SOLS) if os.path.isdir(os.path.join(SOLS, x)))
 bad = [p for p in ids if not check(p)]
 print('ALL PASS' if not bad else f'FAILED: {" ".join(bad)}')
 sys.exit(1 if bad else 0)

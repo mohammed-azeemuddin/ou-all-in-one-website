@@ -1,0 +1,38 @@
+{
+ "step": {
+  "python": {
+   "passed": 8,
+   "total": 10
+  },
+  "cpp": {
+   "passed": 8,
+   "total": 10
+  },
+  "java": {
+   "passed": 8,
+   "total": 10
+  },
+  "javascript": {
+   "passed": 8,
+   "total": 10
+  }
+ },
+ "modulo": {
+  "python": {
+   "passed": 10,
+   "total": 10
+  },
+  "cpp": {
+   "passed": 10,
+   "total": 10
+  },
+  "java": {
+   "passed": 10,
+   "total": 10
+  },
+  "javascript": {
+   "passed": 10,
+   "total": 10
+  }
+ }
+}

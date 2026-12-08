@@ -1,0 +1,41 @@
+{
+  "approaches": [
+    {
+      "key": "rebuild",
+      "title": "Retype each text into a new string",
+      "expect": "pass",
+      "idea": [
+        "The most direct idea: act out the typing. Start with an empty text. For a letter, make a new text with the letter added at the end; for #, make a new text with the last letter cut off (if there is one). Do this for both lines and compare the two final texts.",
+        "Example: ab#c → a → ab → a → ac, and ad#c → a → ad → a → ac, so the answer is YES.",
+        "This is correct, but in most languages a string cannot be changed in place, so every key press copies the whole text. A line of length N can cost about N²/2 character copies. It passes here because the tests are small enough, but it would slow down on long lines."
+      ],
+      "time": "O(N²)",
+      "space": "O(N)"
+    },
+    {
+      "key": "stack",
+      "title": "Type into a stack of characters",
+      "expect": "pass",
+      "idea": [
+        "Typing and backspace only ever touch the end of the text, which is exactly what a stack does well. Push each letter; on # pop the top letter if the stack is not empty. Both actions take constant time, so no copying is needed.",
+        "At the end, the stack holds the final text. Build both texts this way and compare them. Each character is handled once, so this is a single pass over each line and passes every test.",
+        "The only cost left is memory: we store both final texts, which can be as long as the input."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "pointers",
+      "title": "Walk both lines backwards, skipping deleted letters",
+      "expect": "pass",
+      "idea": [
+        "A # only affects letters to its left. So read each line from the end. Keep a count skip of pending backspaces: a # adds one, and a letter is skipped while skip is more than 0 (and uses up one). The first letter that is not skipped is the last letter of the final text.",
+        "Use two pointers, i in the first line and j in the second. Move each one back to its next kept letter, then compare those two letters. If they differ, or one line runs out before the other, the texts are different. Otherwise step both back and repeat.",
+        "Example: ab#c and ad#c. From the end both give c, then the # in each line skips b and d, then both give a. Both lines run out together, so YES.",
+        "This still reads each character once, but it uses only a few counters instead of storing the texts. That is why it is the best version."
+      ],
+      "time": "O(N)",
+      "space": "O(1) extra"
+    }
+  ]
+}

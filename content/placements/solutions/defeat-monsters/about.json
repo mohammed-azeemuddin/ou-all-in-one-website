@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "scan",
+      "title": "Each round, scan for the weakest monster left",
+      "expect": "slow",
+      "idea": [
+        "Beating a monster never lowers your points, so it never hurts to beat one you can. And if you cannot beat the weakest monster left, you cannot beat any of them. So each round: look through all the monsters you have not fought yet and find the one with the smallest power. If your points are at least its power, beat it, add its bonus and go to the next round. Otherwise stop.",
+        "Example: E = 1, powers 1 2 10, bonuses 1 1 5. Beat power 1 (points 2), then power 2 (points 3). The weakest left needs 10, so stop. The answer is 2.",
+        "This is correct, but every round scans all N monsters, and there can be N rounds: about N² steps. With N = 10^5 that is 10^10 steps, so it runs out of time on the big tests. Points can reach about 10^14, so use 64-bit integers."
+      ],
+      "time": "O(N²)",
+      "space": "O(N)"
+    },
+    {
+      "key": "sort",
+      "title": "Sort by power once and fight in that order",
+      "expect": "pass",
+      "idea": [
+        "The scan above simply visits the monsters from weakest to strongest. Sorting them by power once gives the same order without searching again every round.",
+        "Pair each power with its bonus, sort the pairs by power, then walk through them. If your points are below the current power, stop: every monster after it is at least as strong. Otherwise add the bonus and count one more win.",
+        "Example: E = 5, powers 6 5, bonuses 3 4. Sorted: (5, 4), (6, 3). Beat 5 (points 9), beat 6 (points 12). The answer is 2.",
+        "Sorting takes N log N steps and the walk takes N, which is fast even for N = 10^5. It passes every test."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    }
+  ]
+}

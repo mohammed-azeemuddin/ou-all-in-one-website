@@ -1,0 +1,30 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Shift everything one place to the right, K times",
+      "expect": "slow",
+      "idea": [
+        "Rotating right by one place means: the last element jumps to the front and every other element moves one step right. Rotating by K is just doing that K times.",
+        "Example: 1 2 3 4 5 with K = 2. After one shift: 5 1 2 3 4. After two shifts: 4 5 1 2 3. That is the answer.",
+        "Each shift touches all N elements, so the work is N × K. K can be as big as 10^9, so with N = 3000 that is trillions of moves. It is correct, but it runs out of time on the tests with a huge K.",
+        "Notice the waste: after N shifts the array is back to where it started. So most of those shifts do nothing useful."
+      ],
+      "time": "O(N × K)",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "optimal",
+      "title": "Use K mod N and put each element straight into its place",
+      "expect": "pass",
+      "idea": [
+        "Since N shifts bring the array back to the start, only K mod N shifts really matter. So first set K = K mod N. Now K is less than N.",
+        "Rotating right by K moves the element at index i to index (i + K) mod N. So make a new array and drop each element straight into its final place. Each element is moved once.",
+        "Another way to see it: the answer is the last K elements followed by the first N - K elements. Example: 7 8 9 with K = 4. K mod 3 = 1, so the answer is 9 followed by 7 8, that is 9 7 8.",
+        "This is one pass over the array no matter how big K is, so it passes every test."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    }
+  ]
+}

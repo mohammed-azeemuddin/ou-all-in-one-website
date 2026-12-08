@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Compare each value with every value before it",
+      "expect": "pass",
+      "idea": [
+        "Follow the definition directly. For each position i, look at every value before it. If all of them are smaller than a[i], then a[i] is a record. The first value has nothing before it, so it always counts.",
+        "Example: 3 4 1 6 2 7. 3 counts. 4 beats 3. 1 does not. 6 beats 3, 4 and 1. 2 does not. 7 beats everything. That is 4 records.",
+        "The value at index i looks back at i values, so the total work is about N × N / 2. It passes the tests here, but for N = 10^5 it is about 5 billion comparisons."
+      ],
+      "time": "O(N²)",
+      "space": "O(N)"
+    },
+    {
+      "key": "optimal",
+      "title": "Keep the running maximum and count each time it is beaten",
+      "expect": "pass",
+      "idea": [
+        "To be bigger than every value before it, a value only has to be bigger than the largest value before it. So we do not need to look back at all of them, just at one number: the running maximum.",
+        "Walk the array once with best = the largest value seen so far. If a[i] > best, it is a record: add one to the count and set best = a[i]. Equal values do not count, because a record must be strictly bigger.",
+        "Example: 5 5 4 3. The first 5 counts and best becomes 5. The second 5 is not bigger than 5, and 4 and 3 are smaller. The answer is 1.",
+        "One pass and one extra number, so this is as fast as it gets and passes every test."
+      ],
+      "time": "O(N)",
+      "space": "O(1) extra"
+    }
+  ]
+}

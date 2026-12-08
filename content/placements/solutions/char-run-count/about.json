@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "recount",
+      "title": "Count the run forward from every position",
+      "expect": "pass",
+      "idea": [
+        "For every position i, walk forward while the character stays the same as s[i]. That gives the length of the run starting at i. Only write it out when i is the start of a run, which means i is the first position or s[i] differs from s[i - 1].",
+        "Example: aaabbcaa gives a3, then b2, then c1, then a2, so the output is a3b2c1a2.",
+        "The waste is inside long runs: in \"aaaa\" it counts 4, then 3, then 2, then 1, and throws three of those counts away. A string of 10^5 identical letters would take about 5 × 10^9 steps. The runs here are short, so it passes, but the next step never counts a letter twice."
+      ],
+      "time": "O(N × longest run), O(N²) in the worst case",
+      "space": "O(N) for the output"
+    },
+    {
+      "key": "onepass",
+      "title": "Keep a running count in one pass",
+      "expect": "pass",
+      "idea": [
+        "Walk through the string once and keep count, the length of the current run. If the next character is the same as the one before it, the run goes on, so add 1. If it is different (or the string has ended), the run is over: write the character and its count, and start again with count = 1.",
+        "Example: for aaabbcaa the count goes 1, 2, 3, then b breaks the run, so a3 is written. Then b2, c1, and at the end a2.",
+        "Every character is looked at once, so even 10^5 identical letters take only 10^5 steps. Build the output in a list or StringBuilder and print it once at the end. It passes every test."
+      ],
+      "time": "O(N)",
+      "space": "O(N) for the output"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every start and extend the end with a running sum",
+      "expect": "slow",
+      "idea": [
+        "A subarray is fixed by where it starts (i) and where it ends (j). Try every start i. Then move j from i to the end, adding a[j] to a running sum. Each time the sum equals K, count one subarray.",
+        "The running sum is what keeps this from being even slower: we never add up a subarray from scratch, we just add one more element. Example: 1 2 3 -2 2 with K = 3. Starting at 1: sums 1, 3 (count), 6, 4, 6. Starting at 2: 2, 5, 3 (count), 5. Starting at 3: 3 (count), 1, 3 (count). Starting at -2: -2, 0. Starting at 2: 2. Total 4.",
+        "There are about N²/2 pairs (i, j). With N = 10^5 that is 5 billion steps, far too many. It passes the small tests and runs out of time on the big one."
+      ],
+      "time": "O(N²)",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "hashmap",
+      "title": "Count earlier prefix sums in a hash map",
+      "expect": "pass",
+      "idea": [
+        "Let prefix(j) be the sum of the first j elements. The sum of the subarray from i + 1 to j is prefix(j) − prefix(i). We want that to be K, so prefix(i) = prefix(j) − K.",
+        "So walk through the array keeping the running sum s. At each element, the number of subarrays that end here with sum K is the number of earlier prefix sums equal to s − K. Keep a hash map from each prefix sum to how many times it has appeared. Start it with {0: 1} for the empty prefix, so subarrays that start at index 0 are counted too.",
+        "Example: 1 1 1 with K = 2. Prefix sums 1, 2, 3. At sum 2 we look for 0: seen once. At sum 3 we look for 1: seen once. Answer 2.",
+        "Negative numbers are fine, because we never move a window; we only look up counts. Each element is one lookup and one update, so it is O(N) and handles N = 10^5 easily. The answer can pass 2 × 10^9, so use 64-bit numbers."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "walk",
+      "title": "Step outwards from X until a multiple appears",
+      "expect": "pass",
+      "idea": [
+        "Check the numbers closest to X first: X itself, then X + 1 and X − 1, then X + 2 and X − 2, and so on. The first one that Y divides is the closest multiple. Checking X + d before X − d handles a tie, because the larger one wins.",
+        "Example: X = 14, Y = 4. X is not a multiple, 15 and 13 are not, then 16 is: print 16 (12 is just as close, but 16 is larger).",
+        "A multiple of Y is never more than Y / 2 away, so this takes at most about Y / 2 steps. With Y ≤ 10^5 that is quick, and it passes every test here. But the work grows with Y, while the next step answers in a fixed number of steps."
+      ],
+      "time": "O(Y)",
+      "space": "O(1)"
+    },
+    {
+      "key": "floor",
+      "title": "Take the multiples just below and just above X",
+      "expect": "pass",
+      "idea": [
+        "The closest multiple must be one of two: the largest multiple not above X, lo = ⌊X / Y⌋ × Y, or the next one up, hi = lo + Y. Pick whichever is closer to X, and hi when the distances are equal.",
+        "Be careful with negative X: the division must round down, not towards zero. For X = −7, Y = 5 we need ⌊−1.4⌋ = −2, so lo = −10 and hi = −5. −5 is 2 away and −10 is 3 away, so the answer is −5. In C++, -7 / 5 gives −1, so fix it by subtracting Y when X is negative and not a multiple; Java has Math.floorDiv, and Python's // already rounds down.",
+        "Just a division and a comparison, whatever the size of Y. It passes every test here."
+      ],
+      "time": "O(1)",
+      "space": "O(1)"
+    }
+  ]
+}

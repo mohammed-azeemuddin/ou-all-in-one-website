@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "values",
+      "title": "List every close value and count how often each appears",
+      "expect": "pass",
+      "idea": [
+        "The values that count are exactly the whole numbers from num − D to num + D. The direct idea: go through each of these 2D + 1 values, and for each one count how many times it appears in the array. Add up those counts. If the total is 0, print -1.",
+        "Example: 12 3 14 56 77 with num = 13 and D = 2. The close values are 11, 12, 13, 14, 15. 12 appears once and 14 appears once, the rest never, so the answer is 2.",
+        "Each value needs a full scan of the array, so the work is N × (2D + 1). It passes here because D is small in the tests, but D has no upper limit: with D = 10^9 this would never finish."
+      ],
+      "time": "O(N × D)",
+      "space": "O(N)"
+    },
+    {
+      "key": "onepass",
+      "title": "Test each element's distance once",
+      "expect": "pass",
+      "idea": [
+        "Turn the question around: instead of asking about each possible value, ask about each element. An element counts when its distance from num, |a[i] − num|, is at most D.",
+        "So one pass over the array is enough: add 1 for every element with |a[i] − num| ≤ D. In the example the distances are 1, 10, 1, 43, 64, and two of them are at most 2.",
+        "This is N steps no matter how big D is, which is the best possible since every element must be looked at. Remember the special rule at the end: print -1 when the count is 0."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    }
+  ]
+}

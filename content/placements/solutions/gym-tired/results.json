@@ -1,0 +1,38 @@
+{
+ "scan": {
+  "python": {
+   "passed": 11,
+   "total": 11
+  },
+  "cpp": {
+   "passed": 11,
+   "total": 11
+  },
+  "java": {
+   "passed": 11,
+   "total": 11
+  },
+  "javascript": {
+   "passed": 11,
+   "total": 11
+  }
+ },
+ "sort": {
+  "python": {
+   "passed": 11,
+   "total": 11
+  },
+  "cpp": {
+   "passed": 11,
+   "total": 11
+  },
+  "java": {
+   "passed": 11,
+   "total": 11
+  },
+  "javascript": {
+   "passed": 11,
+   "total": 11
+  }
+ }
+}

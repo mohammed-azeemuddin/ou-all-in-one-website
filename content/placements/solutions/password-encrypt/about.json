@@ -1,0 +1,30 @@
+{
+  "approaches": [
+    {
+      "key": "onestep",
+      "title": "Check the rules, then shift one place at a time",
+      "expect": "pass",
+      "idea": [
+        "First check the password. Scan it once and set a flag for each kind of character you meet: digit, uppercase, lowercase, and special (not a letter or digit). It is valid only if all four flags are set and the length is at least 8. If not, print Error!.",
+        "To shift a character by N places, move it forward one place N times. Each single move is easy: Z becomes A, z becomes a, 9 becomes 0, and anything else just goes to the next character. Special characters are left alone.",
+        "Example: T@nuJ@in13 with N = 2. T → U → V, n → o → p, 1 → 2 → 3, 3 → 4 → 5, and @ stays. The result is V@pwL@kp35.",
+        "This does length × N small steps. With length ≤ 100 and N ≤ 25 that is at most 2500, so it passes every test here. But the work grows with N, and the next step jumps there directly."
+      ],
+      "time": "O(L × N), L = length",
+      "space": "O(L)"
+    },
+    {
+      "key": "modulo",
+      "title": "Jump N places with the remainder (mod 26 or 10)",
+      "expect": "pass",
+      "idea": [
+        "The rule check stays the same: one scan with four flags, plus the length.",
+        "For the shift, turn the letter into its place in the alphabet (A = 0, ..., Z = 25), add N, and take the remainder after dividing by 26. The remainder does the wrap-around for us. Then turn the place back into a letter. Digits work the same way with 10 instead of 26.",
+        "Example: Y shifted by 3. Y is place 24, and (24 + 3) mod 26 = 1, which is B. Digit 8 shifted by 5: (8 + 5) mod 10 = 3.",
+        "Now every character takes one step, whatever N is, so the whole job is a single pass over the password. It passes every test here and would work just as well for a huge N."
+      ],
+      "time": "O(L)",
+      "space": "O(L)"
+    }
+  ]
+}

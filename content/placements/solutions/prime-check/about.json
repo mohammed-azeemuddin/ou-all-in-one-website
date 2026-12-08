@@ -1,0 +1,40 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every divisor from 2 to N − 1",
+      "expect": "slow",
+      "idea": [
+        "A prime has no divisor other than 1 and itself. So the most direct check is: try every d from 2 to N − 1, and if any d divides N, it is not prime. Numbers below 2 (here only 1) are not prime.",
+        "For a number that is not prime this often stops early, because a small divisor turns up quickly. Example: 91 stops at 7.",
+        "The trouble is a large prime. For N = 1000000007 we try about a billion divisors before we can say YES, and N can be as large as 10^12. That runs out of time on the big prime tests."
+      ],
+      "time": "O(N)",
+      "space": "O(1)"
+    },
+    {
+      "key": "sqrt",
+      "title": "Stop the search at the square root",
+      "expect": "pass",
+      "idea": [
+        "Divisors come in pairs: if d divides N, so does N / d, and one of the two is at most √N. Example: 91 = 7 × 13, and 7 ≤ √91 ≈ 9.5. So if no d with d × d ≤ N divides N, there is no divisor at all and N is prime.",
+        "Loop while d × d ≤ N instead of computing √N, which avoids rounding errors with decimals.",
+        "For N up to 10^12 that is at most 10^6 tries instead of 10^12, so it passes every test here. Use 64-bit numbers, because N does not fit in a 32-bit int."
+      ],
+      "time": "O(√N)",
+      "space": "O(1)"
+    },
+    {
+      "key": "sixk",
+      "title": "Test 2, 3 and then only 6k ± 1",
+      "expect": "pass",
+      "idea": [
+        "Most of the divisors the last step tries are wasted. If 2 does not divide N, no even number can. If 3 does not divide N, no multiple of 3 can.",
+        "Every number can be written as 6k, 6k + 1, ..., 6k + 5. Of these, 6k, 6k + 2 and 6k + 4 are even and 6k + 3 is a multiple of 3. So after checking 2 and 3, only numbers of the form 6k − 1 and 6k + 1 need to be tried: 5, 7, 11, 13, 17, 19, ...",
+        "It is still O(√N), but it tries only 1 in 3 numbers, so it is about three times faster than the last step. It passes every test here and is the version worth remembering for exams."
+      ],
+      "time": "O(√N)",
+      "space": "O(1)"
+    }
+  ]
+}

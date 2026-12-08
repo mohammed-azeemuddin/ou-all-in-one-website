@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "text",
+      "title": "Write N in binary, flip each character, read it back",
+      "expect": "pass",
+      "idea": [
+        "Turn N into its binary text, for example 10 becomes \"1010\". Go through the characters and swap every 1 with 0 and every 0 with 1, giving \"0101\". Then read that text back as a binary number: 0101 = 5.",
+        "The binary text starts at the most significant 1, so exactly the right bits are flipped. N up to 10^18 has at most 60 bits, so this is quick and passes here.",
+        "It builds two strings and converts back and forth. The next step does the same job with one bit operation."
+      ],
+      "time": "O(log N)",
+      "space": "O(log N) for the text"
+    },
+    {
+      "key": "mask",
+      "title": "XOR N with a mask of all 1s as long as N",
+      "expect": "pass",
+      "idea": [
+        "XOR with 1 flips a bit, and XOR with 0 keeps it. So build a mask with a 1 in every position from bit 0 up to the highest 1 of N, and print N XOR mask.",
+        "If N has L bits (L = its bit length), the mask is 2^L − 1, which is L ones in binary. Example: 10 = 1010 has L = 4, mask = 1111 = 15, and 1010 XOR 1111 = 0101 = 5.",
+        "No strings at all: find L, then one shift, one subtraction and one XOR. Use 64-bit integers, because N can be up to 10^18."
+      ],
+      "time": "O(log N) to find the bit length (O(1) with a built-in)",
+      "space": "O(1)"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Recursively match or skip a character",
+      "expect": "slow",
+      "idea": [
+        "Let lcs(i, j) be the answer for the rest of the strings: a from position i and b from position j. If either string is used up, the answer is 0.",
+        "If a[i] == b[j], it is always safe to use this pair, so the answer is 1 + lcs(i + 1, j + 1). If they differ, at least one of the two characters is not in the answer, so try both: skip a[i] or skip b[j], and keep the larger result.",
+        "Example: for ABCBDAB and BDCABA this finds 4 (for example BCBA). It is correct, but when characters do not match, each call makes two more calls, so the number of calls can grow like 2^(N + M). With strings of 100 characters it never finishes."
+      ],
+      "time": "O(2^(N + M))",
+      "space": "O(N + M) for the recursion"
+    },
+    {
+      "key": "memo",
+      "title": "Remember each (i, j) answer",
+      "expect": "pass",
+      "idea": [
+        "The recursion asks for the same lcs(i, j) many times. For example, lcs(1, 1) is reached by skipping a[0] then b[0], and also by skipping b[0] then a[0]. The answer never changes, so save it in memo[i][j] the first time and reuse it.",
+        "There are only N × M different pairs (i, j), and each one does a constant amount of work after its smaller answers are known. So the exponential blow-up disappears.",
+        "This passes every test here. Its weak points are the deep recursion (up to N + M calls deep) and the N × M memo table. The next step removes the recursion."
+      ],
+      "time": "O(N × M)",
+      "space": "O(N × M)"
+    },
+    {
+      "key": "table",
+      "title": "Fill the LCS table row by row",
+      "expect": "pass",
+      "idea": [
+        "Let dp[i][j] be the LCS of the first i characters of a and the first j characters of b. Row 0 and column 0 are 0, because an empty string has nothing in common with anything.",
+        "If a[i - 1] == b[j - 1], then dp[i][j] = dp[i - 1][j - 1] + 1. Otherwise dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]), which means dropping the last character of a or of b. Every cell only needs cells above it or to its left, so filling row by row works.",
+        "Same work as memo, but with plain loops: no recursion depth to worry about, and it is faster in practice. It passes every test. The full table still uses N × M memory, which the last step fixes."
+      ],
+      "time": "O(N × M)",
+      "space": "O(N × M)"
+    },
+    {
+      "key": "tworows",
+      "title": "Keep only two rows of the table",
+      "expect": "pass",
+      "idea": [
+        "Look at the formula again: row i only uses row i - 1 and earlier cells of row i itself. Older rows are never read again, so we only need to keep two rows: prev (row i - 1) and cur (row i).",
+        "After finishing a row, cur becomes prev and we fill the next one. The answer is the last cell of the last row.",
+        "The time is the same N × M steps, but memory drops from N × M numbers (a million for 1000 × 1000) to about 2M. This is the version to write when memory is limited, and it passes every test."
+      ],
+      "time": "O(N × M)",
+      "space": "O(M)"
+    }
+  ]
+}

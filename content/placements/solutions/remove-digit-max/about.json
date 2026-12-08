@@ -1,0 +1,30 @@
+{
+  "approaches": [
+    {
+      "key": "every",
+      "title": "Remove each copy of d in turn and keep the largest result",
+      "expect": "pass",
+      "idea": [
+        "For every position where the digit d appears, build the number with that one digit removed, and keep the largest of these candidates.",
+        "All candidates have the same length, so comparing them as text gives the same order as comparing them as numbers. That also avoids overflow: the number can have 100 digits, far too many for a 64-bit integer.",
+        "Example: 1231 with d = 1. Removing the first 1 gives 231, removing the last 1 gives 123. The larger is 231.",
+        "With L digits there are up to L candidates, each built and compared in L steps, so about L² work. With L ≤ 100 that is tiny and it passes here. The next step finds the right copy in one pass."
+      ],
+      "time": "O(L²), L = number of digits",
+      "space": "O(L)"
+    },
+    {
+      "key": "greedy",
+      "title": "Remove the first d that has a bigger digit after it",
+      "expect": "pass",
+      "idea": [
+        "Removing a digit shifts every digit after it one place left. If the next digit is bigger than d, the number gets bigger at that place, and the earlier the place, the more it matters. So remove the first d whose next digit is bigger than d.",
+        "If no copy of d has a bigger digit after it, every removal makes the number smaller at that place (or keeps it the same). Then remove the last copy of d, so the damage happens as far right as possible.",
+        "Example: 551 with d = 5. The first 5 is followed by 5, not bigger. The second 5 is followed by 1, not bigger. So remove the last 5: 51.",
+        "One scan of the digits, then one string is built. That is the best possible, since you have to read the number anyway."
+      ],
+      "time": "O(L)",
+      "space": "O(L) for the answer"
+    }
+  ]
+}

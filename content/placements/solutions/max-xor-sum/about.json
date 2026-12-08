@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every x from 0 to K",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: try every x from 0 to K. For each x, add up (x XOR A[i]) over the whole array and keep the largest sum.",
+        "This is surely correct, because it looks at every allowed x. But it does N XORs for each of the K + 1 values of x. K can be 10^9 and N can be 10^5, so that is up to 10^14 steps. It finishes when K is small and runs out of time on the bigger tests.",
+        "The sums can reach about 10^5 × 2^30, which is more than 32 bits can hold, so keep them in a 64-bit number."
+      ],
+      "time": "O(K × N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "bits",
+      "title": "Count ones per bit and try only the useful x",
+      "expect": "pass",
+      "idea": [
+        "Look at one bit b at a time. Say ones[b] of the A values have a 1 in bit b. If x has a 0 there, those ones[b] values give 1s in their XOR, adding ones[b] × 2^b to the sum. If x has a 1 there, the other N − ones[b] values do, adding (N − ones[b]) × 2^b. So after counting ones[b] once (30 bits are enough, since every value is below 2^30), the sum for any x takes only 30 steps.",
+        "With no limit, each bit would be chosen on its own: set bit b exactly when more A values have a 0 there than a 1. Call this best unlimited choice F.",
+        "The limit x ≤ K is handled like comparing numbers digit by digit. Either x = K, or x matches K on the higher bits and then has a 0 where K has a 1. After that point x is already smaller than K, so every lower bit can be chosen at will, so copy it from F. That gives at most 31 candidates: K, plus one for each 1 bit of K. Work out the sum of each and print the largest.",
+        "Example: A = 1 2 3, K = 7 (binary 111). Bits 0 and 1 each have two 1s and one 0, so F leaves them as 0. Bit 2 has no 1s at all, so F sets it: F = 4. The candidate that keeps K's bit 2, puts a 0 at bit 1 and copies F below is binary 100 = 4, and (4 XOR 1) + (4 XOR 2) + (4 XOR 3) = 5 + 6 + 7 = 18, the answer. Counting takes 30 × N steps and the candidates take 31 × 30, so it passes easily."
+      ],
+      "time": "O(N × 30)",
+      "space": "O(N)"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Check every substring for repeats",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: try every substring s[i..j]. Put its characters in a set; if the set has as many characters as the substring is long, no character repeats, so its length is a candidate. Keep the largest one.",
+        "This is clearly correct, because it looks at every substring. But there are about N²/2 substrings, and checking one takes up to N steps, so the total is about N³. Even N = 3000 gives billions of steps, so it runs out of time on the bigger tests."
+      ],
+      "time": "O(N³)",
+      "space": "O(N)"
+    },
+    {
+      "key": "grow",
+      "title": "Grow from each start until a repeat",
+      "expect": "pass",
+      "idea": [
+        "Most of the substrings above are wasted work. Fix a start i and grow the substring one character at a time, keeping its characters in a set. The moment the next character is already in the set, every longer substring from this start also has that repeat, so stop and move to the next start.",
+        "Example: s = abcabcbb. From i = 0 we grow a, ab, abc and stop at the second a, so the best is 3. From i = 1 we grow b, bc, bca and stop at the second b, and so on.",
+        "A substring with no repeats can be at most as long as the number of different characters (call it C, for example 52 for upper and lower case letters). So each start does at most C + 1 steps, about N × C in total. That passes here, but every start throws away the set and rebuilds almost the same one again."
+      ],
+      "time": "O(N × C), C = number of different characters",
+      "space": "O(C)"
+    },
+    {
+      "key": "window",
+      "title": "Slide a window using each character's last position",
+      "expect": "pass",
+      "idea": [
+        "Instead of starting again at every i, keep one window [left, i] that never has a repeat, and move its edges only forward. Remember last[ch], the position where each character was last seen.",
+        "When we read s[i], if it was last seen inside the window (last[ch] ≥ left), the window now has a repeat, so jump left to last[ch] + 1, just past the old copy. Then record last[ch] = i and update best with the window length i − left + 1.",
+        "Example: abcabcbb. At i = 3 (a), the old a is at 0, so left becomes 1 and the window is bca. At i = 6 (b), the old b is at 4, so left becomes 5. The best length stays 3.",
+        "Each character is read once and left only moves forward, so this is a single pass. It does not depend on how many different characters there are, which makes it the best choice."
+      ],
+      "time": "O(N)",
+      "space": "O(C)"
+    }
+  ]
+}

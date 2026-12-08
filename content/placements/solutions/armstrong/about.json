@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Read the digits as text and multiply each one D times",
+      "expect": "pass",
+      "idea": [
+        "Read N as text. Its length is the number of digits D. For each digit, find digit^D by multiplying the digit by itself D times, and add it to a total. N is an Armstrong number if the total equals N.",
+        "Example: 153 has D = 3. 1×1×1 + 5×5×5 + 3×3×3 = 1 + 125 + 27 = 153, so YES. For 123 the total is 1 + 8 + 27 = 36, so NO.",
+        "There are D digits and each power takes D multiplications, so the work is D × D. N is at most 10^9, so D is at most 10 and this passes easily. Watch the size of the total: 10 × 9^10 is about 3.5 × 10^10, so use long long in C++ and long in Java."
+      ],
+      "time": "O(D²), D = number of digits",
+      "space": "O(D) for the text"
+    },
+    {
+      "key": "fastpow",
+      "title": "Peel digits with % 10 and use square-and-multiply powers",
+      "expect": "pass",
+      "idea": [
+        "Work with the number itself instead of text. Count the digits by dividing by 10 until nothing is left (0 still counts as one digit). Then peel off the last digit with N % 10, drop it with N / 10, and repeat.",
+        "For the power, use square-and-multiply: to get x^10, square x to get x^2, x^4, x^8 and multiply together the ones whose bits are set in 10 (x^8 × x^2). That needs about log2(D) multiplications instead of D.",
+        "Here D is at most 10, so both steps are instant. The point is the method: the same digit-peeling and fast power are what you need when the exponent is large, and they use no extra memory for a string."
+      ],
+      "time": "O(D log D)",
+      "space": "O(1) extra"
+    }
+  ]
+}

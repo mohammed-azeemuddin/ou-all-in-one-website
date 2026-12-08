@@ -1,0 +1,40 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Cross out a matching letter in the second word for each letter",
+      "expect": "pass",
+      "idea": [
+        "First make both lines lowercase and remove the spaces. Then take the letters of the first word one by one. For each, search the second word for the same letter that is not crossed out yet, and cross it out. If some letter has no match, or the lengths differ, they are not anagrams.",
+        "Example: listen and silent. l finds the l in silent, i finds the i, and so on. Every letter is matched and nothing is left over, so the answer is YES.",
+        "Each search may walk the whole second word, so the work grows like N × N. It passes the tests here, but two words of 10^5 letters would need billions of comparisons."
+      ],
+      "time": "O(N²)",
+      "space": "O(N)"
+    },
+    {
+      "key": "sort",
+      "title": "Sort the letters of both words and compare",
+      "expect": "pass",
+      "idea": [
+        "If two words use exactly the same letters the same number of times, sorting their letters gives the same string. If they differ in even one letter, the sorted strings differ too.",
+        "Example: listen sorts to eilnst, and silent also sorts to eilnst, so YES. apple sorts to aelpp, papels sorts to aelpps, so NO.",
+        "Sorting takes about N log N steps, much less than N × N. It passes. It is short to write, which makes it a good exam answer, but the next step avoids sorting altogether."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "count",
+      "title": "Count letters up for one word and down for the other",
+      "expect": "pass",
+      "idea": [
+        "Keep a count for each letter. Add 1 for every letter of the first word and take 1 away for every letter of the second word (skip spaces, and lowercase first).",
+        "If the words are anagrams, every letter is added and taken away the same number of times, so all counts end at 0. Any count that is not 0 means some letter appears more often in one word.",
+        "This is one pass over each word, so N steps in total. The table holds one count per different character, a small fixed size. That is the fastest possible, since every letter has to be read at least once."
+      ],
+      "time": "O(N)",
+      "space": "O(1) extra (one count per different character)"
+    }
+  ]
+}

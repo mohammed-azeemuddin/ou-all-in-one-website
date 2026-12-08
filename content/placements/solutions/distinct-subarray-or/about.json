@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "every",
+      "title": "OR every subarray, growing it from each start",
+      "expect": "slow",
+      "idea": [
+        "Try every subarray and put its OR into a set; the answer is the size of the set. To avoid recomputing, fix a start i and extend the end j one step at a time: the OR of a[i..j] is the OR of a[i..j − 1] with a[j]. So each subarray costs just one OR.",
+        "Example: 1 2 3 2. From start 0 we get 1, 3, 3, 3; from start 1 we get 2, 3, 3; from start 2 we get 3, 3; from start 3 we get 2. The set is {1, 2, 3}, so the answer is 3.",
+        "There are about N² / 2 subarrays. For N = 10^5 that is 5 billion, far too many, so it runs out of time on the big tests."
+      ],
+      "time": "O(N²)",
+      "space": "O(number of distinct ORs)"
+    },
+    {
+      "key": "ending",
+      "title": "Keep only the ORs of subarrays ending here",
+      "expect": "pass",
+      "idea": [
+        "Look at all the subarrays that end at position j. Their ORs are exactly: a[j] alone, plus a[j] OR'ed with each OR of a subarray ending at j − 1. So keep a small set cur of those ORs and update it as you move right: cur = {x | v for v in cur} plus {x}. Add every value of cur to one big set of answers.",
+        "Why is cur small? Going left from j, the OR can only gain bits, never lose them. Every new value has at least one more bit than the one before, and numbers up to 10^9 have only 30 bits. So cur never holds more than about 31 values, however long the array is.",
+        "Example: 1 2 3 2. cur goes {1}, then {3, 2}, then {3}, then {3, 2}. All values seen: {1, 2, 3}, answer 3.",
+        "That is about 31 × N steps instead of N² / 2, so it passes every test here, including the largest."
+      ],
+      "time": "O(N × 30)",
+      "space": "O(N × 30) for the answer set"
+    }
+  ]
+}

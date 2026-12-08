@@ -1,0 +1,40 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Take or skip each job, trying both",
+      "expect": "slow",
+      "idea": [
+        "Sort the jobs by start time. Write best(i): the largest profit using only jobs i, i + 1, ... (in this order). For job i there are two choices. Skip it, and get best(i + 1). Or take it, earn its profit, and continue from the first job that starts at or after job i ends, say job nxt, to get profit[i] + best(nxt). Keep the larger.",
+        "best(N) = 0 because no jobs are left, and the answer is best(0). Example: jobs (1, 3, 50), (2, 5, 20), (3, 6, 70), (5, 7, 30). Taking the job from 1 to 3 and then the job from 3 to 6 gives 50 + 70 = 120, which is the best.",
+        "This is correct, but every call can make two more calls and nothing is remembered. The calls grow exponentially with N, so it runs out of time once there are more than a few dozen jobs."
+      ],
+      "time": "O(2^N)",
+      "space": "O(N) for the recursion"
+    },
+    {
+      "key": "scan",
+      "title": "Sort by end time and scan back for the last job that fits",
+      "expect": "pass",
+      "idea": [
+        "Sort the jobs by end time instead, and fill best[i] = the largest profit using only the first i jobs. Each value is computed once, so nothing is repeated.",
+        "For job i (start s, profit p), either skip it, giving best[i - 1], or take it. If we take it, the earlier jobs we keep must end at or before s. Because the jobs are sorted by end time, those are exactly the first j jobs for some j. Find j by walking back from job i - 1 while the end time is more than s. Then best[i] = max(best[i - 1], p + best[j]).",
+        "This passes every test here, because in these inputs only a few jobs overlap each job and the walk back is short. But in the worst case (many long jobs that overlap) each walk can go back almost N jobs, which is N² steps in total. The next step makes each search fast in every case."
+      ],
+      "time": "O(N²) worst case",
+      "space": "O(N)"
+    },
+    {
+      "key": "binary",
+      "title": "Find the last job that fits with binary search",
+      "expect": "pass",
+      "idea": [
+        "Same table as before: sort by end time, best[i] = max(best[i - 1], p + best[j]), where j is how many of the earlier jobs end at or before this job's start s.",
+        "The end times are sorted, so j can be found by binary search instead of walking back: it is the number of end times among the first i - 1 jobs that are ≤ s (bisect_right in Python, upper_bound in C++). Each search takes about log2(N) ≈ 17 steps.",
+        "Sorting costs N log N and each of the N searches costs log N, so the whole thing is O(N log N) no matter how the jobs overlap. That is fast even for N = 10^5."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "count",
+      "title": "Count up from 0 to N in base B like an odometer",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: start with the number 0 written in base B and add 1 to it N times. Adding 1 works like a car's odometer: raise the last digit; if it goes past B − 1, set it to 0 and carry 1 into the digit on its left, and so on. After N additions the digits are N in base B.",
+        "Example: N = 5, B = 2. 0 → 1 → 10 → 11 → 100 → 101. So 5 is 101 in base 2.",
+        "This is correct, but it takes N steps. N can be 10^18, and even a billion steps per second would need over 30 years. It passes the small tests and runs out of time on the big ones."
+      ],
+      "time": "O(N)",
+      "space": "O(log N) for the digits"
+    },
+    {
+      "key": "divide",
+      "title": "Take N % B as the next digit and divide N by B",
+      "expect": "pass",
+      "idea": [
+        "The last digit of N in base B is N % B, exactly like the last decimal digit is N % 10. Dividing N by B (whole-number division) removes that digit. Repeat until N becomes 0. The digits come out from right to left, so reverse them at the end (or add each new digit to the front).",
+        "Turn a digit value into a character with the string \"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\": value 10 is A, 11 is B, and so on. If N is 0 at the start, print 0.",
+        "Example: N = 718, B = 12. 718 % 12 = 10 (A), N = 59. 59 % 12 = 11 (B), N = 4. 4 % 12 = 4, N = 0. Reading the digits backwards gives 4BA.",
+        "Each step divides N by at least 2, so there are at most about 60 steps for N up to 10^18. It passes every test."
+      ],
+      "time": "O(log_B N)",
+      "space": "O(log_B N) for the answer"
+    }
+  ]
+}

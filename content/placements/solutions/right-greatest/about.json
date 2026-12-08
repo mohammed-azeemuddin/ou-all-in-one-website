@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Scan everything to the right of each element",
+      "expect": "pass",
+      "idea": [
+        "The most direct idea: for each position i, look at every element after it and keep the largest. That largest value is what goes at position i. The last position has nothing on its right, so it gets -1.",
+        "Example: 16 17 4 3 5 2. For 16 the elements on the right are 17 4 3 5 2, the largest is 17. For 4 they are 3 5 2, the largest is 5. The answer is 17 5 5 5 2 -1.",
+        "This is correct, but position 0 scans N − 1 elements, position 1 scans N − 2, and so on: about N²/2 steps. It passes here because the tests are small, but with N = 10^5 it would be about 5 billion steps."
+      ],
+      "time": "O(N²)",
+      "space": "O(N) for the output"
+    },
+    {
+      "key": "optimal",
+      "title": "Walk from the right carrying the maximum",
+      "expect": "pass",
+      "idea": [
+        "Notice that the answer for position i is just the largest of everything from i + 1 to the end. The answer for i − 1 needs the same group plus one more element, a[i]. So there is no need to scan again.",
+        "Walk from the right end with a variable best that starts at -1. At each position, first write best as the answer, then update best = max(best, a[i]). Each element is looked at once.",
+        "Example: 16 17 4 3 5 2 from the right: write -1, best 2; write 2, best 5; write 5, best 5; write 5, best 5; write 5, best 17; write 17. Reading left to right: 17 5 5 5 2 -1. One pass, so it handles N = 10^5 easily."
+      ],
+      "time": "O(N)",
+      "space": "O(N) for the output"
+    }
+  ]
+}

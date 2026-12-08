@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "prepend",
+      "title": "Put each character in front of the result",
+      "expect": "pass",
+      "idea": [
+        "Start with an empty result and read the string from left to right. Put each character in front of what you have so far: result = ch + result. The first character ends up last and the last one ends up first.",
+        "Example: Osmania builds O, sO, msO, amsO, ... and finishes as ainamsO. Spaces are characters too, so \"a b c\" becomes \"c b a\".",
+        "It is easy to write, but in Python, Java and JavaScript strings cannot be changed. Every ch + result makes a brand new string and copies everything so far, so the total work is 1 + 2 + ... + N, about N² / 2 copies. It passes here, but for 10^5 characters it is about 5 × 10^9 copies."
+      ],
+      "time": "O(N²)",
+      "space": "O(N)"
+    },
+    {
+      "key": "swap",
+      "title": "Swap characters from both ends",
+      "expect": "pass",
+      "idea": [
+        "Put the characters in an array (Python list, Java char array) so they can be changed in place. Keep two pointers: left at the start and right at the end.",
+        "Swap chars[left] and chars[right], then move left one step right and right one step left. Stop when they meet in the middle. Each swap fixes two positions at once.",
+        "Example: Osmania: swap O and a, then s and i, then m and n, and the middle a stays. Result: ainamsO.",
+        "Each character is moved once, so it takes N / 2 swaps with no copying of the whole string. It passes every test and is what interviewers mean by reversing without a built-in function."
+      ],
+      "time": "O(N)",
+      "space": "O(N) for the array (O(1) extra in C++, where strings can be changed)"
+    }
+  ]
+}

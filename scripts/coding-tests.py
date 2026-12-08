@@ -239,8 +239,15 @@ def _(r, s):
 
 
 def main():
+    # Optional: --only id ... [--out file]  (writes just those problems to another file; used while writing solutions)
+    args = sys.argv[1:]; only = None; path = os.path.join(HERE, '..', 'content', 'placements', 'coding-tests.json')
+    if '--out' in args:
+        i = args.index('--out'); path = args[i + 1]; del args[i:i + 2]
+    if '--only' in args:
+        only = set(args[args.index('--only') + 1:])
     out = {}; missing = []
     for pid, p in PROBLEMS.items():
+        if only is not None and pid not in only: continue
         tests = [{'in': x, 'out': run(p['solution'], x)} for x in p['samples']]
         f = G.get(pid)
         if not f:
@@ -264,7 +271,6 @@ def main():
                 if x not in seen:
                     seen.add(x); tests.append({'in': x, 'out': run(p['solution'], x)})
         out[pid] = tests
-    path = os.path.join(HERE, '..', 'content', 'placements', 'coding-tests.json')
     with open(path, 'w') as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(',', ':'))
     size = os.path.getsize(path)

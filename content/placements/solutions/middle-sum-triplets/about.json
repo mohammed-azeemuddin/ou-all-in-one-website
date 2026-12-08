@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "array",
+      "title": "Store the array and check every window of three",
+      "expect": "pass",
+      "idea": [
+        "A group of three consecutive elements starts at some index i and covers a[i], a[i + 1], a[i + 2]. The last group starts at N − 3, so there are N − 2 groups (none if N is less than 3).",
+        "Store all N numbers, then for every i from 0 to N − 3 check a[i] + a[i + 2] == a[i + 1] and count the matches. Example: 1 3 2 -1 -3. The groups are (1, 3, 2): 1 + 2 = 3, yes. (3, 2, -1): 3 − 1 = 2, yes. (2, -1, -3): 2 − 3 = -1, yes. The answer is 3.",
+        "Each group is checked once, so this is already O(N) time and passes every test. The only waste is memory: it keeps all N numbers even though each check needs just three of them."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "rolling",
+      "title": "Keep only the last three numbers while reading",
+      "expect": "pass",
+      "idea": [
+        "A check only ever looks at three neighbours. So instead of storing the array, keep three variables: first, middle and third. Each time a new number arrives, slide them along: first takes middle, middle takes third, and third takes the new number.",
+        "After the third number has been read, every slide gives one new group to check: first + third == middle. The count is the same as before.",
+        "Time is still O(N), but the memory no longer grows with N: three variables are enough. In C++ and Java the numbers are read one at a time, so the whole program uses O(1) extra memory. This matters when the input is too big to keep in memory."
+      ],
+      "time": "O(N)",
+      "space": "O(1) extra"
+    }
+  ]
+}

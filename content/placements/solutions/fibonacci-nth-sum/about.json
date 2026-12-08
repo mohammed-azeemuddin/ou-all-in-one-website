@@ -1,0 +1,41 @@
+{
+  "approaches": [
+    {
+      "key": "recursion",
+      "title": "Call the formula F(n) = F(n − 1) + F(n − 2) directly",
+      "expect": "slow",
+      "idea": [
+        "Write a function that follows the definition: F(1) = F(2) = 1, and otherwise F(n) = F(n − 1) + F(n − 2). Then print F(N), and add F(1) + F(2) + ... + F(N) for the sum.",
+        "It is correct, but very wasteful. F(10) calls F(9) and F(8), F(9) calls F(8) again, and so on: the same terms are worked out again and again. The number of calls grows about as fast as the Fibonacci numbers themselves.",
+        "F(40) already needs hundreds of millions of calls, and N can be 90. It passes the small tests but runs out of time on the big ones."
+      ],
+      "time": "O(1.62^N)",
+      "space": "O(N) for the recursion"
+    },
+    {
+      "key": "memo",
+      "title": "Remember each term once it is known",
+      "expect": "pass",
+      "idea": [
+        "The recursion is slow only because it forgets. Keep an array memo where memo[n] holds F(n) once it has been worked out. Before computing, check the array; after computing, store the answer.",
+        "Now each term from F(1) to F(N) is computed exactly once, so there are only about N steps. The sum is just these N stored terms added together.",
+        "F(90) is about 2.9 × 10^18 and the sum is about 7.5 × 10^18, so use 64-bit numbers (long long, long, or BigInt in JavaScript, whose normal numbers lose digits above 2^53). This passes every test here; the next step does the same work without the array or the recursion."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "loop",
+      "title": "Walk the series with two variables",
+      "expect": "pass",
+      "idea": [
+        "Each term needs only the two terms just before it. So keep two variables, a = current term and b = next term, starting at a = 1, b = 1.",
+        "Repeat N times: add a to the running sum, remember a as the latest term, then move forward with a, b = b, a + b. After N steps the latest term is F(N) and the sum is complete.",
+        "Example: N = 5. The terms are 1 1 2 3 5, so F(5) = 5 and the sum is 12.",
+        "Same N steps as the memo version, but only a few variables and no recursion, so it is the simplest and the one to write in an exam. It passes every test here."
+      ],
+      "time": "O(N)",
+      "space": "O(1)"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every base from 2 upwards",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: try B = 2, 3, 4, ... in order. For each base, write M in that base by taking M % B and dividing by B again and again, and check that every digit equals the last one. The first base that works is the smallest, so print it and stop.",
+        "This always stops: in base M + 1, the number M is a single digit. For example 63 in base 2 is 111111, which already works, and 7 in base 2 is 111.",
+        "The trouble is how far it may have to go. For a prime M like 41, no small base works and the answer is M − 1 = 40, where 41 is 1 1. So the loop can run about M times, and M can be 10^12. It passes the small tests and runs out of time on the big ones."
+      ],
+      "time": "O(M log M)",
+      "space": "O(1)"
+    },
+    {
+      "key": "sqrt",
+      "title": "Check small bases one by one, then use divisors for two-digit bases",
+      "expect": "pass",
+      "idea": [
+        "Split the bases into two kinds. If B × B ≤ M, then M has three or more digits in base B. There are only about √M such bases (10^6 when M = 10^12), so check each one the same way as before, smallest first.",
+        "If B × B > M, then M has at most two digits. Two equal digits d d mean M = d × B + d = d × (B + 1), with 1 ≤ d < B. So B + 1 must be M / d for some divisor d of M. Because d < B, d is below √M, so trying d from 1 up to √M finds every such base: B = M / d − 1, kept only when B > d and B × B > M. Take the smallest.",
+        "If neither kind works, M is a single digit in base M + 1. For M ≥ 3 that never happens, because d = 1 gives base M − 1 with digits 1 1.",
+        "Example: M = 41. No base from 2 to 6 works (41 is 101001, 1112, 221, 131, 105). Divisors: d = 1 gives B = 40, where 41 is 1 1. So the answer is 40. Both parts take about √M steps, so this passes even for M = 10^12."
+      ],
+      "time": "O(√M)",
+      "space": "O(1)"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Decide day by day: act or wait",
+      "expect": "slow",
+      "idea": [
+        "Walk through the days. On each day there are only two choices. If you hold no share, you can buy (if you still have a trade left) or wait. If you hold a share, you can sell or wait. Write best(i, j, holding): the most extra money you can make from day i to the end, with j trades still allowed. A trade is counted when you buy.",
+        "best(i, j, holding) is the larger of: wait, which is best(i + 1, j, holding); or act, which is -price[i] + best(i + 1, j - 1, true) when buying, or +price[i] + best(i + 1, j, false) when selling. When the days run out, or no trades are left and you hold nothing, the answer is 0. The answer is best(0, K, false).",
+        "Example: prices 3 2 6 5 0 3 with K = 2. Buy at 2, sell at 6 (+4), buy at 0, sell at 3 (+3). Total 7.",
+        "This tries every plan, and each day doubles the number of plans, so it is about 2^N calls. Even N = 60 is far too many, so it runs out of time on the bigger tests."
+      ],
+      "time": "O(2^N)",
+      "space": "O(N) for the recursion"
+    },
+    {
+      "key": "memo",
+      "title": "Remember each (day, trades left, holding) answer",
+      "expect": "pass",
+      "idea": [
+        "The brute force asks for the same best(i, j, holding) again and again: many different plans arrive at day i with the same trades left and the same holding state, and from there the future is identical. So store each answer the first time and reuse it.",
+        "There are only N × (K + 1) × 2 different states, and each one does a constant amount of work. That turns 2^N calls into about 2 × N × K steps, which passes every test here.",
+        "Its weaknesses: the table holds N × K × 2 numbers, and the recursion goes N calls deep. With N = 10^5 and K = 100 that is 20 million stored values and a very deep call stack. The next step needs only O(K) memory and no recursion."
+      ],
+      "time": "O(N × K)",
+      "space": "O(N × K)"
+    },
+    {
+      "key": "optimal",
+      "title": "Keep the best buy and sell money for each trade count",
+      "expect": "pass",
+      "idea": [
+        "Go forward through the days instead. For each j from 1 to K keep two numbers: buy[j], the most money you can have while holding a share during your j-th trade, and sell[j], the most money you can have after finishing j trades. Start with buy[j] very small (impossible yet) and sell[j] = 0.",
+        "On each day with price x, for j = 1 to K: buy[j] = max(buy[j], sell[j - 1] - x), meaning either keep the old share or buy today after j - 1 finished trades. Then sell[j] = max(sell[j], buy[j] + x), meaning either keep the old result or sell today. The answer is sell[K].",
+        "Each day only needs the numbers from the day before, so we overwrite the same two small arrays. That is the same N × K work as the memo, but with only O(K) memory and no recursion, so it is simpler and safer on the largest inputs."
+      ],
+      "time": "O(N × K)",
+      "space": "O(K)"
+    }
+  ]
+}

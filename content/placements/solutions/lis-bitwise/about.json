@@ -1,0 +1,40 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every subsequence, taking or skipping each number",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: walk along the array and, at every number, try both choices. Skip it, or take it if it is bigger than the last number taken and the pair passes the bit rule (x AND y) × 2 < (x OR y). The longest chain found over all these choices is the answer.",
+        "This is correct, because every valid subsequence is one path of take/skip choices. But the number of paths grows like 2^N. With N = 800 there are far too many, so it runs out of time on the bigger tests even though it is fine for tiny ones."
+      ],
+      "time": "O(2^N)",
+      "space": "O(N) for the recursion"
+    },
+    {
+      "key": "table",
+      "title": "For each number, look back at every earlier number",
+      "expect": "pass",
+      "idea": [
+        "Let best[i] be the length of the longest valid subsequence that ends at A[i]. On its own A[i] gives length 1. If an earlier A[j] is smaller and the pair A[j], A[i] passes the bit rule, then we can put A[i] after the best chain ending at A[j], giving best[j] + 1.",
+        "So best[i] = 1 + the largest best[j] over all such j < i (or just 1 if there is none). Fill best from left to right; the answer is the largest value in best. This is the classic longest increasing subsequence method with one extra check.",
+        "It does about N²/2 checks, which is 2 × 10^6 at N = 2000, so it passes every test here. The next step is still worth knowing: once you see what the bit rule really means, you never need to look at every earlier number."
+      ],
+      "time": "O(N²)",
+      "space": "O(N)"
+    },
+    {
+      "key": "optimal",
+      "title": "Group the numbers by their highest set bit",
+      "expect": "pass",
+      "idea": [
+        "Look at the bit rule for x < y. Since OR = AND + XOR, the rule (x AND y) × 2 < (x OR y) is the same as AND < XOR. If x and y have the same highest bit, AND has that bit and XOR does not, so the rule fails. If y's highest bit is higher, XOR has that bit and AND is at most x, which is smaller, so the rule holds. (0 counts as having the lowest 'highest bit' of all.)",
+        "So a valid subsequence is just one where every next number has a strictly higher highest bit than the one before it. A higher highest bit also means a bigger number, so 'increasing' comes automatically. Values are below 2^30, so there are only 31 groups (bit length 0 to 30).",
+        "Keep level[g] = the longest valid chain seen so far that ends with a number of bit length g. For each A[i] with bit length g, the best chain ending at it is 1 + the largest level[h] for h < g; update level[g] with it. The answer is the largest level.",
+        "Example: 15 6 5 12 1 have bit lengths 4 3 3 4 1. At 12 (length 4), the best earlier group below 4 is length 3 with chain 1, so 12 gets 2 (for example 6 then 12). The answer is 2. This is about 31 steps per number instead of N."
+      ],
+      "time": "O(N × 31)",
+      "space": "O(31)"
+    }
+  ]
+}

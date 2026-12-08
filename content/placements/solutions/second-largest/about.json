@@ -1,0 +1,30 @@
+{
+  "approaches": [
+    {
+      "key": "sort",
+      "title": "Sort the distinct values and take the one before the top",
+      "expect": "pass",
+      "idea": [
+        "Remove the repeats, sort what is left, and the second largest distinct value is the one just before the last. If only one distinct value is left, there is no second largest, so print -1.",
+        "Example: 4 9 2 9 7. The distinct values sorted are 2 4 7 9, so the answer is 7. For 5 5 5 there is only the value 5, so the answer is -1.",
+        "The repeats matter: if you just sorted 4 9 2 9 7 and took the second last value, you would get 9 again, which is wrong.",
+        "This passes every test here. But sorting does far more work than needed: we only care about the top two values, not the order of all of them."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "onepass",
+      "title": "Keep the largest and second largest in one pass",
+      "expect": "pass",
+      "idea": [
+        "Walk through the numbers once and remember two things: first, the largest value seen so far, and second, the largest value that is strictly smaller than first.",
+        "For each value x: if x is bigger than first, the old first becomes second and x becomes first. Else, if x is smaller than first but bigger than second, x becomes the new second. If x equals first, skip it, because we want distinct values.",
+        "Example: 4 9 2 9 7. After 4: first 4. After 9: first 9, second 4. 2 changes nothing. The second 9 is skipped. After 7: second 7. Answer 7.",
+        "Values can be any 32-bit number, so start with a flag (or a 64-bit value smaller than every input) to mean 'not found yet'. This is one pass with no sorting and no extra array, so it is the best we can do."
+      ],
+      "time": "O(N)",
+      "space": "O(1) extra"
+    }
+  ]
+}

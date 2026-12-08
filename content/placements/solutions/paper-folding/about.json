@@ -1,4 +1,5 @@
 {
+  "bruteFitsLimits": true,
   "approaches": [
     {
       "key": "brute",

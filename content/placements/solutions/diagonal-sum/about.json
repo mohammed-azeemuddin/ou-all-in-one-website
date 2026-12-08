@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "cells",
+      "title": "Visit every cell and test if it is on a diagonal",
+      "expect": "pass",
+      "idea": [
+        "A cell (i, j) is on the main diagonal when i == j, and on the other diagonal when i + j == N − 1. The direct idea: visit all N × N cells and add the value whenever either test is true.",
+        "Using one if with an or means the centre cell of an odd-sized matrix is added only once, even though it is on both diagonals. Example: 1 2 3 / 4 5 6 / 7 8 9. The cells on a diagonal are 1, 3, 5, 7, 9, so the sum is 25.",
+        "It passes here, but it tests N² cells to find only about 2N useful ones. For N = 1000 that is a million tests for 2000 values."
+      ],
+      "time": "O(N²)",
+      "space": "O(N²) for the matrix"
+    },
+    {
+      "key": "diagonals",
+      "title": "Jump straight to the two diagonal cells in each row",
+      "expect": "pass",
+      "idea": [
+        "Each row i has exactly two diagonal cells: m[i][i] and m[i][N − 1 − i]. So loop over the rows only and add both, which is 2N additions instead of N² tests.",
+        "When N is odd the two cells of the middle row are the same cell, the centre, and it was added twice. Subtract it once. Example: 1 2 3 / 4 5 6 / 7 8 9 gives (1 + 3) + (5 + 5) + (9 + 7) = 30, minus the centre 5 = 25.",
+        "Reading the matrix still takes N² steps, but the work after reading drops from N² to N. This is the standard answer interviewers expect."
+      ],
+      "time": "O(N) after reading the matrix",
+      "space": "O(N²) for the matrix"
+    }
+  ]
+}

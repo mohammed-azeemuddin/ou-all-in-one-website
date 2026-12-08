@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "every",
+      "title": "Try every divisor below the number",
+      "expect": "pass",
+      "idea": [
+        "First add up the ASCII codes of the characters: \"ad\" gives 97 + 100 = 197. Then check two numbers: the length and this sum. The string is a prime string only when both are prime.",
+        "Write one is_prime(n) function and call it twice. The most direct version tries every d from 2 to n - 1: if any d divides n, n is not prime. Numbers below 2 are never prime.",
+        "The sum is at most 1000 × 122 = 122000, so even trying every divisor is fast enough and this passes here. But when the sum is a prime near 10^5, it still tries about 10^5 divisors, and most of them are pointless."
+      ],
+      "time": "O(L + S), where L is the length and S the ASCII sum",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "sqrt",
+      "title": "Try divisors only up to the square root",
+      "expect": "pass",
+      "idea": [
+        "If n = a × b, one of a and b is at most √n. So if no number from 2 to √n divides n, nothing bigger can either, and n is prime. Write the loop condition as d × d ≤ n to avoid square roots with decimals.",
+        "Example: for 197, √197 is about 14, so we only try 2 to 14. None of them divides 197, so it is prime. The length 2 is prime too, so \"ad\" prints Yes.",
+        "For a sum near 122000 this is about 350 checks instead of 10^5. It passes every test, and it is the is_prime you should write in any exam."
+      ],
+      "time": "O(L + √S)",
+      "space": "O(1) extra"
+    }
+  ]
+}

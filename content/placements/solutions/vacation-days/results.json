@@ -1,0 +1,38 @@
+{
+ "pairs": {
+  "python": {
+   "passed": 11,
+   "total": 12
+  },
+  "cpp": {
+   "passed": 12,
+   "total": 12
+  },
+  "java": {
+   "passed": 12,
+   "total": 12
+  },
+  "javascript": {
+   "passed": 12,
+   "total": 12
+  }
+ },
+ "window": {
+  "python": {
+   "passed": 12,
+   "total": 12
+  },
+  "cpp": {
+   "passed": 12,
+   "total": 12
+  },
+  "java": {
+   "passed": 12,
+   "total": 12
+  },
+  "javascript": {
+   "passed": 12,
+   "total": 12
+  }
+ }
+}

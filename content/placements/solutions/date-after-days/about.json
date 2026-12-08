@@ -1,0 +1,30 @@
+{
+  "approaches": [
+    {
+      "key": "daily",
+      "title": "Turn the calendar one day at a time",
+      "expect": "pass",
+      "idea": [
+        "Do exactly what a person flipping a desk calendar would do: add one day, N times. After each step, if the day is past the end of the month, go to day 1 of the next month; if the month is past 12, go to January of the next year.",
+        "The only tricky part is the length of February. A year is a leap year if it is divisible by 4, except years divisible by 100 that are not divisible by 400. So 2024 and 2000 are leap years, but 1900 and 2100 are not.",
+        "Example: 28.02.2024 plus 1 day. 2024 is a leap year, so February has 29 days and the answer is 29.02.2024.",
+        "This takes N steps. N is at most 10^6, which is small enough, so it passes every test here. But it wastes time walking through each day of a month one by one."
+      ],
+      "time": "O(N)",
+      "space": "O(1)"
+    },
+    {
+      "key": "monthly",
+      "title": "Jump a whole month at a time",
+      "expect": "pass",
+      "idea": [
+        "Instead of single days, jump to the 1st of the next month whenever N is big enough. From day d of a month with L days, reaching the 1st of the next month uses L − d + 1 days. Take that from N and move to the next month (and the next year after December).",
+        "Keep jumping while d + N goes past the end of the current month. When it no longer does, the rest fits inside this month: the answer is day d + N.",
+        "Example: 15.08.2026 plus 200 days. August: 17 days to reach 01.09, leaving 183. Then September 30 (153 left), October 31 (122), November 30 (92), December 31 (61, now 2027), January 31 (30). February 2027 has 28 days, and 1 + 30 > 28, so jump once more: 28 days used, 2 left. Now 1 + 2 fits in March, so the answer is 03.03.2027.",
+        "Each loop step covers about 30 days, so 10^6 days take only about 33,000 steps instead of a million. It passes every test, and it is the method to use when there is no date library."
+      ],
+      "time": "O(N / 28)",
+      "space": "O(1)"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+ "insertion": {
+  "python": {
+   "passed": 10,
+   "total": 11
+  },
+  "cpp": {
+   "passed": 10,
+   "total": 11
+  },
+  "java": {
+   "passed": 11,
+   "total": 11
+  },
+  "javascript": {
+   "passed": 11,
+   "total": 11
+  }
+ },
+ "count": {
+  "python": {
+   "passed": 11,
+   "total": 11
+  },
+  "cpp": {
+   "passed": 11,
+   "total": 11
+  },
+  "java": {
+   "passed": 11,
+   "total": 11
+  },
+  "javascript": {
+   "passed": 11,
+   "total": 11
+  }
+ },
+ "dutchflag": {
+  "python": {
+   "passed": 11,
+   "total": 11
+  },
+  "cpp": {
+   "passed": 11,
+   "total": 11
+  },
+  "java": {
+   "passed": 11,
+   "total": 11
+  },
+  "javascript": {
+   "passed": 11,
+   "total": 11
+  }
+ }
+}

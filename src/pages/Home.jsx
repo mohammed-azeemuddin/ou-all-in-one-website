@@ -170,6 +170,15 @@ function PlacementsPanel({ idx }) {
             <span aria-hidden="true">{SECTION_ICON[s.id]}</span> {s.title.replace(' MCQs', '').replace('Quantitative ', '').replace('Logical ', '')} <small>{s.topics.reduce((a, t) => a + t.count, 0).toLocaleString('en-IN')}</small>
           </Link>
         ))}
+        {idx ? (
+          <Link to="/placements/coding" className="hx-chip">
+            <span aria-hidden="true">⌨️</span> Coding <small>{(idx.coding ?? []).length || ''}</small>
+          </Link>
+        ) : (
+          <span className="hx-chip hx-chip-ph" aria-hidden="true">
+            <span>⌨️</span> Coding <small>&nbsp;</small>
+          </span>
+        )}
       </div>
       <div className="hx-ctas">
         <Link to="/placements/mock/tcs-nqt-mock-1" className="btn">Start a free mock <span aria-hidden="true">→</span></Link>

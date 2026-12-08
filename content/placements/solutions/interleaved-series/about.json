@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "walk",
+      "title": "Write out the series term by term",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: build the mixed series one position at a time. Keep two counters, one for the natural numbers written so far and one for the squares. At an odd position write the next natural number, at an even position write the next square. Stop at position N and print the last term.",
+        "Example: N = 7. The series starts 1, 1, 2, 4, 3, 9, 4. Position 7 is odd and holds the 4th natural number, so the answer is 4.",
+        "This is correct, but it does N steps. N can be 10^9, and a billion loop steps take far too long, so it runs out of time on the biggest tests. The squares also reach about 2.5 × 10^17, so they need 64-bit numbers."
+      ],
+      "time": "O(N)",
+      "space": "O(1)"
+    },
+    {
+      "key": "formula",
+      "title": "Jump straight to the Nth term with a formula",
+      "expect": "pass",
+      "idea": [
+        "Look at where each series sits. The natural numbers are at positions 1, 3, 5, 7, ..., so the natural number k is at position 2k − 1. The squares are at positions 2, 4, 6, 8, ..., so k² is at position 2k.",
+        "Turn that around. If N is odd, the term is the natural number k = (N + 1) / 2. If N is even, the term is the square of k = N / 2.",
+        "Example: N = 7 is odd, so the term is (7 + 1) / 2 = 4. N = 8 is even, so the term is (8 / 2)² = 16.",
+        "This is one calculation whatever N is, so it passes every test instantly. Use 64-bit numbers (BigInt in JavaScript), because (5 × 10^8)² is about 2.5 × 10^17."
+      ],
+      "time": "O(1)",
+      "space": "O(1)"
+    }
+  ]
+}

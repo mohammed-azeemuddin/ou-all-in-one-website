@@ -1,0 +1,42 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Add up every subarray from every starting point",
+      "expect": "slow",
+      "idea": [
+        "The most direct idea: try every start index. From that start, move the end one step at a time and keep a running total, so each new subarray costs just one addition. Keep the largest total you ever see.",
+        "Example: for 4 -1 2, the sums starting at 4 are 4, 3, 5; starting at -1 they are -1, 1; starting at 2 it is 2. The largest is 5.",
+        "This is correct, but there are about N × N / 2 subarrays. With N = 10^5 that is 5 billion additions, far too many. It passes the small tests and runs out of time on the big ones."
+      ],
+      "time": "O(N²)",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "divide",
+      "title": "Split the array in half and combine the answers",
+      "expect": "pass",
+      "idea": [
+        "Cut the array at the middle. The best subarray is either fully in the left half, fully in the right half, or it crosses the middle. Solve both halves the same way (recursion).",
+        "The crossing case is easy: it is the best sum that ends exactly at the middle (grow leftwards from mid) plus the best sum that starts right after the middle (grow rightwards from mid + 1). That takes one walk over the current part.",
+        "Each level of the recursion walks over the whole array once, and halving gives about log N levels. So the work is about N log N, around 1.7 million steps for N = 10^5. It passes.",
+        "It is still more work than needed, and the recursion has its own cost. The next step does it in one pass."
+      ],
+      "time": "O(N log N)",
+      "space": "O(log N) for the recursion"
+    },
+    {
+      "key": "optimal",
+      "title": "Keep the best sum ending at each index (Kadane's idea)",
+      "expect": "pass",
+      "idea": [
+        "Walk left to right and keep cur = the best sum of a subarray that ends at the current index. At a new value x there are only two choices: start fresh with x alone, or add x to the best run that ended just before. So cur = max(x, cur + x).",
+        "The answer is the largest cur seen anywhere, because every subarray ends at some index.",
+        "Example: -2 1 -3 4 -1 2 1 -5 4. cur goes -2, 1, -2, 4, 3, 5, 6, 1, 5. The largest is 6 (from 4 -1 2 1).",
+        "Starting with cur = best = a[0] also handles an array of only negative numbers: the answer is then the largest single value. One pass and two variables, so this is the best you can do."
+      ],
+      "time": "O(N)",
+      "space": "O(1) extra"
+    }
+  ]
+}

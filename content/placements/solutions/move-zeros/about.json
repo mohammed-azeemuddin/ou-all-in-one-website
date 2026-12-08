@@ -1,0 +1,41 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Carry each zero to the end by swapping it with its right neighbour",
+      "expect": "pass",
+      "idea": [
+        "Go through the array from right to left. Whenever you meet a 0, swap it with its right neighbour again and again until it reaches the end of the part not yet finished. Then that last place is done, so the end moves one step left.",
+        "Swapping with a neighbour never jumps a number over another non-zero number, so the non-zero numbers keep their order. Example: 0 1 0 3. The 0 at index 2 moves past 3: 0 1 3 0. The 0 at index 0 moves past 1 and 3: 1 3 0 0.",
+        "Each zero may travel almost the whole array, so with many zeros the work grows like N × N. It passes the tests here, but an array of 10^5 numbers that is half zeros would need billions of swaps."
+      ],
+      "time": "O(N²)",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "newlist",
+      "title": "Copy the non-zero numbers to a new list, then add the zeros",
+      "expect": "pass",
+      "idea": [
+        "Make a new list. Walk the array once and copy every non-zero number into it, in order. Whatever is left to fill is zeros, so add N minus (length of the new list) zeros at the end.",
+        "Example: 0 1 0 3 12 0. The non-zero numbers are 1 3 12. Three places are left, so the answer is 1 3 12 0 0 0.",
+        "Every number is looked at once, so this is N steps instead of N × N. It passes. The only cost is a second list of size N."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "optimal",
+      "title": "Move non-zero numbers forward with a write pointer, in place",
+      "expect": "pass",
+      "idea": [
+        "We can do the same thing inside the original array. Keep a write pointer w, starting at 0. Walk the array with i. When a[i] is not zero, copy it to a[w] and move w one step forward.",
+        "w never gets ahead of i, so we never overwrite a number we have not read yet. After the walk, positions 0 to w - 1 hold the non-zero numbers in their original order. Fill positions w to N - 1 with zeros.",
+        "Example: 0 1 0 3. i = 1 copies 1 to index 0, i = 3 copies 3 to index 1. Then fill indexes 2 and 3 with 0: 1 3 0 0.",
+        "Still one pass, and no second list is needed. This is the version interviewers usually want."
+      ],
+      "time": "O(N)",
+      "space": "O(1) extra"
+    }
+  ]
+}

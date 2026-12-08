@@ -1,0 +1,41 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Take or skip every number",
+      "expect": "slow",
+      "idea": [
+        "Every subsequence comes from deciding, for each number in order, whether to take it or skip it. Write best(i, last): the longest increasing subsequence we can still build from position i onwards, when the last number we took is last.",
+        "At position i we can always skip a[i]. We can take it only if it is bigger than last, and then it adds 1 and becomes the new last. Keep the better of the two choices. Start with best(0, nothing taken).",
+        "This is correct, but each number doubles the number of choices, so it is about 2^N calls. It is fine for the tiny tests and runs out of time once N reaches a few hundred."
+      ],
+      "time": "O(2^N)",
+      "space": "O(N) for the recursion"
+    },
+    {
+      "key": "dp",
+      "title": "Longest run ending at each number",
+      "expect": "pass",
+      "idea": [
+        "Turn the question around. Let dp[i] be the length of the longest increasing subsequence that ends exactly at a[i]. It is at least 1 (a[i] alone). For every earlier j with a[j] < a[i], we can put a[i] after that subsequence, so dp[i] = 1 + the largest such dp[j]. The answer is the largest dp[i].",
+        "Example: 10 9 2 5 3 7 101 18 gives dp = 1 1 1 2 2 3 4 4, so the answer is 4 (for example 2 5 7 101).",
+        "This is N × N / 2 steps, a huge gain over 2^N, and it passes every test here. At the full limit N = 10^4 it would be about 50 million steps, which is slow in Python, so the last step is still worth knowing."
+      ],
+      "time": "O(N²)",
+      "space": "O(N)"
+    },
+    {
+      "key": "optimal",
+      "title": "Keep the smallest tail for each length, with binary search",
+      "expect": "pass",
+      "idea": [
+        "Keep a list tails, where tails[k] is the smallest number that can end an increasing subsequence of length k + 1 seen so far. A smaller tail is always better, because more numbers can follow it. The list is always sorted.",
+        "For each number x, binary search for the first tail that is ≥ x. If there is none, x makes a longer subsequence than any so far: append it. Otherwise replace that tail with x, since x is a smaller ending for that length. Using ≥ (not >) keeps it strictly increasing, so 7 7 7 7 gives 1.",
+        "Example: 10 9 2 5 3 7 101 18 → tails goes [10], [9], [2], [2 5], [2 3], [2 3 7], [2 3 7 101], [2 3 7 18]. The length is 4. The list itself need not be a real subsequence, only its length matters.",
+        "Each number costs one binary search, so the total is N log N, fast even at N = 10^4."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    }
+  ]
+}

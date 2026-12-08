@@ -1,0 +1,38 @@
+{
+ "onestep": {
+  "python": {
+   "passed": 11,
+   "total": 11
+  },
+  "cpp": {
+   "passed": 11,
+   "total": 11
+  },
+  "java": {
+   "passed": 11,
+   "total": 11
+  },
+  "javascript": {
+   "passed": 11,
+   "total": 11
+  }
+ },
+ "modulo": {
+  "python": {
+   "passed": 11,
+   "total": 11
+  },
+  "cpp": {
+   "passed": 11,
+   "total": 11
+  },
+  "java": {
+   "passed": 11,
+   "total": 11
+  },
+  "javascript": {
+   "passed": 11,
+   "total": 11
+  }
+ }
+}

@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every mix of swaps and flips",
+      "expect": "slow",
+      "idea": [
+        "The number gets smaller fastest when its highest 1s disappear. A flip (cost B) turns a 1 into a 0. A swap (cost A) also removes a high 1, but the 1 lands somewhere else, so it is best to drop it onto the lowest 0. So with w swaps and f flips, the best result clears the top w + f ones and sets the lowest w zeros to 1.",
+        "The most direct plan: try every pair (w, f) you can pay for, w × A + f × B ≤ CASH, with w at most the number of 0s and w + f at most the number of 1s. Build the resulting string for each pair and keep the smallest. Strings of the same length compare like numbers, so the smallest string is the smallest number. Print it modulo 10^9 + 7.",
+        "Example: 11010 with CASH 4, A = 1, B = 3. One flip and one swap cost 4: clear the top two 1s and put a 1 on the last 0, giving 00011 = 3. That is the smallest.",
+        "This is correct, but there can be about N²/4 pairs and each string takes N steps to build. At N = 1000 that is over 10^8 steps, so it runs out of time on the big tests."
+      ],
+      "time": "O(N³)",
+      "space": "O(N)"
+    },
+    {
+      "key": "optimal",
+      "title": "For each number of swaps, spend the rest on flips",
+      "expect": "pass",
+      "idea": [
+        "Fix the number of swaps w. Any coins left over should go on flips, because one more flip clears one more high 1 and never makes the number bigger. So for each w we only need one f: f = min(ones − w, (CASH − w × A) / B), rounded down. That removes the inner loop over f.",
+        "For each w, build the string once (clear the top w + f ones, set the lowest w zeros to 1) and keep the smallest. Stop when w × A goes over CASH or there are no more 0s to swap onto. w = 0 is always allowed, so there is always an answer.",
+        "This is at most N + 1 strings of length N, about 10^6 steps for N = 1000, so it passes every test. At the end, read the best string as a binary number modulo 10^9 + 7: value = (value × 2 + bit) mod 10^9 + 7 for each bit."
+      ],
+      "time": "O(N²)",
+      "space": "O(N)"
+    }
+  ]
+}

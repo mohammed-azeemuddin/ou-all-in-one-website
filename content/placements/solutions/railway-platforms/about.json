@@ -1,0 +1,40 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "At each arrival, count the trains already at the station",
+      "expect": "slow",
+      "idea": [
+        "Turn every time into minutes since midnight (09:05 is 9 × 60 + 5 = 545). A train uses a platform for every minute from its arrival a to its departure d, both included.",
+        "The busiest moment is always the arrival minute of some train: the number of trains present only goes up when a train arrives. So for each train i, count the trains j with a[j] ≤ a[i] ≤ d[j], meaning train j is standing there when train i comes in. The largest count is the answer.",
+        "Example: 09:00-09:10, 09:05-09:20, 09:15-09:30. At 09:05 two trains are present, and at 09:15 also two, so 2 platforms. This is correct, but it compares every pair of trains: about N² steps. With N = 10^5 that is 10^10 steps, so it runs out of time on the big tests."
+      ],
+      "time": "O(N²)",
+      "space": "O(N)"
+    },
+    {
+      "key": "sort",
+      "title": "Sort arrivals and departures as events",
+      "expect": "pass",
+      "idea": [
+        "Make two events per train: an arrival at minute a (+1 train) and a departure at minute d (-1 train). Sort all 2N events by time. When an arrival and a departure share the same minute, put the arrival first, because the leaving train still holds its platform during that minute.",
+        "Walk through the sorted events with a running count of trains present. Add 1 at an arrival, subtract 1 at a departure, and remember the largest count seen. Example: 10:00-10:30 and 10:30-11:00. At 10:30 the arrival comes before the departure, so the count reaches 2 and we need 2 platforms.",
+        "Sorting costs N log N and the walk is one pass, so this passes every test. The next step drops the sort by using the fact that a day has only 1440 minutes."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "minutes",
+      "title": "Count trains minute by minute with a difference array",
+      "expect": "pass",
+      "idea": [
+        "A day has only 1440 minutes, so keep an array change[0..1440]. For each train, do change[a] += 1 (one more train from minute a) and change[d + 1] -= 1 (it is gone from the minute after it leaves).",
+        "Now walk the minutes from 0 to 1439 keeping a running sum. The running sum at minute t is exactly the number of trains present at t, and the largest one is the answer. Using d + 1 handles the rule that a train arriving at the minute another leaves needs its own platform.",
+        "Each train is touched once and the minute walk is a fixed 1440 steps, with no sorting at all. So the total work is N + 1440, which beats sorting."
+      ],
+      "time": "O(N + 1440)",
+      "space": "O(1440)"
+    }
+  ]
+}

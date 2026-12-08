@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "nested",
+      "title": "Print each number with two nested loops",
+      "expect": "pass",
+      "idea": [
+        "The outer loop goes over the rows i = 1 to N. For each row, an inner loop goes over j = 1 to i and prints j, followed by a space, or by a new line after the last number of the row.",
+        "Example: N = 3 prints 1, then 1 2, then 1 2 3.",
+        "The triangle holds about N² / 2 numbers and this prints them one at a time. With N ≤ 50 that is only about 1300 prints, so it passes every test here. Its only weakness is the many small print calls, which are slow in most languages."
+      ],
+      "time": "O(N²)",
+      "space": "O(1)"
+    },
+    {
+      "key": "growrow",
+      "title": "Grow one row and print it whole",
+      "expect": "pass",
+      "idea": [
+        "Look at two rows next to each other: row i is just row i − 1 with \" i\" added at the end. So there is no need to rebuild each row from 1.",
+        "Keep a single string row. For i = 1 to N, add i to the end of row (with a space before it, except for the first number) and print the whole row.",
+        "The output is still about N² / 2 numbers, so the big-O cannot drop below that. But each row is printed with one call instead of i calls, and each number is turned into text once. It passes every test here and is the neater way to print patterns."
+      ],
+      "time": "O(N²) for the output",
+      "space": "O(N) for the row"
+    }
+  ]
+}

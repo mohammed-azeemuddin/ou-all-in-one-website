@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "per-vowel",
+      "title": "Scan the line once for each of the ten vowels",
+      "expect": "pass",
+      "idea": [
+        "The most direct idea: there are ten vowel characters, a e i o u and A E I O U. For each one, walk along the whole line and count how many times it appears. Add the ten counts together.",
+        "Example: 'Rhythm' has no a, e, i, o or u in either case, so every count is 0 and the answer is 0.",
+        "It gives the right answer and passes every test here, but it reads the line ten times. When the line has 10^5 characters, that is a million character checks where one pass would do."
+      ],
+      "time": "O(10 × L), L = length of the line",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "one-pass",
+      "title": "One pass, checking each character against the vowel set",
+      "expect": "pass",
+      "idea": [
+        "Turn it around: walk along the line once, and for each character ask 'is this a vowel?'. Keep the vowels in a set (or a small lookup table), so the question takes constant time. Lower-casing the character first means we only need to store a e i o u.",
+        "Example: 'Osmania University'. The vowels are O a i a U i e i, so the answer is 8.",
+        "Each character is looked at exactly once, so it is one pass instead of ten. Spaces and other characters are simply not vowels, so the whole line can be checked as it is."
+      ],
+      "time": "O(L)",
+      "space": "O(1) extra"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "each-letter",
+      "title": "Search the line once for each letter",
+      "expect": "pass",
+      "idea": [
+        "First turn the line into lower case, so A and a count as the same letter. Then, for each of the 26 letters a to z, search the whole line for it. If any letter is never found, the line is not a pangram, so print NO; if all 26 are found, print YES.",
+        "Example: Hello world has no a, so we can stop at the very first letter and print NO.",
+        "This is correct and simple. It reads the line up to 26 times, about 26 × N steps, which passes easily here. But it repeats a lot of work: every search walks over the same characters again."
+      ],
+      "time": "O(26 × N)",
+      "space": "O(N) for the lower-case copy"
+    },
+    {
+      "key": "one-pass",
+      "title": "Tick off letters in one pass",
+      "expect": "pass",
+      "idea": [
+        "Read the line only once. Keep 26 boxes, one per letter, all unticked at the start, and a count of ticked boxes. For each character that is a letter, find its box (ch − 'a' after lower-casing) and tick it if it was not ticked yet, adding 1 to the count. Spaces, digits and punctuation are skipped.",
+        "At the end the line is a pangram exactly when the count is 26. You can even stop early as soon as the count reaches 26.",
+        "Each character is looked at once, so this takes N steps instead of up to 26 × N, and it needs only 26 boxes of memory. That makes it the best version."
+      ],
+      "time": "O(N)",
+      "space": "O(1) extra (26 boxes)"
+    }
+  ]
+}

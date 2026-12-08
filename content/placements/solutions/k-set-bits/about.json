@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "each",
+      "title": "Count the 1 bits of every number below N",
+      "expect": "pass",
+      "idea": [
+        "Go through every x from 0 to N − 1. Count its 1 bits: look at x % 2 (the last bit), then divide x by 2, until x is 0. If the count is exactly K, add 1 to the answer.",
+        "Example: N = 7, K = 2. Among 0 to 6, the numbers 3 (11), 5 (101) and 6 (110) have two 1 bits, so the answer is 3.",
+        "N is at most 10^6 and each number has at most 20 bits, so this is about 2 × 10^7 simple steps. It passes here. But the work grows with N itself, and the next step does not depend on N's size at all, only on its number of bits."
+      ],
+      "time": "O(N log N)",
+      "space": "O(1)"
+    },
+    {
+      "key": "combine",
+      "title": "Walk the bits of N and count with combinations",
+      "expect": "pass",
+      "idea": [
+        "A number x is smaller than N exactly when, reading from the highest bit, x matches N for a while and then has a 0 where N has a 1. After that point the lower bits of x can be anything.",
+        "So go through the bits of N from high to low, keeping ones = the number of 1s of N seen so far. When bit i of N is 1, count the numbers that copy N above bit i, put 0 at bit i, and fill the i lower bits freely. They already have ones 1 bits, so they need K − ones more among the i lower bits: that is C(i, K − ones) ways (0 if K − ones is negative or bigger than i). Then add this bit to ones and move on.",
+        "Example: N = 7 (111), K = 2. Bit 2: C(2, 2) = 1 (that is 011). Bit 1: ones = 1, C(1, 1) = 1 (101). Bit 0: ones = 2, C(0, 0) = 1 (110). Total 3.",
+        "Only about 20 steps, plus a small table of C values built with Pascal's triangle. This would still be instant for N far bigger than 10^6."
+      ],
+      "time": "O(log² N) to build the table, O(log N) to count",
+      "space": "O(log² N)"
+    }
+  ]
+}

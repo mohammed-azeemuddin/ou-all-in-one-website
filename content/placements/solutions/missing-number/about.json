@@ -1,0 +1,40 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Look for every number from 1 to N in the list",
+      "expect": "pass",
+      "idea": [
+        "The most direct idea: for each number x from 1 to N, scan the whole list to see if x is there. The first x that is not found is the missing number.",
+        "Example: N = 5 and the list is 1 2 4 5. 1 is found, 2 is found, 3 is not found, so the answer is 3.",
+        "Each search can scan up to N - 1 numbers, and we may do N searches, so the work grows like N × N. The tests here are small enough that it passes, but with N = 10^6 it would be about 10^12 steps, far too slow."
+      ],
+      "time": "O(N²)",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "sort",
+      "title": "Sort the list and find the first gap",
+      "expect": "pass",
+      "idea": [
+        "If we sort the list, it should read 1, 2, 3, ... in order. So the number at index i (counting from 0) should be i + 1. The first index where it is not tells us the missing number is i + 1.",
+        "Example: 4 1 5 2 sorted is 1 2 4 5. Index 0 has 1, index 1 has 2, index 2 has 4 instead of 3, so 3 is missing. If every index matches, the missing number is N itself.",
+        "Sorting takes N log N steps, which is much faster than N × N. It passes. But we still sort the whole list when all we need is one number."
+      ],
+      "time": "O(N log N)",
+      "space": "O(1) extra (sorting in place)"
+    },
+    {
+      "key": "optimal",
+      "title": "Subtract the sum of the list from N(N+1)/2",
+      "expect": "pass",
+      "idea": [
+        "The numbers 1 to N add up to N(N+1)/2. The list has every one of them except the missing one. So the missing number is N(N+1)/2 minus the sum of the list.",
+        "Example: N = 5. 1 + 2 + 3 + 4 + 5 = 15. The list 1 2 4 5 adds up to 12. 15 - 12 = 3.",
+        "This is one pass to add the numbers and no sorting at all. With N up to 10^6 the total is about 5 × 10^11, which does not fit in 32 bits, so use long long in C++ and long in Java. It is the fastest step and passes every test."
+      ],
+      "time": "O(N)",
+      "space": "O(1) extra"
+    }
+  ]
+}

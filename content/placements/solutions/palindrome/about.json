@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "reverse",
+      "title": "Build the reversed string and compare",
+      "expect": "pass",
+      "idea": [
+        "First make the string lower-case, so 'Level' becomes 'level' and case no longer matters. Then build a second string with the characters in reverse order. If the two strings are equal, it reads the same both ways: print YES, otherwise NO.",
+        "Example: 'placement' reversed is 'tnemecalp', which is different, so NO.",
+        "This is short and passes every test here. But it makes a full copy of the string just to compare it, and it always looks at every character, even when the first and last characters already differ."
+      ],
+      "time": "O(L), L = length of the string",
+      "space": "O(L) extra for the reversed copy"
+    },
+    {
+      "key": "pointers",
+      "title": "Compare from both ends moving inwards",
+      "expect": "pass",
+      "idea": [
+        "Put one finger on the first character (i) and one on the last (j). Compare them, ignoring case. If they differ, it is not a palindrome: print NO straight away. If they match, move i one step right and j one step left, and repeat until they meet.",
+        "Example: 'Level'. L/l match, e/e match, then i and j meet at 'v', so YES.",
+        "It does at most L / 2 comparisons, stops at the first mismatch, and needs no copy of the string: only two index variables. This is the version interviewers usually want."
+      ],
+      "time": "O(L)",
+      "space": "O(1) extra"
+    }
+  ]
+}

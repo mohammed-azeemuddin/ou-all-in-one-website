@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "split",
+      "title": "Cut into sentences, then split each into words",
+      "expect": "pass",
+      "idea": [
+        "Do exactly what the statement says. Cut the paragraph at every . ? and ! to get the sentences. Then split each sentence on spaces to get its words, count them, and keep the largest count.",
+        "Example: We met. It was a long and happy day! Bye. gives the pieces We met (2 words), It was a long and happy day (7 words) and Bye (1 word), so the answer is 7. A piece with only spaces, like the one after the last full stop, has 0 words, which is fine.",
+        "This passes every test. Its only weakness is memory: it builds a list of all the sentences and then a list of words for each one, which is extra copies of the whole paragraph."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "one-pass",
+      "title": "Count words while reading, reset at each sentence end",
+      "expect": "pass",
+      "idea": [
+        "We never need the words themselves, only how many there are. So read the paragraph one character at a time and keep two things: words, the word count of the current sentence, and inWord, whether we are in the middle of a word.",
+        "A word starts at a character that is not a space and not . ? or ! while inWord is false: add 1 to words and set inWord to true. A space ends the word (inWord = false). A . ? or ! ends the word and the sentence: compare words with best, then reset words to 0. At the end, compare once more for a last sentence with no full stop.",
+        "This gives the same answers in one pass but stores only a few numbers, so it uses constant extra memory. That is why it is the better version."
+      ],
+      "time": "O(N)",
+      "space": "O(1) extra"
+    }
+  ]
+}

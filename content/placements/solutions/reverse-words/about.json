@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "prepend",
+      "title": "Put each word in front of the answer so far",
+      "expect": "pass",
+      "idea": [
+        "Read the words from left to right and keep an answer string. Each new word goes in front: answer = word + ' ' + answer. After the last word, the first word has been pushed all the way to the end, so the order is reversed.",
+        "Example: 'placements are coming soon'. The answer grows as placements, are placements, coming are placements, soon coming are placements.",
+        "This passes every test here. Its weakness is hidden: putting a word in front makes a brand new string and copies the whole answer each time. With W words and L characters that is up to W × L character copies, which gets slow for very long lines."
+      ],
+      "time": "O(W × L), W = number of words, L = length of the line",
+      "space": "O(L)"
+    },
+    {
+      "key": "split",
+      "title": "Split into words once and join them from the end",
+      "expect": "pass",
+      "idea": [
+        "Split the line into a list of words once. Splitting on any run of spaces also drops extra spaces at the start, at the end or between words. Then walk the list from the last word to the first and join the words with single spaces.",
+        "Every character is copied a constant number of times: once when splitting and once when joining. So the work is just the length of the line.",
+        "Example: 'hello' has one word, so the answer is 'hello'. For long outputs in Java, build the answer with a StringBuilder instead of adding strings with +, which would bring back the copying problem of the first step."
+      ],
+      "time": "O(L)",
+      "space": "O(L)"
+    }
+  ]
+}

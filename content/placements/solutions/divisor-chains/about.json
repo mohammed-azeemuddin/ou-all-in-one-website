@@ -1,0 +1,41 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Build every chain one element at a time",
+      "expect": "slow",
+      "idea": [
+        "Pick the first element v (any of 1 to N). The next element must be a multiple of v, so try v, 2v, 3v, ... up to N, and from each of them keep going the same way. When the array has K elements, count 1.",
+        "Example: N = 3, K = 2. From 1 you can go to 1, 2 or 3; from 2 only to 2; from 3 only to 3. That is 5 arrays.",
+        "This is correct, but it visits every array one by one, and the count grows very fast: with N = 3000 and K = 30 it is astronomically large, which is why the answer is asked modulo 10^9 + 7. It passes the small tests and runs out of time on the big ones."
+      ],
+      "time": "O(answer × K), exponential in K",
+      "space": "O(K) for the recursion"
+    },
+    {
+      "key": "table",
+      "title": "Count arrays by their last value, adding to every multiple",
+      "expect": "pass",
+      "idea": [
+        "The brute force does not care how an array started, only what its last value is. So let ways[v] = the number of valid arrays so far that end in v. For length 1, ways[v] = 1 for every v.",
+        "To add one more element: an array ending in v can continue with any multiple m of v, so add ways[v] to new[m] for m = v, 2v, 3v, ... ≤ N. Do this K − 1 times, then the answer is the sum of ways, all modulo 10^9 + 7.",
+        "For a fixed v there are N / v multiples, and N/1 + N/2 + ... + N/N is about N log N. So each round costs N log N and the whole count K × N log N. It passes every test here. At the full limits (N = 10^5, K = 100) that is over 10^8 steps, heavy for Python, which is why the last step is worth knowing."
+      ],
+      "time": "O(K × N log N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "primes",
+      "title": "Count chains ending at each m from its prime factors",
+      "expect": "pass",
+      "idea": [
+        "Fix the last element m and write m = p1^e1 × p2^e2 × .... Every element of a chain ending at m divides m, so it is p1^x1 × p2^x2 × ... with xi ≤ ei. Going along the array, each exponent of p1 can only stay or grow, from some value up to e1 at the end. The primes do not affect each other, so the number of chains ending at m is the product over its primes of the ways for one exponent.",
+        "For one prime with exponent e: we choose the exponents of the first K − 1 elements, a never-decreasing list of K − 1 values between 0 and e. There are C(e + K − 1, e) such lists (place e 'steps up' among K − 1 positions, with repeats allowed). Build these binomials once with Pascal's triangle modulo 10^9 + 7.",
+        "Example: N = 3, K = 2. m = 1 gives 1 (empty product), m = 2 gives C(2, 1) = 2, m = 3 gives 2. Total 5, as before.",
+        "Find the prime factors of every m quickly with a smallest-prime-factor sieve. The work is about N log N and no longer depends on K, so even N = 10^5, K = 100 is instant."
+      ],
+      "time": "O(N log N + K log N)",
+      "space": "O(N)"
+    }
+  ]
+}

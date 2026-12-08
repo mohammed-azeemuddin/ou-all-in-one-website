@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Count each character by scanning the whole string again",
+      "expect": "pass",
+      "idea": [
+        "Go through the string from the left. For each character, walk the whole string and count how many times it appears. The first character whose count is exactly 1 is the answer. If none has count 1, print -1.",
+        "Example: swiss. s appears 3 times, w appears once, so the answer is w.",
+        "Each character may cost a full walk of the string, so the work grows like N × N. It passes the tests here, but for a string of 10^5 letters where the unique one is near the end (or missing), that is up to 10 billion comparisons."
+      ],
+      "time": "O(N²)",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "count",
+      "title": "Count every character first, then scan from the left",
+      "expect": "pass",
+      "idea": [
+        "Do the counting once. In the first pass, store how many times each character appears (a hash map, or an array of 256 boxes). In the second pass, walk the string from the left and stop at the first character whose count is 1.",
+        "The second pass goes in the original order, so the character we stop at really is the first non-repeating one. Example: aabcb gives counts a = 2, b = 2, c = 1, and the scan stops at c.",
+        "Two passes of N steps each, instead of N × N. The counts table has at most one entry per different character, so its size does not grow with N."
+      ],
+      "time": "O(N)",
+      "space": "O(1) extra (one count per different character)"
+    }
+  ]
+}

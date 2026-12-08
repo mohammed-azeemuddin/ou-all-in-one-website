@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "store",
+      "title": "Store the whole grid, then count each row",
+      "expect": "pass",
+      "idea": [
+        "Read all R rows into a two-dimensional array first. Then go row by row, add up the values to get the number of 1s, and remember the row with the biggest count.",
+        "Only replace the answer when a row has strictly more 1s than the best so far. That way, when rows tie, the earlier (smaller) row number stays. Start the best count at 0 and the answer at -1, so a grid with no 1s prints -1.",
+        "Example: rows 0 1 1 0, 1 1 1 0, 0 0 0 1 have 2, 3 and 1 ones. Row 2 wins.",
+        "This passes every test. It reads every cell once, which we must do anyway. But it keeps all R × C cells in memory (up to a million), even though each row is only needed once."
+      ],
+      "time": "O(R × C)",
+      "space": "O(R × C)"
+    },
+    {
+      "key": "optimal",
+      "title": "Count each row's 1s as you read it",
+      "expect": "pass",
+      "idea": [
+        "We never look at a row again after counting it. So there is no need to store the grid: read one row, add up its values, compare with the best so far, and move on.",
+        "The rules are the same: replace the answer only on a strictly bigger count so that ties keep the smaller row number, and start with best count 0 and answer -1.",
+        "The time is the same R × C, because every cell must be read once. The gain is memory: only a few numbers are kept instead of a million cells. It passes every test."
+      ],
+      "time": "O(R × C)",
+      "space": "O(1) extra"
+    }
+  ]
+}

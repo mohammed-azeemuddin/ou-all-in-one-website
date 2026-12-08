@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "double",
+      "title": "Keep doubling 1 until you reach N",
+      "expect": "pass",
+      "idea": [
+        "The powers of two are 1, 2, 4, 8, 16, ... Start with p = 1 and keep doubling it while it is smaller than N. When the loop stops, p is the first power of two that is at least N. N is a power of two exactly when p equals N.",
+        "Example: N = 96. p goes 1, 2, 4, 8, 16, 32, 64, 128 and stops at 128, which is not 96, so the answer is NO. For N = 64 it stops at 64, so the answer is YES.",
+        "N is at most 10^18, which is a little under 2^60, so the loop runs at most about 60 times. That is tiny, so this passes every test here. Just keep p in a 64-bit number."
+      ],
+      "time": "O(log N)",
+      "space": "O(1)"
+    },
+    {
+      "key": "bits",
+      "title": "Check that N has a single 1 bit",
+      "expect": "pass",
+      "idea": [
+        "In binary, a power of two is a 1 followed only by zeros: 8 is 1000, 64 is 1000000. Every other positive number has two or more 1 bits.",
+        "Subtracting 1 turns that single 1 into a 0 and all the zeros after it into 1s: 8 − 1 = 7 is 0111. So N & (N − 1) is 0 exactly when N has one 1 bit. For 96 = 1100000, 95 = 1011111, and the AND is 1000000, not 0, so the answer is NO.",
+        "This needs one subtraction and one AND, with no loop at all. It is the classic interview answer, and it is what interviewers expect you to explain."
+      ],
+      "time": "O(1)",
+      "space": "O(1)"
+    }
+  ]
+}

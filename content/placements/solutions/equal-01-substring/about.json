@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Check every substring with a running balance",
+      "expect": "slow",
+      "idea": [
+        "Pick every start i. Then grow the substring one character at a time to every end j, keeping a balance: add 1 for a '1' and subtract 1 for a '0'. Whenever the balance is 0, s[i..j] has as many 0s as 1s, so its length j - i + 1 is a candidate.",
+        "Example: in 1101000, starting at index 1 the balances are 1, 0, 1, 0, -1, -2, so s[1..4] = 1010 has length 4. Starting at index 0 gives 110100, length 6, which is the answer.",
+        "Keeping the balance as we grow means each substring costs only one step, but there are about N² / 2 substrings. With N = 10^5 that is 5 × 10^9 steps, so it runs out of time on the big tests."
+      ],
+      "time": "O(N²)",
+      "space": "O(1) extra"
+    },
+    {
+      "key": "prefix",
+      "title": "Remember the first index of each running total",
+      "expect": "pass",
+      "idea": [
+        "Walk the string once with a running total: +1 for '1' and -1 for '0'. If the total is the same at index a and later at index b, the characters after a up to b added up to 0. That means s[a+1..b] is balanced, and its length is b - a.",
+        "To make that stretch as long as possible, we want the earliest a with the same total. So store the first index where each total appears. Store total 0 at index -1 first, which covers substrings that start at the beginning.",
+        "Example: 1101000 gives totals 1, 2, 1, 2, 1, 0, -1. The total 0 at index 5 matches index -1, so the length is 6.",
+        "Each character is looked at once, with one lookup in a hash map (or an array of size 2N + 1, since totals stay between -N and N). That handles 10^5 characters easily and passes every test."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    }
+  ]
+}

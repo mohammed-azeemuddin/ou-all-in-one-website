@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every number of four-wheelers",
+      "expect": "slow",
+      "idea": [
+        "The number of four-wheelers is somewhere from 0 to V. Try each value four, set two = V - four, and check whether 2 × two + 4 × four equals W. The first match is the answer. If nothing matches, print INVALID.",
+        "Example: V = 200, W = 540. Trying four = 0, 1, 2, ... we reach four = 70: 2 × 130 + 4 × 70 = 540, so the answer is 130 70.",
+        "It is correct, but V can be 10^9, so the loop can run a billion times. That is far too slow, especially in Python, and it runs out of time on the big tests. There is only one possible answer, so we can calculate it directly."
+      ],
+      "time": "O(V)",
+      "space": "O(1)"
+    },
+    {
+      "key": "formula",
+      "title": "Solve the two equations directly",
+      "expect": "pass",
+      "idea": [
+        "Imagine every vehicle is a two-wheeler: that gives 2V wheels. Each four-wheeler adds 2 extra wheels, so four = (W - 2V) / 2 and two = V - four.",
+        "The answer only makes sense if four is a whole number from 0 to V. That means W must be even, and 2V ≤ W ≤ 4V. Otherwise print INVALID. Example: V = 3, W = 5 is odd, so INVALID.",
+        "Check: V = 200, W = 540 gives four = (540 - 400) / 2 = 70 and two = 130. It is a few arithmetic steps whatever the size of V, so it passes every test. Use 64-bit numbers, because 4V can be bigger than 2^31."
+      ],
+      "time": "O(1)",
+      "space": "O(1)"
+    }
+  ]
+}
