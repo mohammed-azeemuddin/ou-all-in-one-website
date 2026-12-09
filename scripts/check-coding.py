@@ -358,6 +358,22 @@ def b_photos():
     best = max([sc[a] + sc[b] for a in range(n) for b in range(a + 1, n) if w[a] + w[b] <= L], default=-1)
     return f'{n} {L}\n{j(sc)}\n{j(w)}', best
 
+def b_change():
+    # Every order of stalls, and at each stall every number of coins to hand over (notes cover the rest).
+    from functools import lru_cache
+    n = R.randint(1, 6); c = R.randint(0, 8); P = arr(n, 1, 30)
+    @lru_cache(None)
+    def f(mask, coins):
+        if mask == (1 << n) - 1: return 0
+        best = 10**9
+        for i in range(n):
+            if mask >> i & 1: continue
+            for k in range(min(coins, P[i]) + 1):
+                notes = -(-(P[i] - k) // 5); ch = k + 5 * notes - P[i]
+                best = min(best, ch + f(mask | 1 << i, coins - k + ch))
+        return best
+    return f'{n} {c}\n{j(P)}', f(0, c)
+
 CHECKS = {
     'clothes-on-rope': b_clothes, 'hallway-tiling': b_hallway, 'birdsong-subsequences': b_bird, 'loose-stones': b_stones,
     'common-substrings': b_common, 'cut-the-strips': b_strips, 'pick-cards-ends': b_cards, 'bike-gears': b_gears,
@@ -367,7 +383,7 @@ CHECKS = {
     'same-digit-base': b_base, 'vacation-days': b_vacation, 'terrain-digging': b_terrain, 'mountain-array': b_mountain,
     'gym-tired': b_gym, 'heroes-villains': b_heroes,
     'date-after-days': b_date, 'stock-k-trades': b_stock, 'railway-platforms': b_platforms, 'grid-paths-blocked': b_grid,
-    'subarray-sum-k': b_subk, 'distinct-subarray-or': b_or, 'closest-multiple': b_closest, 'sort-012': b_sort012, 'weighted-jobs': b_jobs, 'street-blocks': b_street, 'choir-rows': b_choir, 'two-photos-frame': b_photos,
+    'subarray-sum-k': b_subk, 'distinct-subarray-or': b_or, 'closest-multiple': b_closest, 'sort-012': b_sort012, 'weighted-jobs': b_jobs, 'street-blocks': b_street, 'choir-rows': b_choir, 'two-photos-frame': b_photos, 'least-change': b_change,
 }
 bad = 0
 for pid, gen in CHECKS.items():

@@ -1318,6 +1318,19 @@ for j,(w,sc) in enumerate(p):
 print(best)''')
 
 
+add(id='least-change', title='Paying with the least change', topic='Greedy', level='Medium',
+    statement='A market has N stalls and you must buy one item at every stall, in any order you like; the item at stall i costs P[i] rupees. You carry as many ₹5 notes as you need and C coins of ₹1. At a stall you may pay with any notes and coins you have. If you pay more than the price, the shopkeeper gives the difference back in ₹1 coins, and you can spend those coins at later stalls. Print the smallest total number of coins you can receive as change over all the stalls.',
+    input='First line: N C. Second line: N prices.', output='The smallest total number of coins received as change.',
+    constraints='1 ≤ N ≤ 20000; 1 ≤ P[i] ≤ 10^4; 0 ≤ C ≤ 10^5.',
+    samples=['5 4\n9 21 6 11 16', '3 0\n12 7 20', '2 0\n10 15', '4 1\n3 8 4 14'],
+    hint='Only P[i] mod 5 matters. A stall with remainder r > 0 is paid either exactly with r coins (no change) or with notes only (5 − r coins back). The order is yours, so collect change first and spend later. If k stalls are paid with notes only, you need C + 5k ≥ the sum of all remainders, so k = ceil((sum − C) / 5); give that job to the stalls with the largest remainders.',
+    asked=[SP6D],
+    solution='''import sys
+t=list(map(int,sys.stdin.read().split())); n,c=t[0],t[1]
+r=[p%5 for p in t[2:2+n] if p%5]
+k=max(0,-(-(sum(r)-c)//5))
+print(sum(sorted(5-x for x in r)[:k]))''')
+
 # ---------------- TCS NQT Advanced Coding practice (written for this site) ----------------
 # Not reported questions: harder problems in the style PrepInsta describes for the Advanced Coding
 # section (2 problems in 90 minutes; input as numbers on lines, one answer printed). Used by the TCS

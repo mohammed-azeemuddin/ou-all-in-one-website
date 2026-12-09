@@ -1,0 +1,43 @@
+{
+  "approaches": [
+    {
+      "key": "subsets",
+      "title": "Try every set of stalls to pay with notes only",
+      "expect": "slow",
+      "idea": [
+        "First, only the price modulo 5 matters. If a price is a multiple of 5, pay it with notes and get nothing back. Otherwise let r = price % 5 (1 to 4). There are only two sensible ways to pay: hand over r coins plus notes (exact, no change), or pay with notes only and get 5 − r coins back. Handing over fewer than r coins would only give back more change, so it never helps.",
+        "Second, the order is yours. So visit every 'notes only' stall first and collect its change, then pay the exact stalls. A plan works if, after all the change is collected, you have enough coins: C + (change collected) ≥ (coins spent).",
+        "The most direct idea: try every set of stalls to pay with notes only, check whether the plan works, and keep the smallest change. Example 1 (prices 9 21 6 11 16, C = 4): remainders 4 1 1 1 1 need 8 coins. Paying the ₹9 stall with notes gives 1 coin back, and 4 + 1 = 5 coins are enough for the other four. Answer 1.",
+        "This is correct, but with M stalls that are not multiples of 5 there are 2^M sets. It passes the small tests and runs out of time once M reaches about 25, far below N = 20000."
+      ],
+      "time": "O(2^M × M), M = stalls whose price is not a multiple of 5",
+      "space": "O(N)"
+    },
+    {
+      "key": "sort",
+      "title": "Sort by remainder and pay the largest ones with notes",
+      "expect": "pass",
+      "idea": [
+        "Look at what one 'notes only' stall does to your coins. You get 5 − r coins back, and you no longer have to spend r coins there. So your spare coins go up by exactly 5, whichever stall it is.",
+        "Let S be the sum of all remainders: the coins you'd need if every stall were paid exactly. You start with C, so you are short by S − C. Each 'notes only' stall fixes 5 of that, so you need k = ceil((S − C) / 5) of them (0 if S ≤ C).",
+        "Every choice of k stalls works equally well, so pick the ones that give back the fewest coins. That means the largest remainders, since a remainder of 4 returns only 1 coin. Sort the remainders from largest to smallest and add 5 − r for the first k.",
+        "Example 2 (12 7 20, C = 0): remainders 2 2 add up to S = 4, so k = ceil(4 / 5) = 1. Pay one ₹2-remainder stall with notes (3 coins back) and the other with 2 of those coins. Answer 3. Sorting makes this O(N log N), which passes easily."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "count",
+      "title": "Count how many stalls have each remainder 1 to 4",
+      "expect": "pass",
+      "idea": [
+        "The sorting step only needs remainders in order, and there are just four possible values: 1, 2, 3 and 4. So instead of sorting, count how many stalls have each remainder.",
+        "Work out k the same way: k = ceil((S − C) / 5), where S = 1·cnt[1] + 2·cnt[2] + 3·cnt[3] + 4·cnt[4]. Then take stalls with remainder 4 first (1 coin back each), then 3 (2 back), then 2, then 1, until k stalls are chosen.",
+        "Example 1: cnt[4] = 1 and cnt[1] = 4, so S = 8 and k = ceil((8 − 4) / 5) = 1. Take the one remainder-4 stall: 1 coin back. Answer 1.",
+        "One pass over the prices and no sorting: O(N) time and O(1) extra space. This is the best you can do, since every price has to be read once."
+      ],
+      "time": "O(N)",
+      "space": "O(1) extra"
+    }
+  ]
+}

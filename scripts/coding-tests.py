@@ -238,6 +238,14 @@ def _(r, s):
     return f'{n} {L}\n{j(ints(r, n, 1, r.choice([10, 10**6])))}\n{j(w)}'
 
 
+@gen('least-change')
+def _(r, s):
+    n = N(s, r.randint(1, 8), 20000); hi = r.choice([30, 10**4])
+    P = ints(r, n, 1, hi)
+    c = r.choice([0, r.randint(0, 10), r.randint(0, 2 * n), r.randint(0, 10**5)])
+    return f'{n} {c}\n{j(P)}'
+
+
 def main():
     # Optional: --only id ... [--out file]  (writes just those problems to another file; used while writing solutions)
     args = sys.argv[1:]; only = None; path = os.path.join(HERE, '..', 'content', 'placements', 'coding-tests.json')
