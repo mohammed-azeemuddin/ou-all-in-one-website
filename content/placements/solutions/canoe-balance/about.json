@@ -1,0 +1,52 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every choice of front seat for every family",
+      "expect": "slow",
+      "idea": [
+        "If the front weighs F and everyone weighs T together, the back weighs T - F, so the difference is |T - 2F|. We only need to decide who sits in front. Each family has two kinds of choice: nobody in front, or exactly one of its members.",
+        "Go family by family and try all of these choices. When every family is decided, compute |T - 2F| and keep the smallest. Example: families {3, 3} and {5, 1}, T = 12. Choose 3 and 5: F = 8, difference 4. Choose 3 and 1: F = 4, difference 4. Choose nobody and 5: F = 5, difference 2. Choose 3 and nobody: F = 3, difference 6. The best is 2.",
+        "This is correct, but a family of m people has m + 1 choices, so the total is the product of (m + 1) over all families. With 200 people in families of 3, that is about 4^66, which no computer can finish. It runs out of time."
+      ],
+      "time": "O(product of (family size + 1)), exponential",
+      "space": "O(number of families) for the recursion"
+    },
+    {
+      "key": "memo",
+      "title": "Remember each (family, front weight) already explored",
+      "expect": "pass",
+      "idea": [
+        "The brute force reaches the same situation again and again: after deciding the first i families, the only thing that matters for the future is the front weight so far. Two different choices that give the same weight have exactly the same future.",
+        "So remember every pair (family number, front weight) we have visited and stop when we see it again. The front weight is at most T (T is at most 20000), and there are at most 200 families, so there are at most 200 × T states, and each one tries only the members of one family. Equal weights in a family are tried once.",
+        "This passes here. It is still recursion, which carries some overhead, and it only visits states from the top. The next step writes the same idea as a simple table, filled family by family, with no recursion."
+      ],
+      "time": "O(N × T)",
+      "space": "O(F × T) for the visited states"
+    },
+    {
+      "key": "table",
+      "title": "Fill a table of reachable front weights family by family",
+      "expect": "pass",
+      "idea": [
+        "Keep one array reach, where reach[f] is true if the front can weigh exactly f using the families seen so far. At the start only reach[0] is true: an empty front.",
+        "For each family, build a new array. Start with a copy of reach (nobody from this family in front). Then for every member of weight w, and every f that was reachable, mark f + w as reachable. Use the old array to read and the new one to write, so one family never gives two people.",
+        "In the end, look at every reachable f and pick the one with the smallest |T - 2f|. Each member scans at most T weights, so the work is N × T, at most 200 × 20000 steps. This is simple and passes all tests."
+      ],
+      "time": "O(N × T)",
+      "space": "O(T)"
+    },
+    {
+      "key": "bitset",
+      "title": "Store all reachable weights as bits and shift",
+      "expect": "pass",
+      "idea": [
+        "The table only holds true or false for every weight, so it can be packed into bits: bit f is 1 if weight f is reachable. 'Every reachable weight moves up by w' is then one shift: reach << w.",
+        "For a family, new = reach OR (reach << w) for each member w, all computed from the old reach. Then reach = new. The answer is found the same way as before: check each set bit f for the smallest |T - 2f|.",
+        "A computer handles 64 bits in one step, so this does the same job about 64 times faster. It is short, and it is the version to use when T is much larger."
+      ],
+      "time": "O(N × T / 64)",
+      "space": "O(T / 64)"
+    }
+  ]
+}

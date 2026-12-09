@@ -1,0 +1,40 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every way to cut the string",
+      "expect": "slow",
+      "idea": [
+        "Look at the first piece: it can have any length from A to B. For each length, count the colours inside. If every colour appears an even number of times, the piece is balanced and costs 1, otherwise it costs P. Then cut the rest of the string in the same way, and keep the cheapest total. If nothing fits, the answer is -1.",
+        "For example, 1 2 2 1 3 with lengths 1 to 4 and P = 10: the piece 1 2 2 1 is balanced and costs 1, and the last bead 3 costs 10 alone, so this way costs 11.",
+        "This tries every possible cutting, and the number of cuttings grows like (B - A + 1) raised to about N / A. Even N = 60 with lengths 1 to 5 is far too many, so it runs out of time."
+      ],
+      "time": "O((B-A+1)^(N/A) × B)",
+      "space": "O(N) for the recursion"
+    },
+    {
+      "key": "table",
+      "title": "Remember the best cost of every prefix, using parity masks",
+      "expect": "pass",
+      "idea": [
+        "Let dp[j] be the cheapest way to cut the first j beads. The last piece has some length from A to B, so dp[j] is the smallest of dp[j - length] plus the piece cost. Each prefix is solved once, so we no longer repeat work.",
+        "Counting colours in every piece would be slow, so use a mask: mask[j] has bit c set when colour c appeared an odd number of times in the first j beads. A piece from i to j has every colour even exactly when mask[i] equals mask[j]. That makes the balanced test one comparison.",
+        "This takes N × (B - A + 1) steps. In these tests B - A is at most a few hundred, so it is fast enough and passes. But if B - A is as large as N, it becomes N², which the last step avoids."
+      ],
+      "time": "O(N × (B - A + 1))",
+      "space": "O(N)"
+    },
+    {
+      "key": "optimal",
+      "title": "Keep the best window values in monotonic deques",
+      "expect": "pass",
+      "idea": [
+        "For dp[j] we need two things from the window of start positions j - B to j - A: the smallest dp value overall (then add P), and the smallest dp value among starts whose mask equals mask[j] (then add 1). The answer is the smaller of the two.",
+        "The window only slides forward, so a monotonic deque gives the smallest value in O(1) each: when a new index enters, drop older ones with a value at least as big, because they leave sooner and are never better. Drop indices from the front once they leave the window. Keep one deque for all indices and one deque per mask value.",
+        "Every index enters and leaves each deque once, so the whole thing is O(N), no matter how wide B - A is. The table step is already fast enough for these tests, but this one stays fast even when B - A is as large as N."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    }
+  ]
+}

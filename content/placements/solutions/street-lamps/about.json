@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every starting place x",
+      "expect": "slow",
+      "idea": [
+        "Lamps may pass each other, so first sort them. The i-th smallest lamp (counting from 0) then goes to the i-th place x + i × G, and no other matching is cheaper. Its cost is |P[i] - i × G - x|. Call P[i] - i × G the number b[i].",
+        "Now the only choice left is x. Try every x from the smallest b to the largest b, add up |b[i] - x| over all lamps, and keep the smallest total.",
+        "It is correct, but G = 10 and N = 10^4 spread the b values over about 10^5 numbers. That is 10^5 values of x times 10^4 lamps, around 10^9 steps. It runs out of time."
+      ],
+      "time": "O(N log N + N × range of b)",
+      "space": "O(N)"
+    },
+    {
+      "key": "median",
+      "title": "Put the first lamp at the median of b",
+      "expect": "pass",
+      "idea": [
+        "We want the x that makes the sum of |b[i] - x| smallest. That is the classic median fact: moving x towards the middle value always helps, because more numbers get closer than get farther.",
+        "So sort b, take x = b[N / 2], and add up the distances once. For b = [0, 1, 10] the middle is 1, and the cost is 1 + 0 + 9 = 10; any other x is worse.",
+        "No loop over x is needed. Two sorts and one pass give O(N log N), which is instant here."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    }
+  ]
+}

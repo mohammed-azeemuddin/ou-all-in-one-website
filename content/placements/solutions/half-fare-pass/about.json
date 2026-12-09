@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every buy day and replay all the days",
+      "expect": "slow",
+      "idea": [
+        "There are only N + 1 choices: never buy, or buy on day 1, day 2, ... day N. For each choice, replay the whole trip day by day: add the pay, subtract the hostel fee and the fare. From the buy day on, the fare is halved and rounded up, and the pass cost C is paid on the buy day.",
+        "If the money ever drops below 0 at the end of a day, that choice is invalid. Otherwise note the money left at the end, and keep the largest one. If no choice is valid, print -1.",
+        "This is correct, but every choice replays up to N days, so it is about N × N steps. With N = 20000 that is hundreds of millions of steps, so it runs out of time on big inputs."
+      ],
+      "time": "O(N²)",
+      "space": "O(N)"
+    },
+    {
+      "key": "prefix",
+      "title": "Prefix totals and a suffix minimum of the halved balance",
+      "expect": "pass",
+      "idea": [
+        "The replays repeat the same work. Build two running totals once: full[i] is the money after i days with full fares, and half[i] is the money after i days if every fare were halved.",
+        "If we buy on day d, the days before d follow full. After that the money on day j is half[j] plus a fixed shift: shift = full[d-1] - C - half[d-1]. The trip is valid when the days before d were all non-negative, and the lowest half[j] for j from d to N, plus shift, is at least 0. A suffix minimum array gives that lowest value in one lookup.",
+        "So each buy day is checked in O(1) and the final money is shift + half[N]. Compare with never buying (full[N], if it was valid), and print the best, or -1. Total work is one pass, O(N)."
+      ],
+      "time": "O(N)",
+      "space": "O(N)"
+    }
+  ]
+}

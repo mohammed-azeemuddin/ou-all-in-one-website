@@ -246,6 +246,53 @@ def _(r, s):
     return f'{n} {c}\n{j(P)}'
 
 
+@gen('street-lamps')
+def _(r, s):
+    n = N(s, r.randint(1, 8), 10000); g = r.randint(1, 10)
+    mode = r.choice(['random', 'near', 'apart'])
+    if mode == 'near': base = r.randint(0, 5000); a = [min(10000, max(0, base + i * g + r.randint(-3, 3))) for i in range(n)]
+    else: a = ints(r, n, 0, r.choice([20, 10000]))
+    r.shuffle(a)
+    return f'{n} {g}\n{j(a)}'
+
+
+@gen('half-fare-pass')
+def _(r, s):
+    n = N(s, r.randint(1, 8), 20000); hi = r.choice([10, 10**4])
+    h = r.randint(0, min(hi, 20)); fare = ints(r, n, 0, hi); pay = ints(r, n, 0, hi)
+    need = sum(max(0, f - p + h) for f, p in zip(fare, pay))
+    m = r.choice([r.randint(0, 20), max(0, need // 2 + r.randint(-5, 5)), r.randint(0, 10**6)])
+    c = r.choice([r.randint(0, 20), r.randint(0, max(1, need // 3)), r.randint(0, 10**6), r.randint(0, 10**9), 10**9])
+    return f'{n} {min(m, 10**6)} {h} {min(c, 10**9)}\n{j(pay)}\n{j(fare)}'
+
+
+@gen('arcade-credits')
+def _(r, s):
+    n = N(s, r.randint(1, 8), 20000)
+    sk = r.sample(range(1, 10**9 + 1), n) if n > 50 else r.sample(range(1, 60), n)
+    hi = r.choice([0, 1, 2, 5, 10**5])
+    return f'{n}\n{j(sk)}\n{j(ints(r, n, 0, hi))}'
+
+
+@gen('canoe-balance')
+def _(r, s):
+    n = N(s, r.randint(1, 8), 200); fam = r.choice([2, 5, 20, 200])
+    return f'{n}\n' + '\n'.join(f'{r.randint(1, fam)} {r.randint(1, 100)}' for _ in range(n))
+
+
+@gen('keyframes')
+def _(r, s):
+    n = N(s, r.randint(1, 8), 200); k = r.choice([1, 2, r.randint(1, n), n, max(1, n - 1)])
+    return f'{n} {max(1, min(k, n))}\n{j(ints(r, n, 1, r.choice([10, 10**4])))}'
+
+
+@gen('bead-pieces')
+def _(r, s):
+    n = N(s, r.randint(1, 10), 20000); colours = r.choice([1, 2, 3, 30])
+    a = r.randint(1, min(n, r.choice([1, 2, 5, 50]))); b = r.randint(a, min(n, a + r.choice([0, 1, 5, 100, 300])))  # window B - A stays small so the table step passes
+    return f'{n} {a} {b} {r.randint(1, 10**4)}\n{j(ints(r, n, 1, colours))}'
+
+
 def main():
     # Optional: --only id ... [--out file]  (writes just those problems to another file; used while writing solutions)
     args = sys.argv[1:]; only = None; path = os.path.join(HERE, '..', 'content', 'placements', 'coding-tests.json')

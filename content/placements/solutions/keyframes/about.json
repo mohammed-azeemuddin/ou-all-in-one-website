@@ -1,0 +1,40 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every set of keyframes",
+      "expect": "slow",
+      "idea": [
+        "Frame 0 is always a keyframe, so we only choose the other K - 1 keyframes from the remaining N - 1 frames. Try every such choice. For each one, walk through the frames, remember the latest keyframe, and add |B[t] - B[latest]| for every ordinary frame.",
+        "This is always correct, because it looks at every possible answer. For example, with brightness 1 6 9 9 9 and K = 2 the choices are keyframe 1, 2, 3 or 4 next to frame 0, and the cheapest is frame 1 with total cost 3.",
+        "The problem is the number of choices. For N = 200 and K = 100 there are about 10^58 of them, so this runs out of time as soon as N is more than a few dozen."
+      ],
+      "time": "O(C(N-1, K-1) × N)",
+      "space": "O(N)"
+    },
+    {
+      "key": "memo",
+      "title": "Remember the best cover of each prefix",
+      "expect": "pass",
+      "idea": [
+        "The keyframes cut the video into K segments, and each segment starts with its keyframe. A segment starting at frame i and ending before frame j costs the sum of |B[t] - B[i]| for t from i to j - 1. Work out all these segment costs once in a table, so we never add them up again.",
+        "Now ask f(used, j): the cheapest way to cover the first j frames with exactly `used` keyframes. The last segment starts at some frame i, so f(used, j) = the smallest of f(used - 1, i) + cost[i][j] over every i. Write each answer down the first time it is found.",
+        "There are K × N different questions and each tries up to N starting frames, so at most K × N² steps. For N = 200 this is a few million at the very most, so it passes. The recursion goes K levels deep and has some call overhead, which the table in the next step avoids."
+      ],
+      "time": "O(K × N²)",
+      "space": "O(K × N + N²)"
+    },
+    {
+      "key": "table",
+      "title": "Fill the dp table from fewer keyframes to more",
+      "expect": "pass",
+      "idea": [
+        "The memo step answers its questions in a fixed order anyway: first every cover with 1 keyframe, then with 2, and so on. So just fill dp[a][j] directly with loops, using the same segment-cost table and the same rule dp[a][j] = min over i of dp[a - 1][i] + cost[i][j].",
+        "Start with dp[0][0] = 0 (no frames, no keyframes) and everything else as infinity. The answer is dp[K][N].",
+        "This does the same K × N² work, but with plain loops: no recursion, no call overhead, no risk of running out of stack. It is the version to write in an exam."
+      ],
+      "time": "O(K × N²)",
+      "space": "O(K × N + N²)"
+    }
+  ]
+}

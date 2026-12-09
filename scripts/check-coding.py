@@ -374,6 +374,84 @@ def b_change():
         return best
     return f'{n} {c}\n{j(P)}', f(0, c)
 
+def b_lamps():
+    n = R.randint(1, 7); g = R.randint(1, 4); P = arr(n, 0, 20)
+    best = min(sum(abs(a - b) for a, b in zip(sorted(P), [x + i * g for i in range(n)])) for x in range(-40, 60))
+    best2 = min(sum(abs(P[q] - (x + pi * g)) for pi, q in enumerate(perm)) for x in range(-10, 30) for perm in __import__('itertools').permutations(range(n))) if n <= 5 else best
+    assert best == best2
+    return f'{n} {g}\n{j(P)}', best
+
+def b_halfpass():
+    n = R.randint(1, 6); m = R.randint(0, 30); h = R.randint(0, 5); c = R.randint(0, 25)
+    pay = arr(n, 0, 12); fare = arr(n, 0, 12)
+    best = -1
+    for d in [None] + list(range(n)):          # buy on day d (or never): simulate every day
+        money = m; ok = True
+        for i in range(n):
+            money += pay[i]
+            f = fare[i]
+            if d is not None and i >= d: f = (f + 1) // 2
+            money -= h + f
+            if d == i: money -= c
+            if money < 0: ok = False; break
+        if ok: best = max(best, money)
+    return f'{n} {m} {h} {c}\n{j(pay)}\n{j(fare)}', best
+
+def b_credits():
+    from functools import lru_cache
+    n = R.randint(1, 5); sk = R.sample(range(1, 30), n); cr = arr(n, 0, 4)
+    @lru_cache(None)
+    def f(state):                              # state: sorted tuple of (skill, credits) still in
+        if len(state) == 1: return 0
+        best = 10**9
+        for a in range(len(state)):
+            for b in range(a + 1, len(state)):
+                (s1, c1), (s2, c2) = state[a], state[b]
+                extra = (c1 == 0) + (c2 == 0)
+                lo, hi = (a, b) if s1 < s2 else (b, a)
+                rest = [x for k, x in enumerate(state) if k != lo and k != hi]
+                rest.append((state[hi][0], max(state[hi][1] - 1, 0)))
+                best = min(best, extra + f(tuple(sorted(rest))))
+        return best
+    return f'{n}\n{j(sk)}\n{j(cr)}', f(tuple(sorted(zip(sk, cr))))
+
+def b_canoe():
+    n = R.randint(1, 8); fam = arr(n, 1, 4); w = arr(n, 1, 9)
+    best = 10**9
+    for mask in range(1 << n):
+        seen = set(); ok = True; front = 0
+        for i in range(n):
+            if mask >> i & 1:
+                if fam[i] in seen: ok = False; break
+                seen.add(fam[i]); front += w[i]
+        if ok: best = min(best, abs(sum(w) - 2 * front))
+    return f'{n}\n' + '\n'.join(f'{a} {b}' for a, b in zip(fam, w)), best
+
+def b_keyframes():
+    from itertools import combinations
+    n = R.randint(1, 8); k = R.randint(1, n); b = arr(n, 1, 15)
+    best = 10**9
+    for rest in combinations(range(1, n), k - 1):
+        keys = {0, *rest}; cost = 0; last = 0
+        for i in range(n):
+            if i in keys: last = i
+            else: cost += abs(b[i] - b[last])
+        best = min(best, cost)
+    return f'{n} {k}\n{j(b)}', best
+
+def b_beads():
+    n = R.randint(1, 9); a = R.randint(1, 4); bb = R.randint(a, 6); pc = R.randint(1, 9); c = arr(n, 1, 3)
+    best = 10**9
+    def go(pos, cost):
+        nonlocal best
+        if pos == n: best = min(best, cost); return
+        for L in range(a, bb + 1):
+            if pos + L > n: break
+            seg = c[pos:pos + L]
+            go(pos + L, cost + (1 if all(seg.count(v) % 2 == 0 for v in set(seg)) else pc))
+    go(0, 0)
+    return f'{n} {a} {bb} {pc}\n{j(c)}', (best if best < 10**9 else -1)
+
 CHECKS = {
     'clothes-on-rope': b_clothes, 'hallway-tiling': b_hallway, 'birdsong-subsequences': b_bird, 'loose-stones': b_stones,
     'common-substrings': b_common, 'cut-the-strips': b_strips, 'pick-cards-ends': b_cards, 'bike-gears': b_gears,
@@ -383,7 +461,7 @@ CHECKS = {
     'same-digit-base': b_base, 'vacation-days': b_vacation, 'terrain-digging': b_terrain, 'mountain-array': b_mountain,
     'gym-tired': b_gym, 'heroes-villains': b_heroes,
     'date-after-days': b_date, 'stock-k-trades': b_stock, 'railway-platforms': b_platforms, 'grid-paths-blocked': b_grid,
-    'subarray-sum-k': b_subk, 'distinct-subarray-or': b_or, 'closest-multiple': b_closest, 'sort-012': b_sort012, 'weighted-jobs': b_jobs, 'street-blocks': b_street, 'choir-rows': b_choir, 'two-photos-frame': b_photos, 'least-change': b_change,
+    'subarray-sum-k': b_subk, 'distinct-subarray-or': b_or, 'closest-multiple': b_closest, 'sort-012': b_sort012, 'weighted-jobs': b_jobs, 'street-blocks': b_street, 'choir-rows': b_choir, 'two-photos-frame': b_photos, 'least-change': b_change, 'street-lamps': b_lamps, 'half-fare-pass': b_halfpass, 'arcade-credits': b_credits, 'canoe-balance': b_canoe, 'keyframes': b_keyframes, 'bead-pieces': b_beads,
 }
 bad = 0
 for pid, gen in CHECKS.items():

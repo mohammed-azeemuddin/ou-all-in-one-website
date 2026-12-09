@@ -3212,6 +3212,240 @@ export const PROBLEMS = [
   "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n,c=t[0],t[1]\nr=[p%5 for p in t[2:2+n] if p%5]\nk=max(0,-(-(sum(r)-c)//5))\nprint(sum(sorted(5-x for x in r)[:k]))"
  },
  {
+  "id": "street-lamps",
+  "title": "Spacing the street lamps",
+  "topic": "Sorting and searching",
+  "level": "Medium",
+  "statement": "There are N lamps on a straight road and lamp i stands at position P[i]. They must be moved so that their final places are x, x + G, x + 2G, ..., x + (N - 1)G for some integer x of your choice (x may be negative). Moving a lamp by one unit costs 1. Lamps may pass each other, and any lamp may take any of the final places. Print the minimum total cost.",
+  "input": "First line: N G. Second line: N positions.",
+  "output": "The minimum total cost.",
+  "constraints": "1 ≤ N ≤ 10^4; 0 ≤ P[i] ≤ 10^4; 1 ≤ G ≤ 10.",
+  "hint": "Lamps may pass each other, so sort them: the i-th smallest lamp goes to x + i·G. Its cost is |P[i] − i·G − x|, so you want x to be the middle (median) of the numbers P[i] − i·G.",
+  "samples": [
+   {
+    "in": "2 3\n0 5",
+    "out": "2"
+   },
+   {
+    "in": "3 2\n1 2 3",
+    "out": "2"
+   },
+   {
+    "in": "3 6\n4 16 10",
+    "out": "0"
+   },
+   {
+    "in": "4 1\n9 0 5 5",
+    "out": "7"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate reports collected after the SP/DSE coding round of 6 Dec 2026 (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 6 Dec 2026"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n,g=t[0],t[1]\np=sorted(t[2:2+n]); b=sorted(p[i]-i*g for i in range(n)); m=b[n//2]\nprint(sum(abs(v-m) for v in b))"
+ },
+ {
+  "id": "half-fare-pass",
+  "title": "The half-fare train pass",
+  "topic": "Dynamic programming",
+  "level": "Medium",
+  "statement": "A student starts with M rupees and travels for N days. On day i they first receive pay[i], and then must pay the hostel fee H and the train fare fare[i]. A train pass costs C and can be bought at most once, on any day; its cost is paid on the day it is bought. From that day on (that day included) every train fare is halved, rounded up. The money must never be negative at the end of any day. Print the maximum money left after day N, or -1 if the student cannot finish all N days.",
+  "input": "First line: N M H C. Second line: N pay values. Third line: N fares.",
+  "output": "The maximum money left after the last day, or -1.",
+  "constraints": "1 ≤ N ≤ 20000; 0 ≤ pay[i], fare[i], H ≤ 10^4; 0 ≤ M ≤ 10^6; 0 ≤ C ≤ 10^9.",
+  "hint": "Without the pass, the money after day i is a running total. If you buy the pass on day d, the days before d follow that running total, and from day d on the fares are halved and C is paid once. Try every d, and use prefix totals and a suffix minimum so each d is checked in O(1).",
+  "samples": [
+   {
+    "in": "3 10 2 6\n5 5 5\n8 8 8",
+    "out": "1"
+   },
+   {
+    "in": "2 20 1 50\n3 3\n4 4",
+    "out": "16"
+   },
+   {
+    "in": "1 0 5 1\n4\n3",
+    "out": "-1"
+   },
+   {
+    "in": "4 12 2 3\n6 1 8 2\n9 7 10 6",
+    "out": "1"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate reports collected after the SP/DSE coding round of 6 Dec 2026 (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 6 Dec 2026"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n,m,h,c=t[0],t[1],t[2],t[3]\npay=t[4:4+n]; fare=t[4+n:4+2*n]\nINF=float('inf')\npre=[m]\nfor i in range(n): pre.append(pre[-1]+pay[i]-h-fare[i])\nok=[True]*(n+1)\nfor i in range(1,n+1): ok[i]=ok[i-1] and pre[i]>=0\nok[0]=m>=0\nq=[0]\nfor i in range(n): q.append(q[-1]+pay[i]-h-(fare[i]+1)//2)\nsuf=[INF]*(n+2)\nfor j in range(n,0,-1): suf[j]=min(suf[j+1],q[j])\nbest=pre[n] if ok[n] else -1\nfor d in range(1,n+1):\n    if not ok[d-1]: break\n    base=pre[d-1]-c-q[d-1]\n    if suf[d]+base>=0: best=max(best,base+q[n])\nprint(best)"
+ },
+ {
+  "id": "arcade-credits",
+  "title": "Arcade knockout credits",
+  "topic": "Greedy",
+  "level": "Medium",
+  "statement": "N players join an arcade knockout. Player i has a unique skill S[i] and C[i] game credits. Any two players who are still in can play a match, and you choose who plays whom. Each of the two spends 1 credit for the match. The player with the lower skill always loses and leaves. A player with no credit left can play only after buying one. Print the minimum number of extra credits that must be bought so that exactly one winner remains.",
+  "input": "First line: N. Second line: N skills. Third line: N credits.",
+  "output": "The minimum number of extra credits to buy.",
+  "constraints": "1 ≤ N ≤ 20000; 1 ≤ S[i] ≤ 10^9, all different; 0 ≤ C[i] ≤ 10^5.",
+  "hint": "There are N − 1 matches, so 2(N − 1) credits are used in total. Sort by skill. Every player except the strongest plays exactly one losing match, and a player can win only against someone weaker, so the k weakest players win at most k − 1 matches between them. Work from the weakest up and count how many credits can really be used.",
+  "samples": [
+   {
+    "in": "3\n9 5 7\n2 1 1",
+    "out": "0"
+   },
+   {
+    "in": "3\n1 2 3\n0 0 0",
+    "out": "4"
+   },
+   {
+    "in": "3\n4 8 6\n3 0 0",
+    "out": "3"
+   },
+   {
+    "in": "1\n5\n0",
+    "out": "0"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate reports collected after the SP/DSE coding round of 6 Dec 2026 (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 6 Dec 2026"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n=t[0]\npl=sorted(zip(t[1:1+n],t[1+n:1+2*n]))\nused=0; wins=0\nfor i,(s,c) in enumerate(pl):\n    if i<n-1: spare=max(c-1,0); loss=min(c,1)\n    else: spare=c; loss=0\n    w=min(spare,i-wins); wins+=w; used+=loss+w\nprint(2*(n-1)-used)"
+ },
+ {
+  "id": "canoe-balance",
+  "title": "Balancing the canoe",
+  "topic": "Dynamic programming",
+  "level": "Medium",
+  "statement": "A group is getting into a canoe. Person i is described by a family F[i] and a weight W[i]. Everyone must sit either in the front or in the back. At most one member of each family can sit in the front; any number of people, from any family, can sit in the back. Print the smallest possible absolute difference between the total weight in the front and the total weight in the back.",
+  "input": "First line: N. Then N lines, each with a family and a weight.",
+  "output": "The smallest possible weight difference.",
+  "constraints": "1 ≤ N ≤ 200; 1 ≤ F[i] ≤ 200; 1 ≤ W[i] ≤ 100.",
+  "hint": "If the front weighs F and everyone weighs T together, the difference is |T − 2F|, so you want F as close to T/2 as possible. For each family you may choose nobody for the front, or one of its members. Keep the set of front weights you can reach (at most T ≤ 20000) and update it family by family.",
+  "samples": [
+   {
+    "in": "1\n1 5",
+    "out": "5"
+   },
+   {
+    "in": "4\n1 3\n1 3\n2 5\n2 1",
+    "out": "2"
+   },
+   {
+    "in": "2\n1 4\n2 4",
+    "out": "0"
+   },
+   {
+    "in": "5\n1 6\n1 2\n2 7\n3 3\n3 3",
+    "out": "1"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate reports collected after the SP/DSE coding round of 6 Dec 2026 (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 6 Dec 2026"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n=t[0]\nfam={}; tot=0\nfor i in range(n):\n    f,w=t[1+2*i],t[2+2*i]; fam.setdefault(f,[]).append(w); tot+=w\nreach=1\nfor ws in fam.values():\n    new=reach\n    for w in set(ws): new|=reach<<w\n    reach=new\nbest=tot\nfor f in range(tot+1):\n    if reach>>f&1: best=min(best,abs(tot-2*f))\nprint(best)"
+ },
+ {
+  "id": "keyframes",
+  "title": "Choosing the keyframes",
+  "topic": "Dynamic programming",
+  "level": "Hard",
+  "statement": "A video has N frames and frame i has brightness B[i]. To compress it you choose exactly K keyframes, and the first frame must be one of them. A keyframe costs 0. Every other frame costs the absolute difference between its brightness and the brightness of the most recent keyframe before it. Print the minimum total cost.",
+  "input": "First line: N K. Second line: N brightness values.",
+  "output": "The minimum total cost.",
+  "constraints": "1 ≤ N ≤ 200; 1 ≤ K ≤ N; 1 ≤ B[i] ≤ 10^4.",
+  "hint": "The keyframes cut the video into K segments, and each segment starts with its keyframe. A segment from frame i to frame j costs the sum of |B[t] − B[i]| for t after i. Let dp[k][j] be the cheapest way to cover the first j frames with k keyframes: try every start i of the last segment.",
+  "samples": [
+   {
+    "in": "5 2\n1 6 9 9 9",
+    "out": "5"
+   },
+   {
+    "in": "5 2\n10 12 15 11 20",
+    "out": "8"
+   },
+   {
+    "in": "3 3\n4 9 2",
+    "out": "0"
+   },
+   {
+    "in": "6 3\n5 1 9 2 8 3",
+    "out": "11"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate reports collected after the SP/DSE coding round of 6 Dec 2026 (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 6 Dec 2026"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n,k=t[0],t[1]; b=t[2:2+n]\nINF=float('inf')\ncost=[[0]*(n+1) for _ in range(n+1)]\nfor i in range(n):\n    s=0\n    for j in range(i+1,n+1):\n        s+=abs(b[j-1]-b[i]); cost[i][j]=s\ndp=[[INF]*(n+1) for _ in range(k+1)]\ndp[0][0]=0\nfor a in range(1,k+1):\n    for j in range(a,n+1):\n        dp[a][j]=min(dp[a-1][i]+cost[i][j] for i in range(a-1,j))\nprint(dp[k][n])"
+ },
+ {
+  "id": "bead-pieces",
+  "title": "Splitting the bead string",
+  "topic": "Dynamic programming",
+  "level": "Hard",
+  "statement": "A string has N beads and bead i has colour C[i]. Cut it into consecutive pieces, each with at least A and at most B beads. A piece is balanced if every colour in it appears an even number of times. A balanced piece costs 1 and any other piece costs P. Print the minimum total cost of cutting the whole string, or -1 if it cannot be cut into pieces of allowed lengths.",
+  "input": "First line: N A B P. Second line: N colours.",
+  "output": "The minimum total cost, or -1.",
+  "constraints": "1 ≤ N ≤ 20000; 1 ≤ C[i] ≤ 30; 1 ≤ A ≤ B ≤ N; 1 ≤ P ≤ 10^4.",
+  "hint": "Let dp[j] be the cheapest way to cut the first j beads: try every allowed last piece length. To test a piece quickly, keep a bit mask where bit c says colour c has appeared an odd number of times so far. A piece is balanced exactly when the masks at its two ends are equal.",
+  "samples": [
+   {
+    "in": "2 1 2 5\n7 7",
+    "out": "1"
+   },
+   {
+    "in": "3 2 2 5\n1 2 1",
+    "out": "-1"
+   },
+   {
+    "in": "5 1 4 10\n1 2 2 1 3",
+    "out": "11"
+   },
+   {
+    "in": "6 2 3 4\n1 1 2 3 3 2",
+    "out": "8"
+   }
+  ],
+  "asked": [
+   {
+    "company": "infosys",
+    "sources": [
+     "Candidate reports collected after the SP/DSE coding round of 6 Dec 2026 (shared by the site owner)"
+    ],
+    "when": "SP / DSE · 6 Dec 2026"
+   }
+  ],
+  "solution": "import sys\nt=list(map(int,sys.stdin.read().split())); n,a,b,p=t[0],t[1],t[2],t[3]; c=t[4:4+n]\nINF=float('inf')\nmask=[0]*(n+1)\nfor i in range(n): mask[i+1]=mask[i]^(1<<c[i])\ndp=[INF]*(n+1); dp[0]=0\nfor j in range(a,n+1):\n    best=INF\n    for L in range(a,min(b,j)+1):\n        v=dp[j-L]\n        if v<INF:\n            v+=1 if mask[j]==mask[j-L] else p\n            if v<best: best=v\n    dp[j]=best\nprint(dp[n] if dp[n]<INF else -1)"
+ },
+ {
   "id": "date-after-days",
   "title": "The date after N days",
   "topic": "Maths",

@@ -44,6 +44,13 @@ export const CODING_PAPERS = [
     problems: ['first-unique-char', 'subarray-sum-k'],
   },
   {
+    id: 'infosys-sp-dse-6-dec-2026',
+    kind: 'reported', company: 'infosys', date: '6 Dec 2026',
+    title: 'Infosys SP / DSE coding round, 6 Dec 2026',
+    note: 'Ten questions with different patterns, collected from student reports after the 6 Dec round. Different students got different questions in the same shift, so these are not the only ones asked. Some statements were remembered roughly, so each fixes the unclear rules in one clear way.',
+    problems: ['street-blocks', 'choir-rows', 'two-photos-frame', 'least-change', 'street-lamps', 'half-fare-pass', 'arcade-credits', 'canoe-balance', 'keyframes', 'bead-pieces'],
+  },
+  {
     id: 'infosys-sp-dse-29-nov-2026',
     kind: 'reported', company: 'infosys', date: '29 Nov 2026',
     title: 'Infosys SP / DSE coding round, 29 Nov 2026 (shift 1)',

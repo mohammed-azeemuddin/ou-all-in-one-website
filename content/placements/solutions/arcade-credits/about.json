@@ -1,0 +1,29 @@
+{
+  "approaches": [
+    {
+      "key": "brute",
+      "title": "Try every possible knockout",
+      "expect": "slow",
+      "idea": [
+        "Sort the players by skill, weakest first, and keep only their credits. Now pick any two players still in, play them, and the weaker one leaves. Both spend 1 credit; a player with 0 credits buys 1 first, which adds 1 to the cost. Then do the same on the smaller group, and keep the cheapest total.",
+        "Example: skills 5, 7, 9 with credits 1, 1, 2. If 5 plays 7 first and then 7 plays 9, player 7 has no credit left for the second match, so we buy 1. But if 5 plays 9 first, and then 7 plays 9, nobody runs out, so the cost is 0. The order matters, and the code tries all of them.",
+        "This is always correct, but the number of possible knockouts explodes: with N players there are about N! × (N-1)! orders. Even 10 players is far too many, so it runs out of time here."
+      ],
+      "time": "O(N! × (N-1)! / 2^(N-1)), exponential",
+      "space": "O(N²) for the recursion"
+    },
+    {
+      "key": "greedy",
+      "title": "Sort by skill and count the credits that can truly be used",
+      "expect": "pass",
+      "idea": [
+        "There are always N-1 matches and each uses 2 credits, so 2(N-1) credits are needed in total. The answer is 2(N-1) minus the number of credits players already own that can really be used. Buying only covers the rest.",
+        "Sort by skill. Every player except the strongest loses exactly one match, and that uses 1 of their credits if they have any (the strongest never loses). Every other credit a player owns must go on a match they win. But a player can win only against someone weaker, and the k weakest players can have at most k-1 wins among themselves.",
+        "So go from weakest to strongest. Player number i (counting from 0) has i weaker players, who give i wins in all. If wins have been handed out already, then i - wins are still open, so this player uses min(spare credits, i - wins) of them for wins. Example: skills 5, 7, 9 with credits 2, 0, 3. Player 5 (i=0): loses once, uses 1; 0 open wins, spare 1 unused. Player 7: 0 credits, nothing. Player 9 (i=2): the strongest, spare 3, open wins 2, uses 2. Used = 3, answer = 4 - 3 = 1.",
+        "Sorting is the only costly part, so it is O(N log N) and passes even for 20000 players."
+      ],
+      "time": "O(N log N)",
+      "space": "O(N)"
+    }
+  ]
+}
