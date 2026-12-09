@@ -941,6 +941,17 @@ a.asked-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift)
 .speak-audio { width: 100%; }
 .written button[disabled] { opacity: 0.5; cursor: not-allowed; }
 
+/* ---------- coding questions grouped into one folder per test date ---------- */
+.date-folders { margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.date-folder + .date-folder { border-top: 1px solid var(--border); }
+.date-folder summary { display: flex; align-items: center; gap: 12px; padding: 16px 16px; cursor: pointer; list-style: none; }
+.date-folder summary::-webkit-details-marker { display: none; }
+.date-folder summary::before { content: ''; flex: none; width: 8px; height: 8px; border-right: 2px solid var(--primary); border-bottom: 2px solid var(--primary); transform: rotate(-45deg); transition: transform 0.15s; margin: 0 4px 0 2px; }
+.date-folder[open] summary::before { transform: rotate(45deg); }
+.date-folder-name { flex: 1; font-weight: 800; font-size: 1.05rem; }
+.date-folder-count { font-weight: 700; color: var(--muted, inherit); opacity: 0.8; font-variant-numeric: tabular-nums; }
+.date-folder .rows { padding: 0 12px 12px; }
+
 /* ---------- timed coding papers ---------- */
 .paper-box { margin: 12px 0 16px; padding: 10px 14px; border: 1px solid var(--line, color-mix(in srgb, var(--text) 14%, transparent)); border-radius: 12px; }
 .paper-box summary { cursor: pointer; padding: 4px 0; }

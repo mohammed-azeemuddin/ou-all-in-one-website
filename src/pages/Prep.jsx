@@ -555,6 +555,43 @@ function CodingRow({ prob, companies, only }) {
   );
 }
 
+/** A date such as "22 Nov 2026" or "Sep 2023" from an asked tag's `when` (a leading "SP / DSE · " is ignored); null for anything else. */
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+function whenDate(when) {
+  const m = /^(?:SP \/ DSE · )?(?:(\d{1,2}) )?([A-Z][a-z]{2}) (\d{4})$/.exec(when ?? '');
+  const mo = m ? MONTHS.indexOf(m[2].toLowerCase()) : -1;
+  return mo < 0 ? null : { label: `${m[1] ? `${m[1]} ` : ''}${m[2]} ${m[3]}`, sort: Number(m[3]) * 10000 + mo * 100 + Number(m[1] ?? 0) };
+}
+
+/**
+ * One company's coding problems, as one dropdown folder per test date (newest first), like
+ * "22 Nov 2026 questions (10)". Problems with no exact date, or reported over several dates, go in a last
+ * "Earlier questions" folder. A company with no dated problems gets the plain list.
+ */
+function DatedCodingList({ problems, companies, company }) {
+  const groups = new Map();
+  let earlier = [];
+  for (const prob of problems) {
+    const d = whenDate(prob.asked.find((a) => a.company === company)?.when);
+    if (!d) { earlier.push(prob); continue; }
+    if (!groups.has(d.label)) groups.set(d.label, { label: d.label, sort: d.sort, list: [] });
+    groups.get(d.label).list.push(prob);
+  }
+  const folders = [...groups.values()].sort((a, b) => b.sort - a.sort);
+  if (!folders.length) return <div className="rows coding-list">{problems.map((prob) => <CodingRow key={prob.id} prob={prob} companies={companies} />)}</div>;
+  if (earlier.length) folders.push({ label: 'Earlier', earlier: true, list: earlier });
+  return (
+    <div className="date-folders">
+      {folders.map((f) => (
+        <details key={f.label} className="date-folder">
+          <summary><span className="date-folder-name">{f.earlier ? 'Earlier questions' : `${f.label} questions`}</span><span className="date-folder-count">{f.list.length}</span></summary>
+          <div className="rows coding-list">{f.list.map((prob) => <CodingRow key={prob.id} prob={prob} companies={companies} />)}</div>
+        </details>
+      ))}
+    </div>
+  );
+}
+
 /** /placements/coding  (all problems, filter by company, topic and difficulty) */
 export function PrepCoding() {
   useTitle('Coding practice: previously asked company coding questions');
@@ -601,9 +638,13 @@ export function PrepCoding() {
                 {chips(level, setLevel, LEVELS.map((l) => [l, l]))}
               </div>
               <p className="muted small" aria-live="polite">{list.length} of {data.coding.length} problems</p>
-              <div className="rows coding-list">
-                {list.map((p) => <CodingRow key={p.id} prob={p} companies={data.companies} />)}
-              </div>
+              {company !== 'all' && list.length ? (
+                <DatedCodingList problems={list} companies={data.companies} company={company} />
+              ) : (
+                <div className="rows coding-list">
+                  {list.map((p) => <CodingRow key={p.id} prob={p} companies={data.companies} />)}
+                </div>
+              )}
               {!list.length ? <p className="muted">No problems match these filters.</p> : null}
               <p className="muted small spaced-top">Company tags are memory-based reports from candidates and public prep sites; companies do not publish their questions, and the exact problems change between drives.</p>
             </>
@@ -1400,12 +1441,7 @@ export function PrepCompany() {
             <h2 className="section-title spaced" id="coding">Previously asked coding questions</h2>
             <p className="muted small">Problems candidates reported from {c.id === 'infytq' ? 'Infosys' : c.name} coding rounds (memory-based), rewritten with our own examples.</p>
             <CodingSoon />
-            <div className="rows">
-              {c.coding.map((k) => {
-                const prob = data.coding.find((x) => x.id === k);
-                return prob ? <CodingRow key={k} prob={prob} companies={data.companies} /> : null;
-              })}
-            </div>
+            <DatedCodingList problems={c.coding.map((k) => data.coding.find((x) => x.id === k)).filter(Boolean)} companies={data.companies} company={c.id === 'infytq' ? 'infosys' : c.id} />
             <Link to={`/placements/coding?company=${c.id === 'infytq' ? 'infosys' : c.id}`} className="btn btn-ghost btn-small spaced-top">All coding practice →</Link>
 
             <h2 className="section-title spaced" id="sections">Practise the sections</h2>
