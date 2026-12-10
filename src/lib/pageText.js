@@ -107,6 +107,35 @@ export function aboutSections({ papers = 0, labs = 0 } = {}) {
   ];
 }
 
+/** The Terms and disclaimer page: [heading, [paragraphs]]. */
+export const TERMS_SECTIONS = [
+  ['Who runs this site', [
+    'OU All In One (ouallinone.com) is run by an independent developer (TR Studios). It is a study aid for Osmania University students and is not run by, endorsed by or connected to Osmania University or any of its colleges.',
+  ]],
+  ['Use of the site', [
+    'You may read, download and share the papers, notes and practice material here for your own study. Do not sell them, and do not copy the site’s pages or the app’s content in bulk to publish elsewhere.',
+    'Please do not try to break, overload or scrape the site, or upload anything harmful through it.',
+  ]],
+  ['Accuracy of content', [
+    'Question papers, notes, lab manuals and placement questions come from students, colleges and our own work. We check what we can, but scans can be unclear, papers can be incomplete and answers can contain mistakes. Syllabus, exam pattern, dates and results change, so always confirm them on the university’s official website or with your college.',
+    'Mock tests and coding problems are for practice. They are not copies of any company’s or university’s live exam, and doing well in them does not guarantee a result in the real one.',
+  ]],
+  ['Ownership and removal requests', [
+    'Question papers and notes remain the property of their respective owners and are shared here for study. If you own something published here and want it removed, email us from an address that shows it is yours and include the link. Valid requests are acted on promptly.',
+    'The guides, explanations, practice questions and design of this site are our own work. Please do not republish them as yours.',
+  ]],
+  ['Advertising and links', [
+    'The site shows advertising to cover its costs, and uses analytics to see which pages are used. The privacy policy explains what this involves and how to opt out. Ads are provided by third parties, and we do not control or endorse what they advertise.',
+    'Some pages link to other websites, such as college sites, YouTube or Telegram. Their content and policies are their own.',
+  ]],
+  ['No warranty', [
+    'The site and app are provided as they are, with no promise that they will always be available or error free. To the extent the law allows, we are not responsible for any loss that comes from relying on them.',
+  ]],
+  ['Changes and contact', [
+    'We may update these terms from time to time; the current version is always on this page. Questions can be sent to ouallinone@gmail.com.',
+  ]],
+];
+
 /** The Contact page: [heading, paragraph] for each reason to write. */
 export const CONTACT_REASONS = [
   ['Share papers or notes', 'Have a question paper or notes that are not on the site? Email the PDF or clear photos with the subject name and the exam month and year. It is added for everyone, free.'],

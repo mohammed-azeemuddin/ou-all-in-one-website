@@ -8,7 +8,7 @@ import { CONTACT_EMAIL, COURSES, collectionFor, courseById, SECTIONS, TELEGRAM_U
 import { FAQ } from '../lib/faq';
 import { driveDownload, drivePreview, folderEmbed } from '../lib/files';
 import { loadCollection } from '../lib/firestore';
-import { aboutSections, CONTACT_REASONS, COURSE_LONG, relatedSubjects, subjectSummary } from '../lib/pageText';
+import { aboutSections, CONTACT_REASONS, COURSE_LONG, relatedSubjects, subjectSummary, TERMS_SECTIONS } from '../lib/pageText';
 import { ABOUT_NOTE, ABOUT_TIP, loadSubjectAbout } from '../lib/subjectAbout';
 import { neutralLabels, unitSortKey } from '../lib/fileLabel';
 import { slugify, subjects as groupSubjects } from '../lib/seo';
@@ -500,6 +500,29 @@ export function About() {
           <h2>Contact</h2>
           <p>
             Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, or see the <Link to="/contact">contact page</Link>. Our <a href="/privacy.html">privacy policy</a> explains what the website and the app do with data.
+          </p>
+        </div>
+      </section>
+    </>
+  );
+}
+
+/** /terms  Terms of use and disclaimer. */
+export function Terms() {
+  useTitle('Terms of use and disclaimer');
+  return (
+    <>
+      <PageHero eyebrow="Terms" title="Terms of use and disclaimer" sub="The short, plain rules for using OU All In One." />
+      <section className="section tight">
+        <div className="wrap narrow page-text">
+          {TERMS_SECTIONS.map(([h, ps]) => (
+            <div key={h}>
+              <h2>{h}</h2>
+              {ps.map((p) => <p key={p}>{p}</p>)}
+            </div>
+          ))}
+          <p>
+            See also the <Link to="/about">about page</Link>, the <Link to="/contact">contact page</Link> and our <a href="/privacy.html">privacy policy</a>.
           </p>
         </div>
       </section>

@@ -3,7 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 
 import { Footer, Header } from './components/ui';
 import Home from './pages/Home';
-import { About, Contact, CourseList, Folder, Labs, NotFound, SearchPage, Section, SubjectPage, Tools, Viewer } from './pages/Pages';
+import { About, Contact, CourseList, Folder, Labs, NotFound, SearchPage, Section, SubjectPage, Terms, Tools, Viewer } from './pages/Pages';
 import { loadPrep, prepModule } from './lib/prepLoader';
 
 // The admin page is loaded only when /admin is opened, so visitors never download it.
@@ -74,6 +74,7 @@ export default function App() {
           <Route path="/guides/:id" element={<Suspense fallback={null}><Guide /></Suspense>} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/terms" element={<Terms />} />
           <Route path="/admin" element={<Suspense fallback={null}><Admin /></Suspense>} />
           <Route path="/view/:id" element={<Viewer />} />
           <Route path="/folder/:id" element={<Folder />} />

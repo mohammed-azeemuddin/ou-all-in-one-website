@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { collectionDocs, contentVersion, decodeDoc, readStats } from './lib/firestore.mjs';
 import { FAQ } from '../src/lib/faq.js';
 import { GUIDES, inline } from '../src/lib/guides.js';
-import { aboutSections, CONTACT_REASONS, matchingLabs, relatedSubjects, subjectSummary, THIN_SUBJECT_MAX } from '../src/lib/pageText.js';
+import { aboutSections, CONTACT_REASONS, matchingLabs, relatedSubjects, subjectSummary, TERMS_SECTIONS, THIN_SUBJECT_MAX } from '../src/lib/pageText.js';
 import { neutralLabels, unitSortKey } from '../src/lib/fileLabel.ts';
 import { ABOUT_NOTE, ABOUT_TIP, aboutPath } from '../src/lib/subjectAbout.js';
 import { parseName, sessionSortKey } from '../src/lib/subjects.ts';
@@ -98,7 +98,7 @@ let skipped = 0; // pages written with noindex, left out of the sitemap
 
 const NAV = `<header class="site-header"><div class="wrap header-row"><a href="/" class="brand">OU All In One</a>
 <nav class="nav" aria-label="Main"><a class="nav-link" href="/papers">Papers</a><a class="nav-link" href="/notes">Notes</a><a class="nav-link" href="/labs">Labs</a><a class="nav-link" href="/placements">Placements</a><a class="nav-link" href="/tools">Tools</a></nav></div></header>`;
-const FOOT = `<footer class="site-footer"><div class="wrap"><p>OU All In One: free papers, notes, lab manuals and placement prep for Osmania University students. <a href="/guides">Guides</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy.html">Privacy policy</a> · <a href="${TELEGRAM}">Job updates on Telegram</a> · <a href="${INSTAGRAM}">Instagram</a></p>
+const FOOT = `<footer class="site-footer"><div class="wrap"><p>OU All In One: free papers, notes, lab manuals and placement prep for Osmania University students. <a href="/guides">Guides</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy.html">Privacy policy</a> · <a href="/terms">Terms and disclaimer</a> · <a href="${TELEGRAM}">Job updates on Telegram</a> · <a href="${INSTAGRAM}">Instagram</a></p>
 <p class="footer-note">OU All In One is an independent student project and is not affiliated with, endorsed by or connected to Osmania University.</p></div></footer>`;
 
 function crumbs(list) {
@@ -385,6 +385,15 @@ write('/contact', {
   body: `<p>Email: <a href="mailto:ouallinone@gmail.com">ouallinone@gmail.com</a><br />Telegram: <a href="${TELEGRAM}">t.me/ouallinone</a><br />Instagram: <a href="${INSTAGRAM}">@ouallinone</a></p>${CONTACT_REASONS.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}<p>OU All In One is run by an independent developer (TR Studios). <a href="/about">More about the site</a>.</p>`,
   priority: 0.5,
   jsonld: [crumbs([['Home', '/'], ['Contact', '/contact']]), { '@type': 'ContactPage', name: 'Contact OU All In One', url: abs('/contact') }],
+});
+write('/terms', {
+  title: 'Terms of Use and Disclaimer | OU All In One',
+  description: 'The rules for using OU All In One: study use only, not affiliated with Osmania University, accuracy of papers and notes, copyright removal requests, advertising and links.',
+  h1: 'Terms of use and disclaimer',
+  intro: 'The short, plain rules for using OU All In One.',
+  body: TERMS_SECTIONS.map(([h, ps]) => `<h2>${esc(h)}</h2>${paras(ps)}`).join('') + `<p>See also the <a href="/about">about page</a>, the <a href="/contact">contact page</a> and our <a href="/privacy.html">privacy policy</a>.</p>`,
+  priority: 0.3,
+  jsonld: [crumbs([['Home', '/'], ['Terms', '/terms']])],
 });
 // Guides: original articles (src/lib/guides.js), one page each.
 write('/guides', {

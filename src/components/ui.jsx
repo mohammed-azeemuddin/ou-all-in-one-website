@@ -152,6 +152,7 @@ export function Footer() {
           <Link to="/about">About</Link>
           <Link to="/contact">Contact</Link>
           <a href="/privacy.html">Privacy policy</a>
+          <Link to="/terms">Terms and disclaimer</Link>
           <a href={TELEGRAM_URL} target="_blank" rel="noreferrer">Telegram</a>
           <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">Instagram</a>
           <a href={PLAY_URL} target="_blank" rel="noreferrer">Android app</a>
