@@ -78,6 +78,22 @@ export const CODING_PAPERS = [
     note: 'Problems other candidates reported from the same day, put together as one paper.',
     problems: ['saplings-pots', 'loyalty-stickers', 'domino-squares', 'two-ships'],
   },
+  // Mocks in the Nov–Dec 2026 pattern: 4 problems in 3 hours (an easy one, two medium, one hard, mostly
+  // greedy and dynamic programming), built from problems candidates reported from those rounds. The
+  // reported rounds themselves are listed as previously asked questions by date, not as timed papers,
+  // because a date's list mixes what different candidates and shifts got.
+  ...[
+    ['street-blocks', 'least-change', 'half-fare-pass', 'keyframes'],
+    ['clothes-on-rope', 'hallway-tiling', 'pond-stones', 'birdsong-subsequences'],
+    ['choir-rows', 'cut-the-strips', 'canoe-balance', 'domino-squares'],
+    ['two-photos-frame', 'saplings-pots', 'loose-stones', 'bead-pieces'],
+  ].map((problems, i) => ({
+    id: `infosys-sp-dse-2026-mock-${i + 1}`,
+    kind: 'mock', company: 'infosys', date: null,
+    title: `Infosys SP / DSE Mock ${i + 1}`,
+    note: 'Four problems in 3 hours, like the November and December 2026 rounds: one easy, two medium and one hard, all reported by candidates from those rounds.',
+    problems, // marks for the 4-problem rounds are not reported, so each problem counts the same
+  })),
   ...[
     ['equal-pieces', 'defeat-monsters', 'binary-ugliness'],
     ['gym-tired', 'vacation-days', 'max-xor-sum'],
@@ -85,7 +101,9 @@ export const CODING_PAPERS = [
   ].map((problems, i) => ({
     id: `infosys-sp-dse-mock-${i + 1}`,
     kind: 'mock', company: 'infosys', date: null,
-    title: `Infosys SP / DSE coding mock ${i + 1}`,
+    title: `Infosys SP / DSE Mock ${i + 5}: 3 problems (earlier pattern)`,
+    // No longer listed (the owner kept only the four 2026-pattern mocks); the pages stay so old links work.
+    unlisted: true,
     note: 'One easy, one medium and one hard problem in 3 hours, like the reported pattern (20, 30 and 50 marks).',
     problems,
     marks: [20, 30, 50],

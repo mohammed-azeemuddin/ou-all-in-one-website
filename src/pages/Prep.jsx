@@ -5,7 +5,7 @@
  */
 import { cloneElement, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useParams } from 'react-router-dom';
+import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { Link } from '../components/Link';
 import { logoSize } from '../lib/imageSize';
 
@@ -402,6 +402,7 @@ function PracticeQuestion({ q, n, saved, onPick, reveal }) {
 /** /placements/:group/:topic */
 export function PrepTopic() {
   const { group, topic } = useParams();
+  const [search] = useSearchParams();
   const idx = useJson('index.json');
   const { data, error } = useJson(`t/${group}/${topic}.json`);
   const p = useProgress();
@@ -411,18 +412,27 @@ export function PrepTopic() {
   const [shown, setShown] = useState(40);
   const g = idx.data ? findGroup(idx.data, group) : null;
   const company = group === 'asked' || group === 'practice' ? idx.data?.companies.find((c) => c.id === topic) : null;
-  const heading = !data ? 'Practice' : group === 'asked' && company ? `${company.name} previous year questions with solutions` : `${data.title} questions`;
+  // Opened from a company's practice page (?c=tcs-nqt): "back" returns there.
+  const from = idx.data?.companies.find((c) => c.id === search.get('c') && c.outline);
+  // Previously asked questions of one test section (?section=Numerical Ability), from the practice page.
+  const section = group === 'asked' ? search.get('section') : null;
+  const heading = !data ? 'Practice' : group === 'asked' && company ? `${company.name} previous year questions${section ? `: ${section}` : ' with solutions'}` : `${data.title} questions`;
   useTitle(heading);
   if (error) return <Failed />;
   if (!data) return <Loading />;
-  const back = company ? [`/placements/companies/${company.id}`, company.name] : [`/placements/${group}`, g?.title ?? 'Back'];
-  const answeredQs = data.questions.filter((q) => picks[q.id] !== undefined);
+  const questions = section ? data.questions.filter((q) => q.section === section) : data.questions;
+  // The practice section page it was opened from (?s=numerical-ability, or infytq/python for a multi-test company).
+  const sec = search.get('s');
+  const owner = from ?? (section && company?.outline ? company : null);
+  const back = owner && sec ? [`/placements/companies/${owner.id}/practice/${sec}`, `${owner.name} practice`] : section && company?.outline ? [`/placements/companies/${company.id}/practice`, `${company.name} practice`] : company ? [`/placements/companies/${company.id}`, company.name] : from ? [`/placements/companies/${from.id}/practice`, `${from.name} practice`] : [`/placements/${group}`, g?.title ?? 'Back'];
+  const answeredQs = questions.filter((q) => picks[q.id] !== undefined);
   const right = answeredQs.filter((q) => picks[q.id] === q.a).length;
-  const td = topicDone(p, topicKey, data.questions.length);
-  const firstOpen = data.questions.findIndex((q) => picks[q.id] === undefined);
+  // Count only this page's questions (a section of the previously asked list is part of one topic key).
+  const td = topicDone({ t: { [topicKey]: Object.fromEntries(answeredQs.map((q) => [q.id, 1])) } }, topicKey, questions.length);
+  const firstOpen = questions.findIndex((q) => picks[q.id] === undefined);
   return (
     <>
-      <PageHero eyebrow={<Link to={back[0]}>← {back[1]}</Link>} title={heading} sub={`${data.desc} ${data.questions.length} questions with answers and explanations.`} />
+      <PageHero eyebrow={<Link to={back[0]}>← {back[1]}</Link>} title={heading} sub={`${data.desc} ${questions.length} questions with answers and explanations.`} />
       <section className="section tight">
         <div className="wrap narrow">
           <div className="practice-head">
@@ -439,15 +449,15 @@ export function PrepTopic() {
             </div>
           </div>
           <div className="q-list">
-            {data.questions.slice(0, shown).map((q, i) => (
+            {questions.slice(0, shown).map((q, i) => (
               <div key={q.id} id={`q-${i + 1}`}>
                 <PracticeQuestion q={q} n={i + 1} reveal={reveal} saved={picks[q.id]} onPick={(pick) => answer(topicKey, q.id, pick)} />
               </div>
             ))}
           </div>
-          {shown < data.questions.length ? (
+          {shown < questions.length ? (
             <div className="center spaced-top-block">
-              <button className="btn btn-ghost" onClick={() => setShown((n) => n + 40)}>Show more ({data.questions.length - shown} left)</button>
+              <button className="btn btn-ghost" onClick={() => setShown((n) => n + 40)}>Show more ({questions.length - shown} left)</button>
             </div>
           ) : null}
           {company ? (
@@ -625,8 +635,8 @@ export function PrepCoding() {
               <CodingSoon />
               {data.codingPapers?.length ? (
                 <details className="paper-box">
-                  <summary><b>Timed coding papers</b> <span className="muted small">({data.codingPapers.length}: Infosys SP / DSE rounds by date and mocks, and TCS NQT Advanced Coding mocks)</span></summary>
-                  <div className="rows">{data.codingPapers.map((x) => <PaperRow key={x.id} paper={x} />)}</div>
+                  <summary><b>Timed coding papers</b> <span className="muted small">({data.codingPapers.filter((x) => x.kind === 'mock' && !x.unlisted).length}: Infosys SP / DSE and TCS NQT Advanced Coding mocks)</span></summary>
+                  <div className="rows">{data.codingPapers.filter((x) => x.kind === 'mock' && !x.unlisted).map((x) => <PaperRow key={x.id} paper={x} />)}</div>
                 </details>
               ) : null}
               <div className="coding-filters">
@@ -711,11 +721,11 @@ function RolesSection({ c }) {
               {r.payNote ? <small className="muted">{r.payNote}</small> : null}
               <p><span className="muted small">Test</span><br />{r.test}</p>
               <p><span className="muted small">After the test</span><br />{r.after}</p>
-              {r.go ? <a href={`#${r.go === 'mocks' ? 'company-mocks' : `mocks-${r.go}`}`} className="more-link">Practise for this →</a> : null}
+              {r.go ? <Link to={r.go === 'mocks' ? `/placements/companies/${c.id}/mocks` : `/placements/companies/${c.id}/${r.go}`} className="more-link">Mock tests for this →</Link> : null}
             </div>
           ))}
         </div>
-        {c.rolesNote ? <p className="note spaced-top">{c.rolesNote} <a href="#company-mocks" className="more-link">Go to the full mocks ↓</a></p> : null}
+        {c.rolesNote ? <p className="note spaced-top">{c.rolesNote} <Link to={`/placements/companies/${c.id}/mocks`} className="more-link">Go to the full mocks →</Link></p> : null}
       </div>
     </section>
   );
@@ -725,7 +735,7 @@ function RolesSection({ c }) {
 function CodingRound({ r, papers }) {
   const list = r.papers.map((id) => papers.find((x) => x.id === id)).filter(Boolean);
   const reported = list.filter((x) => x.kind === 'reported');
-  const mocks = list.filter((x) => x.kind === 'mock');
+  const mocks = list.filter((x) => x.kind === 'mock' && !x.unlisted);
   return (
     <>
       <h2 className="section-title spaced" id="sp-dse">{r.title}</h2>
@@ -955,7 +965,7 @@ export function PrepCodingPaper() {
   if (error) return <Empty title="Paper not found" action={<Link className="btn btn-small" to="/placements/coding">All coding practice</Link>} />;
   if (!data || !idx.data) return <Loading />;
   const company = idx.data.companies.find((c) => c.id === data.company);
-  const back = data.prev ? <Link to={`/placements/mock/${data.prev}`}>← Part 1 (multiple choice)</Link> : company ? <Link to={`/placements/companies/${company.id}#${data.anchor ?? 'sp-dse'}`}>← {company.name}</Link> : <Link to="/placements/coding">← Coding practice</Link>;
+  const back = data.prev ? <Link to={`/placements/mock/${data.prev}`}>← Part 1 (multiple choice)</Link> : company ? <Link to={company.tests?.some((t) => t.id === 'sp-dse') ? `/placements/companies/${company.id}/sp-dse` : `/placements/companies/${company.id}#${data.anchor ?? 'sp-dse'}`}>← {company.tests ? 'SP / DSE coding round' : company.name}</Link> : <Link to="/placements/coding">← Coding practice</Link>;
   const part1 = data.prev ? mockStats(progress, data.prev).last : null;
   const marks = st.marks ?? {};
   // A problem's score is the share of hidden test cases passed by your best submission; if you never
@@ -1257,6 +1267,225 @@ export function PrepInterviewSubject() {
   );
 }
 
+/** A pattern table: rows of [title, questions, minutes]. */
+function PatternTable({ rows }) {
+  return (
+    <div className="table-wrap">
+      <table className="pattern">
+        <thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead>
+        <tbody>
+          {rows.map((x) => <tr key={x.title}><td>{x.title}</td><td>{x.questions}</td><td>{x.minutes} min</td></tr>)}
+          <tr className="total"><td>Total</td><td>{rows.reduce((a, x) => a + x.questions, 0)}</td><td>{rows.reduce((a, x) => a + x.minutes, 0)} min</td></tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** What each Infosys-style test card says: pay and a one-line pattern. */
+function testFacts(c, data) {
+  const role = (go) => c.roles.filter((r) => r.go === go);
+  const r = c.codingRound;
+  return {
+    'on-campus': { pay: role('on-campus')[0]?.pay, line: `On campus, off campus and referral drives. ${c.pattern.length} sections, ${c.pattern.reduce((a, x) => a + x.questions, 0)} questions in ${c.pattern.reduce((a, x) => a + x.minutes, 0)} minutes. No coding.` },
+    infytq: { pay: null, line: 'A certification: Python or Java MCQs, DBMS MCQs and 2 coding problems in 3 hours. Clearing it gets you a Systems Engineer interview.' },
+    'sp-dse': { pay: role('sp-dse').map((x) => `${x.role.match(/\((\w+)\)/)?.[1]} ${x.pay.replace(/ \(.*\)/, '')}`).join(' · '), line: `Coding only: 4 problems in ${(r?.minutes ?? 180) / 60} hours in the 2026 rounds (3 before). A higher score gets Specialist Programmer, a moderate one Digital Specialist Engineer.` },
+  };
+}
+
+/** Company page for a company that hires through several tests (Infosys): only the choice of test. */
+function MultiTestCompany({ c, data }) {
+  const facts = testFacts(c, data);
+  const iv = data.interviews?.companies.find((x) => x.company === c.id);
+  const mocksIn = (id) => { const g = c.mockGroups.find((x) => x.id === id); return id === 'sp-dse' ? (data.codingPapers ?? []).filter((x) => x.company === c.id && x.kind === 'mock' && !x.unlisted).length : g?.mocks?.length ?? 0; };
+  return (
+    <>
+      <PageHero eyebrow={<Link to="/placements/companies">← Companies</Link>} title={`${c.name} preparation`} sub={`${c.name} hires freshers through ${c.tests.length} different tests. Pick yours: each one has its own pattern, practice and mock tests.`}>
+        <div className="hero-logo"><CompanyLogo c={c} size={64} /></div>
+      </PageHero>
+      <section className="section tight">
+        <div className="wrap">
+          <h2 className="section-title">Which test are you taking?</h2>
+          <div className="test-cards">
+            {c.tests.map((t) => (
+              <div key={t.id} className="test-card">
+                <div className="role-head"><b>{t.title.replace(/ \(.*\)$/, '')}</b>{facts[t.id]?.pay ? <span className="pill pill-accent role-pay">{facts[t.id].pay}</span> : null}</div>
+                <p className="muted small">{facts[t.id]?.line}</p>
+                <div className="ptopic-actions">
+                  <Link to={`/placements/companies/${c.id}/${t.id}`} className="btn btn-small">Mock tests ({mocksIn(t.id)})</Link>
+                  <Link to={`/placements/companies/${c.id}/practice/${t.id}${t.outline.length ? '' : '/coding'}`} className="btn btn-ghost btn-small">Practise</Link>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="muted small spaced-top">Salaries are reported yearly packages (CTC) for freshers. Patterns are as reported from recent drives; always follow your official invitation.</p>
+          {iv ? (
+            <Link to={`/placements/interviews/${c.id}`} className="mock-card spaced-top">
+              <span className="mock-num" aria-hidden="true">?</span>
+              <div><b>{c.name} interview questions</b><small className="muted">{iv.technical + iv.hr} technical and HR questions candidates were asked</small></div>
+              <span className="row-go" aria-hidden="true">→</span>
+            </Link>
+          ) : null}
+          <TelegramCard compact place="company" className="tg-end" />
+          <a className="btn btn-ghost btn-small spaced-top" href={c.careers} target="_blank" rel="noreferrer">Official careers page ↗</a>
+          <p className="muted small spaced-top">{c.name} name and logo are trademarks of their owner, shown only to identify the company. OU All In One is not affiliated with {c.name}.</p>
+        </div>
+      </section>
+    </>
+  );
+}
+
+/** /placements/companies/:id/:test  one test of a multi-test company: pattern, what to know, its mock tests. */
+export function PrepCompanyTest() {
+  const { id, test: testId } = useParams();
+  const { data, error } = useJson('index.json');
+  const c = data?.companies.find((x) => x.id === id);
+  const t = c?.tests?.find((x) => x.id === testId);
+  useTitle(t ? `${c.name} ${t.title.replace(/ \(.*\)$/, '')}: pattern and mock tests` : 'Company test');
+  if (error) return <Failed />;
+  if (!data) return <Loading />;
+  if (!t) return <Empty title="Test not found" action={<Link className="btn btn-small" to={c ? `/placements/companies/${c.id}` : '/placements/companies'}>{c ? c.name : 'All companies'}</Link>} />;
+  const facts = testFacts(c, data)[t.id] ?? {};
+  const g = c.mockGroups.find((x) => x.id === t.id);
+  const r = c.codingRound;
+  const papers = t.id === 'sp-dse' ? (r?.papers ?? []).map((pid) => data.codingPapers?.find((x) => x.id === pid)).filter((x) => x?.kind === 'mock' && !x?.unlisted) : [];
+  const se = c.roles.find((x) => x.go === 'on-campus');
+  const others = c.tests.filter((x) => x.id !== t.id);
+  return (
+    <>
+      <PageHero eyebrow={<Link to={`/placements/companies/${c.id}`}>← {c.name}</Link>} title={t.title.replace(/ \(.*\)$/, '')} sub={facts.line}>
+        <div className="hero-logo"><CompanyLogo c={c} size={64} /></div>
+      </PageHero>
+      <section className="section tight">
+        <div className="wrap narrow-wrap">
+          {facts.pay ? <p><span className="pill pill-accent role-pay">{facts.pay}</span></p> : null}
+
+          <h2 className="section-title" id="mocks">Mock tests</h2>
+          {t.id === 'sp-dse' ? (
+            <>
+              <p className="muted small">4 problems in 3 hours, like the November and December 2026 rounds, built from problems candidates reported. Write and run your code in the browser.</p>
+              <div className="rows">{papers.map((x) => <PaperRow key={x.id} paper={x} />)}</div>
+            </>
+          ) : (
+            <>
+              <p className="muted small">{t.id === 'infytq' ? `The MCQ part: ${g.mocks[0].questions} questions in ${g.mocks[0].minutes} minutes. Pick the language you chose.` : `The six multiple-choice sections, ${g.mocks[0].questions} questions in ${g.mocks[0].minutes} minutes, each section timed on its own.`}</p>
+              <div className="mock-grid">{g.mocks.map((m) => <MockCard key={m.id} m={m} />)}</div>
+            </>
+          )}
+          <Link to={`/placements/companies/${c.id}/practice/${t.id}${t.outline.length ? '' : '/coding'}`} className="mock-card spaced-top">
+            <span className="mock-num" aria-hidden="true">✎</span>
+            <div><b>Not ready yet? Practise first</b><small className="muted">{t.outline.length ? 'Topic by topic, with worked answers and a short timed test for each' : `All ${t.coding.length} problems candidates reported, by test date, one at a time and untimed`}</small></div>
+            <span className="row-go" aria-hidden="true">→</span>
+          </Link>
+          {t.id === 'on-campus' && c.written ? (
+            <Link to="/placements/written" className="mock-card spaced-top">
+              <span className="mock-num" aria-hidden="true">✉</span>
+              <div><b>English Writing</b><small className="muted">Timed essay and email practice, with sample answers</small></div>
+              <span className="row-go" aria-hidden="true">→</span>
+            </Link>
+          ) : null}
+
+          <h2 className="section-title spaced">Test pattern</h2>
+          {t.id === 'on-campus' ? <PatternTable rows={c.pattern} /> : null}
+          {t.id === 'infytq' ? <PatternTable rows={g.pattern} /> : null}
+          {t.id === 'sp-dse' && r ? (
+            <div className="table-wrap">
+              <table className="pattern">
+                <thead><tr><th>Problem</th><th>Suggested time</th><th>Marks</th></tr></thead>
+                <tbody>
+                  {r.pattern.map(([title, , time, marks]) => <tr key={title}><td>{title}</td><td>{time}</td><td>{marks}</td></tr>)}
+                  <tr className="total"><td>Total</td><td>{r.minutes / 60} hours</td><td>{r.pattern.reduce((a, x) => a + x[3], 0)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          ) : null}
+          <p className="muted small">
+            {t.id === 'on-campus' ? `After the test: ${se?.after.charAt(0).toLowerCase()}${se?.after.slice(1)}` : null}
+            {t.id === 'infytq' ? 'Pattern as reported in 2024: check Infosys Springboard for the current one. Round 2 (optional, 3 harder coding problems) can lead to DSE or SP.' : null}
+            {t.id === 'sp-dse' ? 'Shortlisted candidates then have a technical interview and an HR interview.' : null}
+          </p>
+
+          <h2 className="section-title spaced">What to know</h2>
+          <ul className="tips">{(t.id === 'on-campus' ? c.tips : t.id === 'infytq' ? g.tips : [...(r?.notes ?? []), ...(r?.tips ?? [])]).map((x) => <li key={x}>{x}</li>)}</ul>
+
+          <h2 className="section-title spaced">Other {c.name} tests</h2>
+          <div className="rows">
+            {others.map((o) => (
+              <Link key={o.id} to={`/placements/companies/${c.id}/${o.id}`} className="mock-card">
+                <span className="mock-num" aria-hidden="true">→</span>
+                <div><b>{o.title.replace(/ \(.*\)$/, '')}</b><small className="muted">{testFacts(c, data)[o.id]?.line}</small></div>
+                <span className="row-go" aria-hidden="true">→</span>
+              </Link>
+            ))}
+          </div>
+          <TelegramCard compact place="company-test" className="tg-end" />
+        </div>
+      </section>
+    </>
+  );
+}
+
+/** /placements/companies/:id/mocks  the company's full mock tests, on their own page. */
+export function PrepCompanyMocks() {
+  const { id } = useParams();
+  const { data, error } = useJson('index.json');
+  const c = data?.companies.find((x) => x.id === id);
+  useTitle(c ? `${c.name} mock tests` : 'Mock tests');
+  if (error) return <Failed />;
+  if (!data) return <Loading />;
+  if (!c) return <Empty title="Company not found" action={<Link className="btn btn-small" to="/placements/companies">All companies</Link>} />;
+  // A company with several tests keeps each test's mocks on that test's own page.
+  if (c.tests) {
+    return (
+      <>
+        <PageHero eyebrow={<Link to={`/placements/companies/${c.id}`}>← {c.name}</Link>} title={`${c.name} mock tests`} sub={`${c.name} has ${c.tests.length} different tests. Pick yours to see its mock tests.`} />
+        <section className="section tight">
+          <div className="wrap narrow-wrap rows">
+            {c.tests.map((t) => (
+              <Link key={t.id} to={`/placements/companies/${c.id}/${t.id}`} className="mock-card">
+                <span className="mock-num" aria-hidden="true">⏱</span>
+                <div><b>{t.title.replace(/ \(.*\)$/, '')}</b><small className="muted">{t.who}</small></div>
+                <span className="row-go" aria-hidden="true">→</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </>
+    );
+  }
+  const hasNext = c.mocks.some((m) => m.next);
+  return (
+    <>
+      <PageHero eyebrow={<Link to={`/placements/companies/${c.id}`}>← {c.name}</Link>} title={`${c.name} mock tests`} sub={`Free, timed, and built on the reported ${c.name} pattern: ${c.mocks[0].questions} multiple-choice questions in ${c.mocks[0].minutes} minutes${hasNext ? ', then the coding part' : ''}. Your score and the answers are shown at the end.`}>
+        <div className="hero-logo"><CompanyLogo c={c} size={64} /></div>
+      </PageHero>
+      <section className="section tight">
+        <div className="wrap">
+          <div className="mock-grid">{c.mocks.map((m) => <MockCard key={m.id} m={m} />)}</div>
+          <div className="narrow-wrap" style={{ marginInline: 0 }}>
+            {c.outline ? (
+              <Link to={`/placements/companies/${c.id}/practice`} className="mock-card spaced-top">
+                <span className="mock-num" aria-hidden="true">✎</span>
+                <div><b>Not ready yet? Practise first</b><small className="muted">Topic by topic, in the order of the {c.name} test, with worked answers</small></div>
+                <span className="row-go" aria-hidden="true">→</span>
+              </Link>
+            ) : null}
+            {c.written ? (
+              <Link to="/placements/written" className="mock-card spaced-top">
+                <span className="mock-num" aria-hidden="true">✉</span>
+                <div><b>{c.written}</b><small className="muted">The written part of the test is practised on its own timed page</small></div>
+                <span className="row-go" aria-hidden="true">→</span>
+              </Link>
+            ) : null}
+            <Link to={`/placements/companies/${c.id}`} className="more-link spaced-top">{c.name} test pattern, jobs and tips →</Link>
+            <TelegramCard compact place="company-mocks" className="tg-end" />
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
 /** /placements/companies/:id */
 export function PrepCompany() {
   const { id } = useParams();
@@ -1267,6 +1496,7 @@ export function PrepCompany() {
   if (error) return <Failed />;
   if (!data) return <Loading />;
   if (!c) return <Empty title="Company not found" action={<Link className="btn btn-small" to="/placements/companies">All companies</Link>} />;
+  if (c.tests && c.roles && c.mockGroups) return <MultiTestCompany c={c} data={data} />;
   const totalQ = c.pattern.reduce((a, p) => a + p.questions, 0);
   const totalM = c.pattern.reduce((a, p) => a + p.minutes, 0);
   const who = interviewFor(c.id) === c.id ? c.name : 'Infosys';
@@ -1276,53 +1506,8 @@ export function PrepCompany() {
       <PageHero eyebrow={<Link to="/placements/companies">← Companies</Link>} title={`${c.name} preparation`} sub={c.about}>
         <div className="hero-logo"><CompanyLogo c={c} size={64} /></div>
       </PageHero>
+      <CompanyDoors c={c} />
       {c.roles ? <RolesSection c={c} /> : null}
-      <section className="section tight company-mocks" id="company-mocks">
-        <div className="wrap">
-          <h2 className="section-title">{c.name} mock tests</h2>
-          {c.mockGroups ? (
-            <>
-              <p className="muted small">{c.groupsIntro ?? `${c.name} hires through more than one test, so the mocks are grouped by test. All free and timed.`}</p>
-              <nav className="chips mock-group-nav" aria-label="Mock test groups">
-                {c.mockGroups.map((g) => <a key={g.id} href={`#mocks-${g.id}`} className="chip">{g.short ?? g.title}</a>)}
-              </nav>
-              {c.mockGroups.map((g) => (
-                <div key={g.id} className="mock-group" id={`mocks-${g.id}`}>
-                  <h3>{g.title}</h3>
-                  <p className="muted small">{g.note}</p>
-                  {g.mocks ? <div className="mock-grid">{g.mocks.map((m) => <MockCard key={m.id} m={m} />)}</div> : null}
-                  {g.pattern ? (
-                    <details className="group-details">
-                      <summary>{g.short} test pattern, tips and practice</summary>
-                      {g.about ? <p>{g.about}</p> : null}
-                      <div className="table-wrap">
-                        <table className="pattern">
-                          <thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead>
-                          <tbody>
-                            {g.pattern.map((x) => <tr key={x.title}><td>{x.title}</td><td>{x.questions}</td><td>{x.minutes} min</td></tr>)}
-                            <tr className="total"><td>Total</td><td>{g.pattern.reduce((a, x) => a + x.questions, 0)}</td><td>{g.pattern.reduce((a, x) => a + x.minutes, 0)} min</td></tr>
-                          </tbody>
-                        </table>
-                      </div>
-                      {g.extra ? <p className="note">{g.extra}</p> : null}
-                      {g.tips ? <ul className="tips">{g.tips.map((t) => <li key={t}>{t}</li>)}</ul> : null}
-                      {g.focus ? <div className="chips wrap-chips">{g.focus.map(([to, label]) => (to.startsWith('/placements/companies/infosys#') ? <a key={to} href={to.slice(to.indexOf('#'))} className="chip">{label}</a> : <Link key={to} to={to.startsWith('/') ? to : `/placements/${to}`} className="chip">{label}</Link>))}</div> : null}
-                    </details>
-                  ) : null}
-                  {g.papers ? <div className="rows">{g.papers.map((id) => data.codingPapers?.find((x) => x.id === id)).filter(Boolean).map((x) => <PaperRow key={x.id} paper={x} />)}</div> : null}
-                  {g.more ? (g.more[0].startsWith('#') ? <a href={g.more[0]} className="more-link">{g.more[1]} →</a> : <Link to={g.more[0]} className="more-link">{g.more[1]} →</Link>) : null}
-                </div>
-              ))}
-            </>
-          ) : (
-            <>
-              <p className="muted small">Free, timed, and built on the reported {c.name} pattern: {c.mocks[0].questions} questions in {c.mocks[0].minutes} minutes{c.written ? ' (the multiple-choice sections; the written tasks and coding are practised separately)' : ''}.</p>
-              <div className="mock-grid">{c.mocks.map((m) => <MockCard key={m.id} m={m} />)}</div>
-            </>
-          )}
-          <TelegramCard compact place="company" className="tg-end" />
-        </div>
-      </section>
       <section className="section tight asked-strip">
         <div className="wrap">
           <h2 className="section-title">Previously asked in {who}</h2>
@@ -1469,9 +1654,252 @@ export function PrepCompany() {
   );
 }
 
+/** Practice and mock tests as the two ways into a company's preparation (top of the company page). */
+function CompanyDoors({ c }) {
+  const topics = new Set((c.outline ?? []).flatMap((s) => s.topics.map((t) => t.id))).size;
+  const mockCount = c.mockGroups ? c.mockGroups.reduce((a, g) => a + (g.mocks?.length ?? 0) + (g.papers?.length ?? 0), 0) : c.mocks.length;
+  return (
+    <section className="section tight">
+      <div className="wrap company-doors">
+        {c.outline ? (
+          <Link to={`/placements/companies/${c.id}/practice`} className="door">
+            <span className="door-ico" aria-hidden="true">✎</span>
+            <b>{c.name} practice</b>
+            <small className="muted">
+              {topics} topics in the order of the test, each with answers and a timed test{c.asked ? `, plus ${c.asked} previously asked questions` : ''}{c.coding.length ? ` and ${c.coding.length} coding problems` : ''}.
+            </small>
+            <span className="door-go">Start practising →</span>
+          </Link>
+        ) : null}
+        <Link to={`/placements/companies/${c.id}/mocks`} className="door">
+          <span className="door-ico" aria-hidden="true">⏱</span>
+          <b>{c.name} mock tests</b>
+          <small className="muted">{mockCount} full-length timed tests in the {c.name} pattern, with your score and answers at the end.</small>
+          <span className="door-go">Take a mock →</span>
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** A company's practice for one test: Infosys has several (one practice page each), the rest one. */
+function practiceOf(c, data, testId) {
+  const test = c.tests ? (c.tests.find((t) => t.id === testId) ?? c.tests[0]) : null;
+  const outline = test ? test.outline : c.outline;
+  const coding = (test ? test.coding : c.coding).map((k) => data.coding.find((x) => x.id === k)).filter(Boolean);
+  const codingWhere = test ? test.codingWhere : c.codingWhere;
+  const group = test ? c.mockGroups?.find((g) => g.id === test.id) : null;
+  const papers = test?.id === 'sp-dse' ? (data.codingPapers ?? []).filter((x) => x.company === c.id && x.kind === 'mock' && !x.unlisted) : [];
+  const mockCount = papers.length || (group ? group.mocks ?? [] : c.mocks).length;
+  // The mocks live in one place: the company's mock tests page (or, for a multi-test company, the test's own page).
+  const mocksAt = test ? `/placements/companies/${c.id}/${test.id}` : `/placements/companies/${c.id}/mocks`;
+  // A coding-only test (SP / DSE) has no section list: its practice is the coding page, and back goes to the company.
+  const home = test && !outline.length ? `/placements/companies/${c.id}` : `/placements/companies/${c.id}/practice${test ? `/${test.id}` : ''}`;
+  const base = `/placements/companies/${c.id}/practice${test ? `/${test.id}` : ''}`;
+  const written = c.written && test?.id !== 'sp-dse' && test?.id !== 'infytq';
+  const testName = test ? test.short : c.name;
+  // The section pages, in order: the test's sections, then coding.
+  const pages = [...outline.map((s) => ({ slug: slugify(s.title), title: s.title, s })), { slug: 'coding', title: 'Coding' }];
+  return { test, outline, coding, codingWhere, mockCount, mocksAt, home, base, written, testName, pages };
+}
+
+/** One topic of a company's practice section: practice progress and the timed topic test's best score. */
+function PracticeTopicRow({ t, c, p, from }) {
+  const td = topicDone(p, `${t.g}/${t.id}`, t.count);
+  const ms = t.mock ? mockStats(p, t.mock) : null;
+  return (
+    <div className={`ptopic ${td.done ? 'is-done' : ''}`}>
+      <div className="ptopic-body">
+        <b>{t.title}{td.done ? <span className="done-tick" aria-label="done"> ✓</span> : null}</b>
+        <small className="muted">
+          {td.answered}/{t.count} answered{ms?.taken ? ` · test best ${ms.best.s}/${ms.best.n}` : ''}
+        </small>
+        <Bar pct={td.pct} label={`${t.title} progress`} done={td.done} />
+      </div>
+      <div className="ptopic-actions">
+        <Link to={`/placements/${t.g}/${t.id}?c=${c.id}&s=${encodeURIComponent(from)}`} className="btn btn-small">Practise</Link>
+        {t.mock ? <Link to={`/placements/mock/${t.mock}`} className="btn btn-ghost btn-small">Timed test</Link> : null}
+      </div>
+    </div>
+  );
+}
+
+/** The "take a full mock" card at the end of the practice pages. */
+function MockCta({ pr }) {
+  return (
+    <Link to={pr.mocksAt} className="mock-card">
+      <span className="mock-num" aria-hidden="true">⏱</span>
+      <div><b>Ready? Take a full {pr.testName} mock</b><small className="muted">{pr.mockCount} timed {pr.mockCount === 1 ? 'test' : 'tests'} in the real pattern, on the mock tests page</small></div>
+      <span className="row-go" aria-hidden="true">→</span>
+    </Link>
+  );
+}
+
+/** /placements/companies/:id/practice  the company's test sections; each opens its own page. */
+export function PrepCompanyPractice() {
+  const { id } = useParams();
+  const { data, error } = useJson('index.json');
+  const p = useProgress();
+  const [search] = useSearchParams();
+  const c = data?.companies.find((x) => x.id === id);
+  useTitle(c ? `${c.name} practice questions by topic` : 'Company practice');
+  if (error) return <Failed />;
+  if (!data) return <Loading />;
+  if (!c || !c.outline) return <Empty title="Company not found" action={<Link className="btn btn-small" to="/placements/companies">All companies</Link>} />;
+  // A multi-test company (Infosys) has one practice page per test; its company page is where the test is chosen.
+  if (c.tests) {
+    const t = c.tests.find((x) => x.id === search.get('test'));
+    return <Navigate to={t ? `/placements/companies/${c.id}/practice/${t.id}` : `/placements/companies/${c.id}`} replace />;
+  }
+  return <PracticeIndex c={c} data={data} p={p} />;
+}
+
+/** The sections of one company test, each opening its own page. */
+function PracticeIndex({ c, data, p, test: testId }) {
+  const pr = practiceOf(c, data, testId);
+  const { test } = pr;
+  const name = test ? `${c.name} ${test.short}` : c.name;
+  if (!pr.outline.length && pr.coding.length) return <Navigate to={`${pr.base}/coding`} replace />;
+  return (
+    <>
+      <PageHero eyebrow={<Link to={`/placements/companies/${c.id}`}>← {c.name}</Link>} title={`${name} practice`} sub={test ? test.who : `Pick a section of the ${c.name} test. Each one has its topics, with worked answers and a timed test per topic.`}>
+        <div className="hero-logo"><CompanyLogo c={c} size={64} /></div>
+      </PageHero>
+      <section className="section tight">
+        <div className="wrap narrow-wrap">
+          <h2 className="section-title">Sections</h2>
+          <div className="psections">
+            {pr.outline.map((s) => {
+              const done = s.topics.filter((t) => topicDone(p, `${t.g}/${t.id}`, t.count).done).length;
+              const qs = s.topics.reduce((a, t) => a + t.count, 0);
+              return (
+                <Link key={s.title} to={`${pr.base}/${slugify(s.title)}`} className="psection">
+                  <div className="ptopic-body">
+                    <b>{s.title}{done === s.topics.length ? <span className="done-tick" aria-label="done"> ✓</span> : null}</b>
+                    <small className="muted">{s.topics.length} {s.topics.length === 1 ? 'topic' : 'topics'} · {qs.toLocaleString('en-IN')} questions{s.asked ? ` · ★ ${s.asked} previously asked` : ''}</small>
+                    <Bar pct={s.topics.length ? Math.round((done / s.topics.length) * 100) : 0} label={`${s.title} progress`} done={done === s.topics.length} />
+                  </div>
+                  <span className="row-go" aria-hidden="true">→</span>
+                </Link>
+              );
+            })}
+            {pr.coding.length ? (
+              <Link to={`${pr.base}/coding`} className="psection">
+                <div className="ptopic-body">
+                  <b>Coding</b>
+                  <small className="muted">{pr.coding.length} problems candidates reported, with an online editor</small>
+                </div>
+                <span className="row-go" aria-hidden="true">→</span>
+              </Link>
+            ) : (
+              <div className="psection is-static">
+                <div className="ptopic-body"><b>Coding</b><small className="muted">{pr.codingWhere}</small></div>
+              </div>
+            )}
+            {pr.written ? (
+              <Link to="/placements/written" className="psection">
+                <div className="ptopic-body"><b>{c.written}</b><small className="muted">Timed practice for the written part of the test, with sample answers</small></div>
+                <span className="row-go" aria-hidden="true">→</span>
+              </Link>
+            ) : null}
+          </div>
+          <div className="spaced-top"><MockCta pr={pr} /></div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+/** /placements/companies/:id/practice/(:test/):section  one section of the company's test: its topics, or its coding problems. */
+export function PrepCompanyPracticeSection() {
+  const { id, test: testId, section } = useParams();
+  const { data, error } = useJson('index.json');
+  const p = useProgress();
+  const c = data?.companies.find((x) => x.id === id);
+  const testHome = !testId && c?.tests?.some((t) => t.id === section);
+  const pr = c?.outline && (!testId || c.tests?.some((t) => t.id === testId)) ? practiceOf(c, data, testId) : null;
+  const at = pr ? pr.pages.findIndex((x) => x.slug === section) : -1;
+  const page = at >= 0 ? pr.pages[at] : null;
+  const name = pr?.test ? `${c.name} ${pr.test.short}` : c?.name;
+  const heading = page ? (page.s ? `${name}: ${page.title}` : `${name}${/coding$/i.test(name) ? '' : ' coding'} problems`) : '';
+  useTitle(testHome ? `${c.name} ${c.tests.find((t) => t.id === section).short} practice` : page ? `${heading} practice` : 'Company practice');
+  if (error) return <Failed />;
+  if (!data) return <Loading />;
+  if (testHome) return <PracticeIndex c={c} data={data} p={p} test={section} />;
+  if (!page) return <Empty title="Section not found" action={<Link className="btn btn-small" to={c ? `/placements/companies/${c.id}/practice` : '/placements/companies'}>{c ? `${c.name} practice` : 'All companies'}</Link>} />;
+  const s = page.s;
+  const from = `${pr.test ? `${pr.test.id}/` : ''}${page.slug}`;
+  const next = pr.pages[at + 1];
+  const sub = s
+    ? `${s.topics.length} ${s.topics.length === 1 ? 'topic' : 'topics'} of the ${pr.testName} test. Practise each one with worked answers, then take its timed test.${s.asked ? ' Questions reported from real tests are at the top.' : ''}`
+    : pr.codingWhere;
+  return (
+    <>
+      <PageHero eyebrow={<Link to={pr.home}>← {pr.outline.length ? `${name} practice` : c.name}</Link>} title={heading} sub={sub} />
+      <section className="section tight">
+        <div className="wrap practice-layout">
+          <nav className="practice-nav" aria-label={`${pr.testName} sections`}>
+            {pr.pages.map((x) => <Link key={x.slug} to={`${pr.base}/${x.slug}`} replace className={`chip ${x.slug === page.slug ? 'on' : ''}`} aria-current={x.slug === page.slug ? 'page' : undefined}>{x.title}</Link>)}
+            <Link to={pr.mocksAt} className="chip">Mock tests →</Link>
+          </nav>
+          <div>
+            {s ? (
+              <>
+                {s.asked ? (
+                  <Link to={`/placements/asked/${c.id}?section=${encodeURIComponent(s.title)}&s=${encodeURIComponent(from)}`} className="ptopic ptopic-asked">
+                    <div className="ptopic-body">
+                      <b>★ Previously asked in {c.name}</b>
+                      <small className="muted">{s.asked} questions reported from real tests, with worked answers</small>
+                    </div>
+                    <span className="btn btn-small">Practise</span>
+                  </Link>
+                ) : null}
+                <div className="ptopics">{s.topics.map((t) => <PracticeTopicRow key={t.id} t={t} c={c} p={p} from={from} />)}</div>
+              </>
+            ) : pr.coding.length ? (
+              <>
+                <p className="muted small">{pr.coding.length} problems. Write and run your code on each problem page.</p>
+                <DatedCodingList problems={pr.coding} companies={data.companies} company={c.id} />
+              </>
+            ) : null}
+            <div className="practice-section spaced-top">
+              {next && (next.s || pr.coding.length) ? (
+                <Link to={`${pr.base}/${next.slug}`} className="mock-card">
+                  <span className="mock-num" aria-hidden="true">→</span>
+                  <div><b>Next: {next.title}</b><small className="muted">{next.s ? `${next.s.topics.length} topics` : `${pr.coding.length} coding problems`}</small></div>
+                  <span className="row-go" aria-hidden="true">→</span>
+                </Link>
+              ) : <MockCta pr={pr} />}
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
 const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 /** /placements/mock/:id  intro → test → result */
+/** Where a mock test lives, for its back link: the company's mock tests page (or an Infosys test page), the topic page for a topic test, else its section. */
+function mockHome(idx, id) {
+  if (!idx) return ['/placements', 'Placements'];
+  for (const c of idx.companies) {
+    const g = c.mockGroups?.find((x) => x.mocks?.some((m) => m.id === id));
+    if (g && c.tests?.some((t) => t.id === g.id)) return [`/placements/companies/${c.id}/${g.id}`, `${c.name} ${c.tests.find((t) => t.id === g.id).short}`];
+    if (c.mocks?.some((m) => m.id === id)) return [`/placements/companies/${c.id}/mocks`, `${c.name} mock tests`];
+  }
+  for (const s of [...idx.sections, ...(idx.languages ?? [])]) {
+    const m = s.mocks?.find((x) => x.id === id);
+    if (!m) continue;
+    const t = m.topic && s.topics?.find((x) => x.id === m.topic);
+    return t ? [`/placements/${s.id}/${t.id}`, t.title] : [`/placements/${s.id}`, s.title];
+  }
+  return ['/placements', 'Placements'];
+}
+
 export function PrepMock() {
   const { id } = useParams();
   const { data, error } = useJson(`m/${id}.json`);
@@ -1485,6 +1913,8 @@ export function PrepMock() {
   const startedAt = useRef(0);
   const progress = useProgress();
   useTitle(data ? data.title : 'Mock test');
+  const idx = useJson('index.json').data;
+  const [homeTo, homeLabel] = mockHome(idx, id);
 
   const flat = useMemo(() => (data ? data.sections.flatMap((s, si) => s.questions.map((q) => ({ ...q, section: si }))) : []), [data]);
 
@@ -1538,7 +1968,7 @@ export function PrepMock() {
     const st = mockStats(progress, id);
     return (
       <>
-        <PageHero eyebrow={<Link to="/placements">← Placements</Link>} title={data.title} sub={`${flat.length} questions · ${data.minutes} minutes · ${data.sections.length} section${data.sections.length > 1 ? 's' : ''}`} />
+        <PageHero eyebrow={<Link to={homeTo}>← {homeLabel}</Link>} title={data.title} sub={`${flat.length} questions · ${data.minutes} minutes · ${data.sections.length} section${data.sections.length > 1 ? 's' : ''}`} />
         <section className="section tight">
           <div className="wrap narrow">
             <div className="panel">
@@ -1571,7 +2001,7 @@ export function PrepMock() {
     const pct = Math.round((score / flat.length) * 100);
     return (
       <>
-        <PageHero eyebrow={<Link to="/placements">← Placements</Link>} title="Your result" sub={data.title} />
+        <PageHero eyebrow={<Link to={homeTo}>← {homeLabel}</Link>} title="Your result" sub={data.title} />
         <section className="section tight">
           <div className="wrap narrow">
             <div className="panel result">

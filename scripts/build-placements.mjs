@@ -159,6 +159,13 @@ const byQuota = (bank, quotas, n, seed, used) => {
 // from (`askedWhen`, the optional 9th column in asked.mjs).
 const askedQs = (company, seed) => fromRows(ASKED[company] ?? [], null, seed).map((q, i) => ({ ...q, section: ASKED[company][i][7], asked: [company], ...(ASKED[company][i][8] ? { askedWhen: ASKED[company][i][8] } : {}) }));
 const TCS_ASKED = askedQs('tcs-nqt', 'asked-mock-tcs');
+// The company's own test section a previously asked question belongs to ("Advanced Quantitative" →
+// "Advanced Quantitative and Reasoning"), so its practice page can count and filter them per section.
+const askedSection = (def, s) => {
+  const hit = def.sections?.find(([t]) => t.toLowerCase().startsWith(String(s).toLowerCase()));
+  if (!hit) throw new Error(`${def.id}: previously asked question in section "${s}", which is not one of its test sections`);
+  return hit[0];
+};
 // A mock section that opens with up to k previously asked questions (different ones in each mock),
 // topped up from the usual pool.
 const withAsked = (sections, k, base, n, seed, used) => {
@@ -303,7 +310,7 @@ index.codingPapers = CODING_PAPERS.map((paper) => {
   const marks = paper.marks ?? probs.map((_, i) => Math.floor(100 / probs.length) + (i === probs.length - 1 ? 100 % probs.length : 0));
   const minutes = paper.minutes ?? INFOSYS_SP_DSE.minutes;
   write(`coding-papers/${paper.id}.json`, { ...paper, minutes, marks, problems: probs.map(publicProblem) });
-  return { id: paper.id, kind: paper.kind, company: paper.company, date: paper.date, title: paper.title, minutes, levels: probs.map((x) => x.level) };
+  return { id: paper.id, kind: paper.kind, company: paper.company, date: paper.date, title: paper.title, minutes, levels: probs.map((x) => x.level), ...(paper.unlisted ? { unlisted: true } : {}) };
 });
 // Hidden test cases (made by scripts/coding-tests.py): one file per problem, loaded only when a student
 // presses Submit. The expected outputs come from our checked solutions.
@@ -537,7 +544,7 @@ for (const c of COMPANIES) {
     mocks.push(writeMock(`${c.id}-mock-${i + 1}`, title, sections ?? c.sections, used, extra));
   });
   else for (let m = 1; m <= 3; m++) mocks.push(writeMock(`${c.id}-mock-${m}`, `${c.name} Mock Test ${m}`, c.sections, used));
-  const asked = ASKED[c.id] ? askedQs(c.id, `asked-${c.id}`).map(({ section, ...q }) => tag(q, 'asked')) : [];
+  const asked = ASKED[c.id] ? askedQs(c.id, `asked-${c.id}`).map(({ section, ...q }) => ({ ...tag(q, 'asked'), section: askedSection(c, section) })) : [];
   if (asked.length) write(`t/asked/${c.id}.json`, { title: `${c.name} previously asked`, desc: `Problems candidates reported from recent ${c.name} tests, rewritten with worked solutions (memory-based).`, company: c.id, questions: asked });
   const logoId = c.id === 'infytq' ? 'infosys' : c.id;
   const logo = existsSync(`public/img/companies/${logoId}.svg`) ? `/img/companies/${logoId}.svg` : null;
@@ -567,7 +574,7 @@ for (const c of COMPANIES) {
   infy.mockGroups = [
     { id: 'on-campus', short: 'On / off campus', title: 'On-campus and off-campus test (Systems Engineer)', note: `The main Infosys hiring test, the same for on-campus, off-campus and referral drives: the six multiple-choice sections, ${infy.mocks[0].questions} questions in ${infy.mocks[0].minutes} minutes, each section with its own timer. Practise the English Writing task on the essay and email page.`, mocks: infy.mocks },
     { id: 'infytq', short: 'InfyTQ', title: 'InfyTQ certification', note: `Language MCQs (Python or Java) and DBMS MCQs from the InfyTQ certification round: ${tq.mocks[0].questions} questions in ${tq.mocks[0].minutes} minutes. Clearing InfyTQ leads to a Systems Engineer interview.`, mocks: tq.mocks, about: tq.about, pattern: tq.pattern, extra: tq.extra, tips: tq.tips, focus: tq.focus },
-    { id: 'sp-dse', short: 'SP / DSE coding', title: 'Specialist Programmer and Digital Specialist Engineer (coding)', note: 'Coding-only papers: one easy, one medium and one hard problem in 3 hours, like the SP / DSE round. They are also good practice for HackWithInfy, Infosys\'s coding contest that leads to Specialist Programmer and Power Programmer interviews.', papers: index.codingPapers.filter((x) => x.company === 'infosys' && x.kind === 'mock').map((x) => x.id), more: ['#sp-dse', 'SP / DSE pattern and papers from 22 and 29 Nov 2026'] },
+    { id: 'sp-dse', short: 'SP / DSE coding', title: 'Specialist Programmer and Digital Specialist Engineer (coding)', note: 'Coding-only papers: one easy, one medium and one hard problem in 3 hours, like the SP / DSE round. They are also good practice for HackWithInfy, Infosys\'s coding contest that leads to Specialist Programmer and Power Programmer interviews.', papers: index.codingPapers.filter((x) => x.company === 'infosys' && x.kind === 'mock' && !x.unlisted).map((x) => x.id), more: ['#sp-dse', 'SP / DSE pattern and papers from 22 and 29 Nov 2026'] },
   ];
 }
 
@@ -809,6 +816,64 @@ for (const g of [...index.sections, ...(index.languages ?? [])]) {
     if (existsSync(f)) t.count = JSON.parse(readFileSync(f, 'utf8')).questions.length;
   }
 }
+// ---------- company practice outline ----------
+// Runs last, once every topic has its final question count and timed topic test.
+// Each company's practice page lists the topics of its own test, section by section: the same topic
+// lists its mocks draw from (the pools above), so practice and mocks always match. Each topic links
+// to its practice page and its timed topic test; previously asked questions are counted per section.
+{
+  const ids = (list) => list.map(([id]) => id);
+  const verbalIds = index.sections.find((s) => s.id === 'verbal').topics.map((t) => t.id);
+  const POOL_TOPICS = {
+    quant: ids(APTITUDE_TOPICS), reasoning: ids(REASONING_TOPICS), advanced: ids(ADV), puzzles: ids(PUZZLES), numpuzzles: ids(NUM_PUZZLES),
+    'infosys-reasoning': ids(INFY_REASONING), 'infosys-quant': ids(INFY_QUANT), 'infosys-verbal': INFY_VERBAL,
+    'tcs-quant': ids(TCS_QUANT), 'tcs-quant-pyq': ids(TCS_QUANT), 'tcs-reasoning': ids(TCS_REASONING), 'tcs-reasoning-pyq': ids(TCS_REASONING),
+    'tcs-advanced': ids(TCS_ADVANCED), 'tcs-advanced-pyq': ids(TCS_ADVANCED),
+    'wipro-quant': ids(WIPRO_QUANT), 'wipro-reasoning': ids(WIPRO_REASONING), 'wipro-verbal': WIPRO_VERBAL,
+    verbal: verbalIds, grammar: ['error-spotting', 'sentence-correction', 'fill-in-the-blanks'], 'sentence-completion': ['sentence-completion'],
+    pseudocode: ['pseudocode'], 'infosys-pseudocode': ['pseudocode'], c: ['c'], cpp: ['cpp'], java: ['java'], python: ['python'],
+    'infytq-python': ['infytq-python'], 'infytq-java': ['infytq-java'], 'infytq-dbms': ['infytq-dbms'],
+    dbms: ['dbms'], os: ['os'], netsec: ['networking-security-cloud'], msoffice: ['ms-office'], compfund: ['computer-fundamentals'],
+    cs: ['c', 'cpp', 'java', 'python', 'dbms', 'os', 'networking-security-cloud'],
+  };
+  const where = new Map();
+  for (const s of index.sections) for (const t of s.topics) if (!where.has(t.id)) where.set(t.id, { g: s.id, id: t.id, title: t.title, count: t.count, mock: s.mocks.find((m) => m.topic === t.id)?.id ?? null });
+  const outlineOf = (def) => def.sections.map(([title, poolName]) => {
+    const topicIds = POOL_TOPICS[poolName];
+    if (!topicIds) throw new Error(`${def.id}: no topic list for pool ${poolName} (add it to POOL_TOPICS)`);
+    const topics = topicIds.map((id) => where.get(id) ?? (() => { throw new Error(`${def.id}: pool ${poolName} lists unknown topic ${id}`); })());
+    return { title, asked: (ASKED[def.id] ?? []).filter((r) => askedSection(def, r[7]) === title).length, topics };
+  });
+  for (const c of index.companies) {
+    const def = COMPANIES.find((d) => d.id === c.id);
+    if (!def?.sections) continue;
+    c.outline = outlineOf(def);
+    // Where coding comes in this company's hiring, so students know whether they need it.
+    const row = def.pattern?.find(([t]) => /coding/i.test(t));
+    c.codingWhere = c.id === 'tcs-nqt'
+      ? 'Coding is only in the Advanced part of the NQT (2 problems in 90 minutes), which decides Digital and Prime. Ninja is decided by the Foundation sections alone.'
+      : row ? `Coding is part of the ${def.name} test: ${row[2]} problems in ${row[3]} minutes.`
+        : `The ${def.name} test pattern has no coding section. These problems were reported from coding rounds held in some drives and for higher roles.`;
+  }
+
+  // Infosys hires through three different tests, and only some of them have coding, so its practice
+  // page has one tab per test: what to practise, which coding problems belong to it, and its mocks.
+  const infy = index.companies.find((x) => x.id === 'infosys');
+  const infyWhen = (id) => coding.find((p) => p.id === id).asked.find((a) => a.company === 'infosys')?.when ?? '';
+  const spDse = infy.coding.filter((id) => /SP|DSE/.test(infyWhen(id)));
+  const basic = infy.coding.filter((id) => !spDse.includes(id));
+  // InfyTQ's MCQ part is in the language you pick: its mocks hold Python or Java, so practice shows both.
+  const infytqOutline = outlineOf(COMPANIES.find((d) => d.id === 'infytq'));
+  infytqOutline.splice(1, 0, { title: 'Java MCQs', asked: 0, topics: [where.get('infytq-java')] });
+  infytqOutline[0].title = 'Python MCQs';
+  infy.tests = [
+    { id: 'on-campus', short: 'On / off campus (SE)', title: 'Systems Engineer test (on campus and off campus)', who: 'The main Infosys test, the same for on-campus, off-campus and referral drives. Most Infosys freshers join as Systems Engineers through it.', outline: infy.outline, coding: [], codingWhere: 'This test has no coding section; Pseudocode is the closest. The interview after it can include a simple coding question: the basic problems in the InfyTQ tab are the right level.' },
+    { id: 'infytq', short: 'InfyTQ', title: 'InfyTQ certification', who: 'Language MCQs (Python or Java), DBMS MCQs and 2 hands-on coding problems. Clearing it leads to a Systems Engineer interview.', outline: infytqOutline, coding: basic, codingWhere: 'Basic problems asked across Infosys roles (2021–26): the level of the 2 hands-on coding problems in the certification round and of interview coding.' },
+    { id: 'sp-dse', short: 'SP / DSE coding', title: 'SP / DSE coding round', who: 'For Digital Specialist Engineer (about ₹6.25–7 LPA) and Specialist Programmer (₹11–21 LPA): coding only, 3 problems (easy, medium, hard) in 3 hours.', outline: [], coding: spDse, codingWhere: 'Problems reported from the SP / DSE coding rounds, grouped by test date. Then take a timed paper of the same pattern.' },
+  ];
+  if (!spDse.length || !basic.length) throw new Error('infosys: SP / DSE or basic coding list is empty (check the asked "when" tags)');
+}
+
 write('index.json', index);
 const count = (x) => x.reduce((s, t) => s + t.count, 0);
 console.log(`placements: ${index.sections.map((s) => `${s.id} ${count(s.topics)}`).join(', ')}; v2 added ${V2.length}; ${index.companies.length} companies; ${[...index.sections, ...index.languages, ...index.companies].reduce((s, x) => s + (x.mockGroups ? x.mockGroups.reduce((b, g) => b + (g.mocks?.length ?? 0), 0) : x.mocks.length), 0)} mock tests`);

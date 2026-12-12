@@ -40,6 +40,8 @@ const DRIVE_FOLDER = /drive\.google\.com\/drive\/(?:mobile\/)?(?:u\/\d+\/)?folde
  */
 const abs = (path) => SITE + (path === '/' ? '/' : `${path.replace(/\/+$/, '')}/`);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// The same slug the site uses for a company's practice section pages.
+const practiceSlug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const slugify = (t) => t.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'subject';
 const today = new Date().toISOString().slice(0, 10);
 const YEAR = today.slice(0, 4);
@@ -509,6 +511,95 @@ write('/404', {
       body: `${c.asked ? `<p><a href="/placements/asked/${c.id}">${esc(c.name)} previous year questions with solutions (${c.asked})</a></p>` : ''}${c.roles ? `<h2>${esc(c.name)} jobs, tests and salaries</h2><table class="pattern"><thead><tr><th>Job</th><th>Reported pay (CTC)</th><th>Test</th></tr></thead><tbody>${c.roles.map((r) => `<tr><td>${esc(r.role)}</td><td>${esc(r.pay)}${r.payNote ? ` (${esc(r.payNote)})` : ''}</td><td>${esc(r.test)} ${esc(r.after)}</td></tr>`).join('')}</tbody></table>${c.rolesNote ? `<p>${esc(c.rolesNote)}</p>` : ''}` : ''}<h2>Test pattern</h2><table class="pattern"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>${c.extra ? `<p>${esc(c.extra)}</p>` : ''}${c.written ? `<p><a href="/placements/written">${esc(c.written)} practice</a> (the written part of the test, timed, with sample answers)</p>` : ''}${round}${c.focus ? `<h2>Topics to focus on</h2>${list(c.focus.map(([to, label]) => [to.startsWith('/') ? to : `/placements/${to}`, label]))}` : ''}<h2>Tips</h2><ul>${c.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><h2>Mock tests</h2>${c.mockGroups ? c.mockGroups.map((g) => `<h3>${esc(g.title)}</h3><p>${esc(g.note)}</p>${g.pattern ? `<table class="pattern"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${g.pattern.map((p) => `<tr><td>${esc(p.title)}</td><td>${p.questions}</td><td>${p.minutes} min</td></tr>`).join('')}</tbody></table>` : ''}${g.extra ? `<p>${esc(g.extra)}</p>` : ''}${g.tips ? `<ul>${g.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}${g.focus ? list(g.focus.map(([to, label]) => [to.startsWith('/') ? to : `/placements/${to}`, label])) : ''}${g.mocks ? mockList(g.mocks) : ''}${g.papers ? list(g.papers.map((id) => idx.codingPapers.find((x) => x.id === id)).filter(Boolean).map((x) => [`/placements/coding/papers/${x.id}`, x.title, `${x.levels.length} problems · ${dur(x.minutes)}`])) : ''}`).join('') : mockList(c.mocks)}<h2>Previously asked coding questions</h2>${coding}<p><a href="/placements/coding">All coding practice</a></p>`,
       jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Companies', '/placements/companies'], [c.name, `/placements/companies/${c.id}`]])],
     });
+    // The company's practice page: its test's sections, each topic with its practice page and timed test.
+    if (c.outline) {
+      const topics = new Set(c.outline.flatMap((s) => s.topics.map((t) => t.id))).size;
+      // A multi-test company has no combined practice page (the site sends it to the company page): each test has its own below.
+      if (!c.tests) write(`/placements/companies/${c.id}/practice`, {
+        title: `${c.name} Practice Questions by Topic ${YEAR}: ${c.outline.map((s) => s.title.split(':')[0]).join(', ')} | OU All In One`,
+        description: `${c.name} practice, section by section: ${topics} topics with worked answers and a timed test for each${c.asked ? `, plus ${c.asked} previously asked questions` : ''}${c.coding.length ? ` and ${c.coding.length} coding problems` : ''}.`,
+        h1: `${c.name} practice`,
+        intro: `Every topic of the ${c.name} test, section by section. Practise each topic with worked answers, then take its timed test.`,
+        priority: 0.7,
+        body: (c.tests ?? [{ outline: c.outline, coding: c.coding, codingWhere: c.codingWhere }]).map((t) => {
+          const base = `/placements/companies/${c.id}/practice${c.tests ? `/${t.id}` : ''}`;
+          const items = t.outline.map((s) => [`${base}/${practiceSlug(s.title)}`, s.title, `${s.topics.length} topics${s.asked ? `, ${s.asked} previously asked` : ''}`]);
+          if (t.coding.length) items.push([`${base}/coding`, 'Coding', `${t.coding.length} problems`]);
+          return `${c.tests ? `<h2>${esc(t.title)}</h2><p>${esc(t.who)}</p>` : '<h2>Sections</h2>'}${list(items)}${t.coding.length ? '' : `<p>${esc(t.codingWhere)}</p>`}`;
+        }).join('') + `<p><a href="/placements/companies/${c.id}">${esc(c.name)} mock tests, test pattern, jobs and tips</a></p>`,
+        jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Companies', '/placements/companies'], [c.name, `/placements/companies/${c.id}`], ['Practice', `/placements/companies/${c.id}/practice`]])],
+      });
+      // One page per section of each test (and one for its coding problems).
+      for (const t of c.tests ?? [{ outline: c.outline, coding: c.coding, codingWhere: c.codingWhere }]) {
+        const base = `/placements/companies/${c.id}/practice${c.tests ? `/${t.id}` : ''}`;
+        const name = c.tests ? `${c.name} ${t.short}` : c.name;
+        // A multi-test company: each test's own practice page, listing its sections.
+        if (c.tests && t.outline.length) {
+          const items = t.outline.map((s) => [`${base}/${practiceSlug(s.title)}`, s.title, `${s.topics.length} topics${s.asked ? `, ${s.asked} previously asked` : ''}`]);
+          if (t.coding.length) items.push([`${base}/coding`, 'Coding', `${t.coding.length} problems`]);
+          write(base, {
+            title: `${name} Practice Questions ${YEAR}: Section by Section | OU All In One`,
+            description: `${name} practice: ${t.outline.map((s) => s.title).join(', ')}${t.coding.length ? `${t.outline.length ? ' and ' : ''}${t.coding.length} coding problems` : ''}, with worked answers.`,
+            h1: `${name} practice`,
+            intro: t.who,
+            priority: 0.7,
+            body: `${list(items)}${t.coding.length ? '' : `<p>${esc(t.codingWhere)}</p>`}<p><a href="/placements/companies/${c.id}/${t.id}">${esc(name)} mock tests</a></p>`,
+            jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Companies', '/placements/companies'], [c.name, `/placements/companies/${c.id}`], [`${t.short} practice`, base]])],
+          });
+        }
+        const home = c.tests ? (t.outline.length ? base : `/placements/companies/${c.id}`) : `/placements/companies/${c.id}/practice`;
+        for (const s of t.outline) {
+          write(`${base}/${practiceSlug(s.title)}`, {
+            title: `${name} ${s.title} Practice Questions ${YEAR} | OU All In One`,
+            description: `${name} ${s.title}: ${s.topics.map((x) => x.title).join(', ')}. Practice questions with worked answers and a timed test per topic${s.asked ? `, plus ${s.asked} previously asked questions` : ''}.`,
+            h1: `${name}: ${s.title}`,
+            intro: `${s.topics.length} topics of the ${name} test. Practise each one with worked answers, then take its timed test.`,
+            priority: 0.6,
+            body: `${s.asked ? `<p><a href="/placements/asked/${c.id}">Previously asked in ${esc(c.name)}: ${s.asked} questions</a></p>` : ''}${list(s.topics.map((x) => [`/placements/${x.g}/${x.id}`, `${x.title} questions`, `${x.count} questions with answers`]))}<p><a href="${home}">All ${esc(name)} practice sections</a></p>`,
+            jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Companies', '/placements/companies'], [c.name, `/placements/companies/${c.id}`], [c.tests ? `${t.short} practice` : 'Practice', home], [s.title, `${base}/${practiceSlug(s.title)}`]])],
+          });
+        }
+        if (t.coding.length) {
+          write(`${base}/coding`, {
+            title: `${name}${/coding$/i.test(name) ? '' : ' Coding'} Questions ${YEAR}: Previously Asked Problems | OU All In One`,
+            description: `${t.coding.length} ${name} coding problems candidates reported, with examples, hints and an online editor.`,
+            h1: `${name}${/coding$/i.test(name) ? '' : ' coding'} problems`,
+            intro: t.codingWhere,
+            priority: 0.6,
+            body: `${list(t.coding.map((k) => idx.coding.find((p) => p.id === k)).filter(Boolean).map((p) => [`/placements/coding/${p.id}`, p.title, `${p.level} · ${p.topic}`]))}<p><a href="${home}">All ${esc(name)} practice sections</a></p>`,
+            jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Companies', '/placements/companies'], [c.name, `/placements/companies/${c.id}`], [c.tests ? `${t.short} practice` : 'Practice', home], ['Coding', `${base}/coding`]])],
+          });
+        }
+      }
+    }
+    // The company's full mock tests on their own page (a multi-test company lists its tests instead).
+    if (!c.tests) {
+      write(`/placements/companies/${c.id}/mocks`, {
+        title: `${c.name} Mock Tests ${YEAR}: Free Timed Tests in the Real Pattern | OU All In One`,
+        description: `${c.mocks.length} free timed ${c.name} mock tests: ${c.mocks[0].questions} questions in ${c.mocks[0].minutes} minutes, in the reported pattern, with your score and answers at the end.`,
+        h1: `${c.name} mock tests`,
+        intro: `Free, timed, and built on the reported ${c.name} pattern: ${c.mocks[0].questions} questions in ${c.mocks[0].minutes} minutes.`,
+        priority: 0.7,
+        body: `${mockList(c.mocks)}${c.outline ? `<p><a href="/placements/companies/${c.id}/practice">${esc(c.name)} practice, topic by topic</a></p>` : ''}<p><a href="/placements/companies/${c.id}">${esc(c.name)} test pattern, jobs and tips</a></p>`,
+        jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Companies', '/placements/companies'], [c.name, `/placements/companies/${c.id}`], ['Mock tests', `/placements/companies/${c.id}/mocks`]])],
+      });
+    }
+    // Companies with several tests (Infosys): one page per test with its pattern and mock tests.
+    for (const t of c.tests ?? []) {
+      const name = t.title.replace(/ \(.*\)$/, '');
+      const g = c.mockGroups?.find((x) => x.id === t.id);
+      const papers = t.id === 'sp-dse' ? (idx.codingPapers ?? []).filter((x) => x.company === c.id && x.kind === 'mock' && !x.unlisted) : [];
+      const mocks = g?.mocks?.length ? mockList(g.mocks) : list(papers.map((x) => [`/placements/coding/papers/${x.id}`, x.title, `${x.levels.length} problems · ${dur(x.minutes)}`]));
+      write(`/placements/companies/${c.id}/${t.id}`, {
+        title: `${c.name} ${name} ${YEAR}: Pattern and Mock Tests | OU All In One`,
+        description: `${c.name} ${name}: ${t.who} Pattern, tips and timed mock tests.`,
+        h1: name,
+        intro: t.who,
+        priority: 0.7,
+        body: `<h2>Mock tests</h2>${mocks}<p><a href="/placements/companies/${c.id}/practice/${t.id}${t.outline.length ? '' : '/coding'}">Practise for the ${esc(name)} first</a></p><h2>Other ${esc(c.name)} tests</h2>${list(c.tests.filter((o) => o.id !== t.id).map((o) => [`/placements/companies/${c.id}/${o.id}`, o.title, o.who]))}`,
+        jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Companies', '/placements/companies'], [c.name, `/placements/companies/${c.id}`], [name, `/placements/companies/${c.id}/${t.id}`]])],
+      });
+    }
   }
   // Coding practice: the list and one page per problem (statement and samples, so they can be found in search).
   const cname = (id) => idx.companies.find((x) => x.id === id)?.name ?? id;
@@ -519,7 +610,7 @@ write('/404', {
     h1: 'Previous year coding questions',
     intro: 'Coding problems candidates reported from company coding rounds (memory-based), written up with our own examples and hints. A live code editor with test cases is coming soon.',
     priority: 0.8,
-    body: `${idx.codingPapers?.length ? `<h2>Timed coding papers</h2>${list(idx.codingPapers.map((x) => [`/placements/coding/papers/${x.id}`, x.title, `${x.levels.length} problems · ${dur(x.minutes)}`]))}<h2>All problems</h2>` : ''}${list(idx.coding.map((p) => [`/placements/coding/${p.id}`, p.title, `${p.level} · ${p.topic}${p.asked.length ? ` · ${askedText(p.asked)}` : ''}`]))}`,
+    body: `${idx.codingPapers?.length ? `<h2>Timed coding papers</h2>${list(idx.codingPapers.filter((x) => x.kind === 'mock' && !x.unlisted).map((x) => [`/placements/coding/papers/${x.id}`, x.title, `${x.levels.length} problems · ${dur(x.minutes)}`]))}<h2>All problems</h2>` : ''}${list(idx.coding.map((p) => [`/placements/coding/${p.id}`, p.title, `${p.level} · ${p.topic}${p.asked.length ? ` · ${askedText(p.asked)}` : ''}`]))}`,
     jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Coding practice', '/placements/coding']])],
   });
   for (const x of idx.codingPapers ?? []) {

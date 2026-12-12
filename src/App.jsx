@@ -35,10 +35,22 @@ function Prep({ page }) {
 }
 
 export default function App() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
     window.scrollTo({ top: 0 });
-  }, [pathname]);
+    // A link to a section of another page (…/tcs-nqt#company-mocks): pages load their data after
+    // they open, so wait for the section to appear (up to 3 s), then scroll to it.
+    if (!hash) return undefined;
+    let tries = 0;
+    const timer = setInterval(() => {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (el || ++tries > 30) {
+        clearInterval(timer);
+        el?.scrollIntoView({ block: 'start' });
+      }
+    }, 100);
+    return () => clearInterval(timer);
+  }, [pathname, hash]);
   return (
     <>
       <a href="#main" className="skip">Skip to content</a>
@@ -57,6 +69,11 @@ export default function App() {
           <Route path="/placements" element={<Prep page="PrepHub" />} />
           <Route path="/placements/companies" element={<Prep page="PrepCompanies" />} />
           <Route path="/placements/companies/:id" element={<Prep page="PrepCompany" />} />
+          <Route path="/placements/companies/:id/practice" element={<Prep page="PrepCompanyPractice" />} />
+          <Route path="/placements/companies/:id/practice/:section" element={<Prep page="PrepCompanyPracticeSection" />} />
+          <Route path="/placements/companies/:id/practice/:test/:section" element={<Prep page="PrepCompanyPracticeSection" />} />
+          <Route path="/placements/companies/:id/mocks" element={<Prep page="PrepCompanyMocks" />} />
+          <Route path="/placements/companies/:id/:test" element={<Prep page="PrepCompanyTest" />} />
           <Route path="/placements/mock/:id" element={<Prep page="PrepMock" />} />
           <Route path="/placements/written" element={<Prep page="PrepWrittenHub" />} />
           <Route path="/placements/written/speaking" element={<Prep page="PrepSpeaking" />} />
