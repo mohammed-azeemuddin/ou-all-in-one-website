@@ -11,11 +11,11 @@ export const COMPANIES = [
     // Reported pay (CTC per year, UG; checked 1 Dec 2026 against PrepInsta, FACE Prep and EnggWave).
     rolesNote: 'All three roles come from the same NQT: your score decides which one you are offered. The full mocks below cover the whole test, so they prepare you for every role.',
     roles: [
-      { role: 'Ninja', pay: 'about ₹3.36 LPA', test: 'The Foundation part of the NQT: numerical, verbal and reasoning (65 questions, about 76 minutes).', after: 'An interview round with technical, managerial and HR questions.' },
+      { role: 'Ninja', pay: 'about ₹3.4 LPA', test: 'The Foundation part of the NQT: numerical, verbal and reasoning (65 questions, about 76 minutes).', after: 'An interview round with technical, managerial and HR questions.' },
       { role: 'Digital', pay: 'about ₹7–7.3 LPA', test: 'Foundation plus the Advanced part: advanced aptitude (25 minutes) and 2 coding problems (90 minutes), with a good score.', after: 'A technical interview of about 1–1.5 hours (data structures, coding, projects), then HR.' },
-      { role: 'Prime', pay: 'about ₹9–9.3 LPA', payNote: 'About ₹11.5 LPA for postgraduates.', test: 'The same NQT with the highest Advanced scores, especially in coding.', after: 'A longer, harder technical interview, then HR.' },
+      { role: 'Prime', pay: 'about ₹9–9.3 LPA', payNote: 'About ₹11.6–11.8 LPA for postgraduates.', test: 'The same NQT with the highest Advanced scores, especially in coding.', after: 'A longer, harder technical interview, then HR.' },
     ],
-    about: 'TCS hires most freshers, on campus and off campus, through the National Qualifier Test (NQT) on TCS iON. The Foundation part decides the Ninja role; the Advanced part (harder aptitude and two coding problems) opens Digital (about ₹7 LPA) and Prime (about ₹9 LPA). Tests run every few weeks for pre-final and final-year students and recent graduates.',
+    about: 'TCS hires most freshers, on campus and off campus, through the National Qualifier Test (NQT) on TCS iON. The Foundation part decides the Ninja role (about ₹3.4 LPA); the Advanced part (harder aptitude and two coding problems) opens Digital (about ₹7 LPA) and Prime (about ₹9 LPA). Tests run every few weeks for pre-final and final-year students and recent graduates.',
     careers: 'https://www.tcsion.com/hub/national-qualifier-test/',
     // 2026 pattern as reported by preparation sites (checked against PrepInsta's TCS NQT syllabus,
     // 30 Nov 2026). Verbal changed: 20 sentence completion, 4 passage recall, 1 email in 26 minutes.

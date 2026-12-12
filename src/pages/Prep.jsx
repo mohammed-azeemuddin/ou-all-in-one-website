@@ -416,11 +416,14 @@ export function PrepTopic() {
   const from = idx.data?.companies.find((c) => c.id === search.get('c') && c.outline);
   // Previously asked questions of one test section (?section=Numerical Ability), from the practice page.
   const section = group === 'asked' ? search.get('section') : null;
+  // Opened from a company's practice: that topic's short set (the full topic page has every question).
+  const tset = group === 'asked' ? null : from?.outline.flatMap((x) => x.topics).find((t) => t.g === group && t.id === topic)?.set;
   const heading = !data ? 'Practice' : group === 'asked' && company ? `${company.name} previous year questions${section ? `: ${section}` : ' with solutions'}` : `${data.title} questions`;
   useTitle(heading);
   if (error) return <Failed />;
   if (!data) return <Loading />;
-  const questions = section ? data.questions.filter((q) => q.section === section) : data.questions;
+  const questions = section ? data.questions.filter((q) => q.section === section) : tset ? data.questions.filter((q) => tset.includes(q.id)) : data.questions;
+  const fullPage = `/placements/${group}/${topic}`;
   // The practice section page it was opened from (?s=numerical-ability, or infytq/python for a multi-test company).
   const sec = search.get('s');
   const owner = from ?? (section && company?.outline ? company : null);
@@ -432,7 +435,7 @@ export function PrepTopic() {
   const firstOpen = questions.findIndex((q) => picks[q.id] === undefined);
   return (
     <>
-      <PageHero eyebrow={<Link to={back[0]}>← {back[1]}</Link>} title={heading} sub={`${data.desc} ${questions.length} questions with answers and explanations.`} />
+      <PageHero eyebrow={<Link to={back[0]}>← {back[1]}</Link>} title={heading} sub={tset ? `${data.desc} ${questions.length} questions picked for the ${from.name} test, with answers and explanations.` : `${data.desc} ${questions.length} questions with answers and explanations.`} />
       <section className="section tight">
         <div className="wrap narrow">
           <div className="practice-head">
@@ -448,6 +451,7 @@ export function PrepTopic() {
               {answeredQs.length ? <button className="btn btn-ghost btn-small" onClick={() => { if (confirm('Clear your answers for this topic?')) { resetTopic(topicKey); setReveal(false); setShown(40); } }}>Reset</button> : null}
             </div>
           </div>
+          {tset ? <p className="more-note">A short set for the {from.name} test. Want more {data.title} practice? <Link to={fullPage}>See all {data.questions.length} questions</Link>.</p> : null}
           <div className="q-list">
             {questions.slice(0, shown).map((q, i) => (
               <div key={q.id} id={`q-${i + 1}`}>
@@ -458,6 +462,13 @@ export function PrepTopic() {
           {shown < questions.length ? (
             <div className="center spaced-top-block">
               <button className="btn btn-ghost" onClick={() => setShown((n) => n + 40)}>Show more ({questions.length - shown} left)</button>
+            </div>
+          ) : null}
+          {tset ? (
+            <div className="cta-inline">
+              <b>Want more {data.title} practice?</b>
+              <p className="muted small">You have seen the {questions.length} questions picked for the test. The full topic has {data.questions.length}.</p>
+              <Link to={fullPage} className="btn btn-small">All {data.questions.length} questions →</Link>
             </div>
           ) : null}
           {company ? (
@@ -1666,7 +1677,7 @@ function CompanyDoors({ c }) {
             <span className="door-ico" aria-hidden="true">✎</span>
             <b>{c.name} practice</b>
             <small className="muted">
-              {topics} topics in the order of the test, each with answers and a timed test{c.asked ? `, plus ${c.asked} previously asked questions` : ''}{c.coding.length ? ` and ${c.coding.length} coding problems` : ''}.
+              {topics} topics in the order of the test, {(c.outline ?? []).some((x) => x.topics.some((t) => t.set)) ? `${(c.outline ?? []).reduce((a, x) => a + x.topics.reduce((b, t) => b + setSize(t), 0), 0)} questions picked for the test, ` : ''}each topic with answers and a timed test{c.asked ? `, plus ${c.asked} previously asked questions` : ''}{c.coding.length ? ` and ${c.coding.length} coding problems` : ''}.
             </small>
             <span className="door-go">Start practising →</span>
           </Link>
@@ -1705,16 +1716,25 @@ function practiceOf(c, data, testId) {
   return { test, outline, coding, codingWhere, mockCount, mocksAt, home, base, written, testName, pages };
 }
 
+/** Progress on one topic of a company's practice: a topic with a short set counts only the questions in that set. */
+function setDone(p, t) {
+  const key = `${t.g}/${t.id}`;
+  if (!t.set) return topicDone(p, key, t.count);
+  const got = Object.fromEntries(t.set.filter((id) => p.t[key]?.[id] !== undefined).map((id) => [id, 1]));
+  return topicDone({ t: { [key]: got } }, key, t.set.length);
+}
+const setSize = (t) => t.set?.length ?? t.count;
+
 /** One topic of a company's practice section: practice progress and the timed topic test's best score. */
 function PracticeTopicRow({ t, c, p, from }) {
-  const td = topicDone(p, `${t.g}/${t.id}`, t.count);
+  const td = setDone(p, t);
   const ms = t.mock ? mockStats(p, t.mock) : null;
   return (
     <div className={`ptopic ${td.done ? 'is-done' : ''}`}>
       <div className="ptopic-body">
         <b>{t.title}{td.done ? <span className="done-tick" aria-label="done"> ✓</span> : null}</b>
         <small className="muted">
-          {td.answered}/{t.count} answered{ms?.taken ? ` · test best ${ms.best.s}/${ms.best.n}` : ''}
+          {td.answered}/{setSize(t)} answered{ms?.taken ? ` · test best ${ms.best.s}/${ms.best.n}` : ''}
         </small>
         <Bar pct={td.pct} label={`${t.title} progress`} done={td.done} />
       </div>
@@ -1764,16 +1784,23 @@ function PracticeIndex({ c, data, p, test: testId }) {
   if (!pr.outline.length && pr.coding.length) return <Navigate to={`${pr.base}/coding`} replace />;
   return (
     <>
-      <PageHero eyebrow={<Link to={`/placements/companies/${c.id}`}>← {c.name}</Link>} title={`${name} practice`} sub={test ? test.who : `Pick a section of the ${c.name} test. Each one has its topics, with worked answers and a timed test per topic.`}>
+      <PageHero eyebrow={<Link to={`/placements/companies/${c.id}`}>← {c.name}</Link>} title={`${name} practice`} sub={test ? test.who : pr.outline.some((x) => x.topics.some((t) => t.set)) ? `The ${c.name} test, section by section. Each topic has a short set of questions picked for the test, with worked answers, and a timed test.` : `Pick a section of the ${c.name} test. Each one has its topics, with worked answers and a timed test per topic.`}>
         <div className="hero-logo"><CompanyLogo c={c} size={64} /></div>
       </PageHero>
       <section className="section tight">
         <div className="wrap narrow-wrap">
+          {pr.outline.some((x) => x.topics.some((t) => t.set)) ? (
+            <ol className="how-steps">
+              <li><b>Practise</b> a short set for each topic, picked for the test.</li>
+              <li><b>Take the timed test</b> for the topic.</li>
+              <li><b>Need more?</b> The Aptitude, Reasoning and Verbal pages have every question.</li>
+            </ol>
+          ) : null}
           <h2 className="section-title">Sections</h2>
           <div className="psections">
             {pr.outline.map((s) => {
-              const done = s.topics.filter((t) => topicDone(p, `${t.g}/${t.id}`, t.count).done).length;
-              const qs = s.topics.reduce((a, t) => a + t.count, 0);
+              const done = s.topics.filter((t) => setDone(p, t).done).length;
+              const qs = s.topics.reduce((a, t) => a + setSize(t), 0);
               return (
                 <Link key={s.title} to={`${pr.base}/${slugify(s.title)}`} className="psection">
                   <div className="ptopic-body">
@@ -1789,7 +1816,7 @@ function PracticeIndex({ c, data, p, test: testId }) {
               <Link to={`${pr.base}/coding`} className="psection">
                 <div className="ptopic-body">
                   <b>Coding</b>
-                  <small className="muted">{pr.coding.length} problems candidates reported, with an online editor</small>
+                  <small className="muted">{pr.coding.length} problems candidates reported, with an online editor{c.codingMore ? '. More are coming in the next few days, keep checking.' : ''}</small>
                 </div>
                 <span className="row-go" aria-hidden="true">→</span>
               </Link>
@@ -1857,10 +1884,20 @@ export function PrepCompanyPracticeSection() {
                   </Link>
                 ) : null}
                 <div className="ptopics">{s.topics.map((t) => <PracticeTopicRow key={t.id} t={t} c={c} p={p} from={from} />)}</div>
+                {s.topics.some((t) => t.set) ? (
+                  <div className="more-practice">
+                    <b>Need more practice on these topics?</b>
+                    <p className="muted small">This is a short set picked for the test. Every question on the same topics is on the full pages:</p>
+                    <div className="chips">
+                      {[...new Set(s.topics.map((t) => t.g))].map((g) => { const sec = data.sections.find((x) => x.id === g); return sec ? <Link key={g} to={`/placements/${g}`} className="chip">{sec.title} →</Link> : null; })}
+                    </div>
+                  </div>
+                ) : null}
               </>
             ) : pr.coding.length ? (
               <>
                 <p className="muted small">{pr.coding.length} problems. Write and run your code on each problem page.</p>
+                {c.codingMore ? <p className="coding-more"><b>More coming soon.</b> {c.codingMore}</p> : null}
                 <DatedCodingList problems={pr.coding} companies={data.companies} company={c.id} />
               </>
             ) : null}

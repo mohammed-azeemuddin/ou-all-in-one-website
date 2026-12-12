@@ -525,7 +525,7 @@ write('/404', {
           const base = `/placements/companies/${c.id}/practice${c.tests ? `/${t.id}` : ''}`;
           const items = t.outline.map((s) => [`${base}/${practiceSlug(s.title)}`, s.title, `${s.topics.length} topics${s.asked ? `, ${s.asked} previously asked` : ''}`]);
           if (t.coding.length) items.push([`${base}/coding`, 'Coding', `${t.coding.length} problems`]);
-          return `${c.tests ? `<h2>${esc(t.title)}</h2><p>${esc(t.who)}</p>` : '<h2>Sections</h2>'}${list(items)}${t.coding.length ? '' : `<p>${esc(t.codingWhere)}</p>`}`;
+          return `${c.tests ? `<h2>${esc(t.title)}</h2><p>${esc(t.who)}</p>` : `${t.outline.some((x) => x.topics.some((y) => y.set)) ? '<p>Each topic has a short set of questions picked for the test, with worked answers, and a timed test. Every question on the same topics is on the Aptitude, Reasoning and Verbal pages.</p>' : ''}<h2>Sections</h2>`}${list(items)}${t.coding.length ? '' : `<p>${esc(t.codingWhere)}</p>`}`;
         }).join('') + `<p><a href="/placements/companies/${c.id}">${esc(c.name)} mock tests, test pattern, jobs and tips</a></p>`,
         jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Companies', '/placements/companies'], [c.name, `/placements/companies/${c.id}`], ['Practice', `/placements/companies/${c.id}/practice`]])],
       });
@@ -555,7 +555,7 @@ write('/404', {
             h1: `${name}: ${s.title}`,
             intro: `${s.topics.length} topics of the ${name} test. Practise each one with worked answers, then take its timed test.`,
             priority: 0.6,
-            body: `${s.asked ? `<p><a href="/placements/asked/${c.id}">Previously asked in ${esc(c.name)}: ${s.asked} questions</a></p>` : ''}${list(s.topics.map((x) => [`/placements/${x.g}/${x.id}`, `${x.title} questions`, `${x.count} questions with answers`]))}<p><a href="${home}">All ${esc(name)} practice sections</a></p>`,
+            body: `${s.asked ? `<p><a href="/placements/asked/${c.id}">Previously asked in ${esc(c.name)}: ${s.asked} questions</a></p>` : ''}${list(s.topics.map((x) => [`/placements/${x.g}/${x.id}`, `${x.title} questions`, `${x.set?.length ?? x.count} questions with answers`]))}<p><a href="${home}">All ${esc(name)} practice sections</a></p>`,
             jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Companies', '/placements/companies'], [c.name, `/placements/companies/${c.id}`], [c.tests ? `${t.short} practice` : 'Practice', home], [s.title, `${base}/${practiceSlug(s.title)}`]])],
           });
         }
@@ -564,7 +564,7 @@ write('/404', {
             title: `${name}${/coding$/i.test(name) ? '' : ' Coding'} Questions ${YEAR}: Previously Asked Problems | OU All In One`,
             description: `${t.coding.length} ${name} coding problems candidates reported, with examples, hints and an online editor.`,
             h1: `${name}${/coding$/i.test(name) ? '' : ' coding'} problems`,
-            intro: t.codingWhere,
+            intro: t.codingWhere + (c.codingMore ? ` ${c.codingMore}` : ''),
             priority: 0.6,
             body: `${list(t.coding.map((k) => idx.coding.find((p) => p.id === k)).filter(Boolean).map((p) => [`/placements/coding/${p.id}`, p.title, `${p.level} · ${p.topic}`]))}<p><a href="${home}">All ${esc(name)} practice sections</a></p>`,
             jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Companies', '/placements/companies'], [c.name, `/placements/companies/${c.id}`], [c.tests ? `${t.short} practice` : 'Practice', home], ['Coding', `${base}/coding`]])],

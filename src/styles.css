@@ -1206,3 +1206,11 @@ a.asked-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift)
 /* The art sits at a fixed spot instead of being centred against the text, so text that changes
    height after load (data, the notice) can't move it. */
 @media (min-width: 961px) { .hx-art { align-self: start; margin-top: 56px; } }
+
+/* company practice: how it works, more-practice and coming-soon notes */
+.how-steps { margin: 0 0 22px; padding: 16px 20px 16px 38px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); display: grid; gap: 6px; }
+.how-steps li { line-height: 1.45; }
+.more-practice { margin-top: 18px; padding: 16px 18px; border: 1px dashed var(--border); border-radius: var(--radius); }
+.more-practice p { margin: 4px 0 10px; }
+.coding-more { margin: 0 0 14px; padding: 10px 14px; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+.more-note { margin: 0 0 14px; font-size: 0.95rem; color: var(--muted, inherit); }

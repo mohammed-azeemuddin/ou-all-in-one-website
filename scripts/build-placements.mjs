@@ -856,6 +856,34 @@ for (const g of [...index.sections, ...(index.languages ?? [])]) {
         : `The ${def.name} test pattern has no coding section. These problems were reported from coding rounds held in some drives and for higher roles.`;
   }
 
+  // TCS NQT practice: the topics the test actually uses, 40 questions each (reported TCS questions first, then an
+  // even spread of the rest). The full banks stay on the Aptitude, Reasoning and Verbal pages; mocks keep their pools.
+  const TCS_PRACTICE = [
+    ['Numerical Ability', ['percentages', 'profit-loss', 'ratio-proportion', 'averages', 'time-and-work', 'speed-distance', 'number-system', 'mixtures-alligation', 'compound-interest', 'mensuration']],
+    ['Verbal Ability: Sentence Completion', ['sentence-completion']],
+    ['Reasoning Ability', ['number-series', 'coding-decoding', 'blood-relations', 'direction-sense', 'syllogisms', 'seating-arrangement', 'venn-diagrams', 'visual-reasoning', 'cube-nets', 'cubes-paper-folding']],
+    ['Advanced Quantitative and Reasoning', ['permutations-combinations', 'probability', 'data-interpretation', 'statistics', 'progressions', 'equations', 'data-sufficiency', 'symbols-notations', 'logical-deduction', 'odd-one-out']],
+  ];
+  const TCS_PER_TOPIC = 40;
+  const tcsPick = (g, id, n) => {
+    const bank = JSON.parse(readFileSync(join(OUT, 't', g, `${id}.json`), 'utf8')).questions;
+    const rep = bank.filter((q) => q.asked?.includes('tcs-nqt')), rest = bank.filter((q) => !q.asked?.includes('tcs-nqt'));
+    const first = rep.slice(0, n), need = Math.min(n - first.length, rest.length), spread = [];
+    for (let i = 0; i < need; i++) spread.push(rest[Math.floor(((i + 0.5) * rest.length) / need)]);
+    const keep = new Set([...first, ...spread].map((q) => q.id));
+    return bank.filter((q) => keep.has(q.id)).map((q) => q.id);
+  };
+  {
+    const tcs = index.companies.find((x) => x.id === 'tcs-nqt');
+    const before = tcs.outline;
+    tcs.outline = TCS_PRACTICE.map(([title, ids]) => ({
+      title, asked: before.find((x) => x.title === title)?.asked ?? 0,
+      topics: ids.map((id) => { const w = where.get(id); if (!w) throw new Error(`tcs-nqt practice: unknown topic ${id}`); return { ...w, set: tcsPick(w.g, id, TCS_PER_TOPIC) }; }),
+    }));
+  }
+  // TCS coding is still growing: the practice page says so.
+  index.companies.find((x) => x.id === 'tcs-nqt').codingMore = 'We are adding more TCS coding problems over the next few days, so keep checking back.';
+
   // Infosys hires through three different tests, and only some of them have coding, so its practice
   // page has one tab per test: what to practise, which coding problems belong to it, and its mocks.
   const infy = index.companies.find((x) => x.id === 'infosys');
