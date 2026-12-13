@@ -8,14 +8,22 @@ export const FAQ = {
     ['What is OU All In One?', 'A free website and mobile app for Osmania University students, with previous question papers, notes, lab manuals and placement preparation in one place.'],
     ['Is it free? Do I need an account?', 'It is free and there is no sign-up. The website shows ads to cover its costs; the mobile apps have none.'],
     ['Is this an official Osmania University website?', 'No. OU All In One is an independent student project and is not affiliated with Osmania University. For official notifications, timetables and results, use the university’s own website.'],
-    ['Which courses are covered?', 'B.E. (Engineering, all branches), B.Pharmacy, BBA and Law (LL.B / BA LLB), with other streams added as papers come in. Lab manuals are for B.E. lab courses.'],
+    ['Which courses are covered?', 'B.E. (Engineering, all branches), Pharmacy (B.Pharm, Pharm.D and M.Pharm), BBA and Law (LL.B / BA LLB), with other streams added as papers come in. Lab manuals are for B.E. lab courses.'],
     ['Can students from other universities use the placement section?', 'Yes. The placement questions, mock tests and interview questions are for final-year students and freshers from any college.'],
     ['Is there a mobile app?', 'Yes, for Android on Google Play and for iPhone on the App Store, under the name "OU Notes,Papers,Lab,Placements".'],
   ],
   papers: [
     ['Where can I download OU previous question papers?', 'Right here. Pick your course, open a subject, and every Osmania University previous year question paper for it opens as a PDF that you can read online or download. It is free and needs no sign-up.'],
-    ['Which courses have previous question papers?', 'B.E. (Engineering, all branches), B.Pharmacy, BBA and Law (LL.B / BA LLB), with other streams added as papers come in.'],
+    ['Which courses have previous question papers?', 'B.E. (Engineering, all branches), Pharmacy (B.Pharm, Pharm.D and M.Pharm), BBA and Law (LL.B / BA LLB), with other streams added as papers come in.'],
     ['How do I find a paper by subject name or subject code?', 'Use the search box on the home page and type the subject name or the paper code. Each subject page lists its papers from the newest exam to the oldest.'],
+    ['Are these the official Osmania University papers?', 'They are scans of the question papers given in OU exams, collected and shared by students. OU All In One is an independent student project and is not affiliated with Osmania University.'],
+  ],
+  /** /papers/pharmacy */
+  pharmacyPapers: [
+    ['Where can I download OU B.Pharm question papers?', 'Open the B.Pharm filter on this page, pick a semester and subject, and every Osmania University B.Pharmacy previous year question paper opens as a PDF. The papers run from 2022 to 2026 and are free, with no sign-up.'],
+    ['Are Pharm.D question papers available?', 'Yes. Choose Pharm.D to see Osmania University Pharm.D papers from 2022 to 2026, for the 6-year programme and the 3-year post-baccalaureate programme, subject by subject.'],
+    ['Are M.Pharm question papers available?', 'Yes. Choose M.Pharm to see Osmania University M.Pharmacy papers from 2022 to 2026 for Pharmaceutics, Pharmacology, Pharmaceutical Chemistry, Pharmaceutical Analysis, Quality Assurance, Regulatory Affairs and Pharmacy Practice, plus the papers common to all specialisations.'],
+    ['Do the papers show the exam month and subject code?', 'Yes. Each paper is labelled with its exam month and year and its paper code, so you can search for either, for example a subject name or a code like 8312.'],
     ['Are these the official Osmania University papers?', 'They are scans of the question papers given in OU exams, collected and shared by students. OU All In One is an independent student project and is not affiliated with Osmania University.'],
   ],
   notes: [

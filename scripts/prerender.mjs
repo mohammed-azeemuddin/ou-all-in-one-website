@@ -22,7 +22,7 @@ const SITE = 'https://www.ouallinone.com';
 const DIST = 'dist';
 const COURSES = [
   { id: 'engineering', title: 'Engineering', long: 'B.E. (Engineering)' },
-  { id: 'pharmacy', title: 'Pharmacy', long: 'B.Pharmacy' },
+  { id: 'pharmacy', title: 'Pharmacy', long: 'Pharmacy (B.Pharm, Pharm.D and M.Pharm)' },
   { id: 'bba', title: 'BBA', long: 'BBA' },
   { id: 'law', title: 'Law', long: 'Law (LL.B / BA LLB)' },
   { id: 'other', title: 'Other streams', long: 'other courses' },
@@ -215,6 +215,9 @@ let latest = [];
 }
 
 // ---------- pages ----------
+/** Pharmacy lists three programmes; subject slugs start "pharm-d-" / "m-pharm-" (see the app's programFor). */
+const programOfSlug = (slug) => (slug.startsWith('pharm-d-') ? 'Pharm.D' : slug.startsWith('m-pharm-') ? 'M.Pharm' : 'B.Pharm');
+const PROGRAM_LONG = { 'B.Pharm': 'B.Pharmacy', 'Pharm.D': 'Pharm.D', 'M.Pharm': 'M.Pharmacy' };
 // Lab manuals are loaded first: subject pages link to the manual for the same subject.
 const LABS = (await collectionDocs('lab_manuals'))
   .map(decodeDoc)
@@ -230,7 +233,7 @@ function writeHome(idx) {
   const about = aboutSections({ papers: totalPapers, labs: LABS.length });
   write('/', {
     title: 'OU Previous Question Papers, Notes, Lab Manuals and Placement Prep | OU All In One',
-    description: `Free Osmania University (OU) previous year question papers and notes as PDF: ${totalPapers}+ papers for B.E. Engineering, B.Pharmacy, BBA and Law. Plus lab manuals and free placement preparation with mock tests. No sign-up.`,
+    description: `Free Osmania University (OU) previous year question papers and notes as PDF: ${totalPapers}+ papers for B.E. Engineering, Pharmacy (B.Pharm, Pharm.D, M.Pharm), BBA and Law. Plus lab manuals and free placement preparation with mock tests. No sign-up.`,
     h1: 'OU previous question papers and notes, free',
     intro: 'Osmania University papers and notes for Engineering, Pharmacy, BBA, Law and more, plus free placement prep: company-wise questions and timed mock tests for TCS, Infosys, Wipro, Accenture and others.',
     priority: 1,
@@ -256,9 +259,9 @@ ${[...idx.sections, ...idx.languages].map((g) => `<h3><a href="/placements/${g.i
 for (const section of ['papers', 'notes']) {
   const S = section === 'papers' ? { title: 'Previous Question Papers', what: 'previous question papers', noun: 'papers' } : { title: 'Notes', what: 'notes', noun: 'notes' };
   write(`/${section}`, {
-    title: section === 'papers' ? 'OU Previous Year Question Papers PDF: B.E., B.Pharmacy, BBA, Law | OU All In One' : 'OU Notes PDF: Engineering, Pharmacy, BBA, Law | OU All In One',
+    title: section === 'papers' ? 'OU Previous Year Question Papers PDF: B.E., B.Pharm, Pharm.D, M.Pharm, BBA, Law | OU All In One' : 'OU Notes PDF: Engineering, Pharmacy, BBA, Law | OU All In One',
     description: section === 'papers'
-      ? `Download Osmania University (OU) previous year question papers as PDF: ${totalPapers}+ papers, subject-wise, for B.E. Engineering, B.Pharmacy, BBA and Law. Free, no sign-up.`
+      ? `Download Osmania University (OU) previous year question papers as PDF: ${totalPapers}+ papers, subject-wise, for B.E. Engineering, B.Pharm, Pharm.D, M.Pharm, BBA and Law. Free, no sign-up.`
       : 'Osmania University (OU) notes as PDF, subject-wise, for Engineering, Pharmacy, BBA and Law. Read online or download free, no sign-up.',
     h1: section === 'papers' ? 'OU previous question papers' : 'OU notes and references',
     intro: section === 'papers' ? 'Osmania University previous year question papers as PDF. Pick your course to browse by subject and year.' : 'Osmania University notes as PDF, printed and handwritten. Pick your course.',
@@ -276,12 +279,18 @@ for (const section of ['papers', 'notes']) {
       h1: `OU ${c.id === 'other' ? 'other streams' : c.title} ${S.what}`,
       intro: `Osmania University ${c.long}. ${groups.length} subjects, A to Z.`,
       index: groups.length > 0, // a course with no subjects yet is an empty page: keep it out of Google
-      body: groups.length ? list(groups.map((g) => [`/${section}/${c.id}/${g.slug}`, g.title, `${g.items.length} ${g.items.length === 1 ? (section === 'papers' ? 'paper' : 'set') : section === 'papers' ? 'papers' : 'sets'}`])) : '<p>New material is added regularly.</p>',
+      faq: section === 'papers' && c.id === 'pharmacy' ? FAQ.pharmacyPapers : undefined,
+      body: !groups.length
+        ? '<p>New material is added regularly.</p>'
+        : section === 'papers' && c.id === 'pharmacy'
+          ? ['B.Pharm', 'Pharm.D', 'M.Pharm'].map((prog) => `<h2>OU ${prog} question papers</h2>${list(groups.filter((g) => programOfSlug(g.slug) === prog).map((g) => [`/${section}/${c.id}/${g.slug}`, g.title, `${g.items.length} ${g.items.length === 1 ? 'paper' : 'papers'}`]))}`).join('')
+          : list(groups.map((g) => [`/${section}/${c.id}/${g.slug}`, g.title, `${g.items.length} ${g.items.length === 1 ? (section === 'papers' ? 'paper' : 'set') : section === 'papers' ? 'papers' : 'sets'}`])),
       priority: 0.8,
       jsonld: [crumbs([['Home', '/'], [S.title, `/${section}`], [c.title, `/${section}/${c.id}`]])],
     });
     for (const g of groups) {
       const codes = [...g.codes];
+      const cl = c.id === 'pharmacy' ? PROGRAM_LONG[programOfSlug(g.slug)] : c.long;
       const sessions = g.items.map((i) => parseName(i.name).session).filter(Boolean);
       const path = `/${section}/${c.id}/${g.slug}`;
       let rows;
@@ -313,7 +322,7 @@ for (const section of ['papers', 'notes']) {
         ...(twin ? [[`/${other}/${c.id}/${twin.slug}`, `${g.title} ${other === 'papers' ? 'previous question papers' : 'notes'}`, other === 'papers' ? `${twin.items.length} ${twin.items.length === 1 ? 'paper' : 'papers'}` : '']] : []),
         ...labs.map((l) => [l.url, `${l.title} manual`, 'lab manual']),
       ];
-      const summary = subjectSummary({ section, title: g.title, courseLong: c.long, sessions, codes, files: rows.length });
+      const summary = subjectSummary({ section, title: g.title, courseLong: cl, sessions, codes, files: rows.length });
       const about = ABOUT[section][`${c.id}/${g.slug}`] ?? null;
       // The React page fetches the same text, so visitors and search engines read the same words.
       if (about) {
@@ -328,10 +337,10 @@ for (const section of ['papers', 'notes']) {
         title: `${g.title} ${what === 'notes' ? 'Notes PDF' : `Previous Question Papers${yearSpan(sessions) ? ` ${yearSpan(sessions)}` : ''}`} | OU ${c.title}${codes.length ? ` (${codes[0]})` : ''}`,
         description:
           section === 'papers'
-            ? `${g.title} previous year question papers, Osmania University (OU) ${c.long}${sessions.length ? `: ${sessions.slice(0, 5).join(', ')}` : ''}${codes.length ? `. Subject code ${codes.join(', ')}` : ''}. Read online or download the PDF free.`
-            : `${g.title} notes PDF for Osmania University (OU) ${c.long}, unit by unit. Read online or download free, no sign-up.`,
+            ? `${g.title} previous year question papers, Osmania University (OU) ${cl}${sessions.length ? `: ${sessions.slice(0, 5).join(', ')}` : ''}${codes.length ? `. Subject code ${codes.join(', ')}` : ''}. Read online or download the PDF free.`
+            : `${g.title} notes PDF for Osmania University (OU) ${cl}, unit by unit. Read online or download free, no sign-up.`,
         h1: `${g.title} ${what}`,
-        intro: `Osmania University ${c.long}${codes.length ? ` · subject code ${codes.join(', ')}` : ''}${sessions.length ? ` · ${sessions.length} ${sessions.length === 1 ? 'exam' : 'exams'}` : ''}.`,
+        intro: `Osmania University ${cl}${codes.length ? ` · subject code ${codes.join(', ')}` : ''}${sessions.length ? ` · ${sessions.length} ${sessions.length === 1 ? 'exam' : 'exams'}` : ''}.`,
         body: `${list(rows)}${aboutHtml(section, g.title, about)}${paras(summary)}${also.length ? `<h2>Also for ${esc(g.title)}</h2>${list(also)}` : ''}${related.length ? `<h2>More ${esc(c.title)} subjects</h2>${list(related.map((x) => [`/${section}/${c.id}/${x.slug}`, x.title]))}` : ''}<p><a href="/${section}/${c.id}">All ${esc(c.title)} ${section === 'papers' ? 'question papers' : 'notes'}, A to Z</a></p>`,
         priority: 0.7,
         jsonld: [
@@ -792,4 +801,25 @@ writeFileSync(
 );
 writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /view/\nDisallow: /folder/\nDisallow: /search\nDisallow: /admin\n\nSitemap: ${SITE}/sitemap.xml\n`);
 const rs = readStats();
+// llms.txt: a plain-text map of the site for AI assistants and answer engines (a convention, not a Google ranking signal).
+writeFileSync(
+  join(DIST, 'llms.txt'),
+  `# OU All In One
+
+> Free website and app for Osmania University (OU) students: previous year question papers, notes, lab manuals and placement preparation. Independent student project, not affiliated with Osmania University. No sign-up.
+
+## Question papers (PDF, newest first)
+${COURSES.filter((c) => data[`papers:${c.id}`].length).map((c) => `- [OU ${c.title} question papers](${SITE}/papers/${c.id}): ${c.long}, ${data[`papers:${c.id}`].reduce((x, g) => x + g.items.length, 0)} papers`).join('\n')}
+
+## Notes
+${COURSES.filter((c) => data[`notes:${c.id}`].length).map((c) => `- [OU ${c.title} notes](${SITE}/notes/${c.id}): ${data[`notes:${c.id}`].length} subjects`).join('\n')}
+
+## More
+- [Lab manuals](${SITE}/labs)
+- [Placement preparation: company-wise questions and mock tests](${SITE}/placements)
+- [Guides](${SITE}/guides)
+- [About](${SITE}/about)
+- [Sitemap](${SITE}/sitemap.xml)
+`,
+);
 console.log(`prerendered ${urls.length + skipped} pages (${skipped} noindex, not in the sitemap), sitemap.xml and robots.txt (Firestore: ${rs.fresh} collections read, ~${rs.reads} reads; ${rs.cached} from the local cache)`);

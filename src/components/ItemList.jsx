@@ -102,6 +102,13 @@ function Skeleton() {
   );
 }
 
+const PROGRAM_ORDER = ['B.Pharm', 'Pharm.D', 'M.Pharm'];
+function programFor(name) {
+  if (/^PHARM-D-/i.test(name)) return 'Pharm.D';
+  if (/^M-PHARM-/i.test(name)) return 'M.Pharm';
+  return 'B.Pharm';
+}
+
 /** The shared list used by every catalog page: search, branch chips, sort, subject grouping. */
 export default function ItemList({ collection, noun = 'items', groupable, emptyText, subjectBase, hideEmpty = false }) {
   const [items, setItems] = useState(null);
@@ -109,6 +116,7 @@ export default function ItemList({ collection, noun = 'items', groupable, emptyT
   const [attempt, setAttempt] = useState(0);
   const [q, setQ] = useState('');
   const [branch, setBranch] = useState(null);
+  const [program, setProgram] = useState(null);
   const [sort, setSort] = useState('newest');
   const [grouped, setGrouped] = useState(false);
   const [limit, setLimit] = useState(PAGE);
@@ -135,6 +143,11 @@ export default function ItemList({ collection, noun = 'items', groupable, emptyT
     if (found.size < 3 || tagged < fs.length * 0.3) return [];
     return BRANCH_ORDER.filter((b) => found.has(b)).concat([...found].filter((b) => !BRANCH_ORDER.includes(b)).sort());
   }, [facetMap]);
+  // Pharmacy lists hold three programmes (names start PHARM-D- / M-PHARM-; the rest is B.Pharm): offer a filter.
+  const programs = useMemo(() => {
+    const found = new Set(all.map((i) => programFor(i.name)));
+    return found.size > 1 ? PROGRAM_ORDER.filter((x) => found.has(x)) : [];
+  }, [all]);
   const sorted = useMemo(() => [...all].sort(compareItems(sort)), [all, sort]);
   const hay = useMemo(() => new Map(all.map((i) => { const p = parseName(i.name); return [i.id, `${i.name}\n${p.title}\n${p.code ?? ''}`.toLowerCase()]; })), [all]);
   const dq = useDeferredValue(q);
@@ -142,15 +155,16 @@ export default function ItemList({ collection, noun = 'items', groupable, emptyT
     const n = dq.trim().toLowerCase();
     return sorted.filter((i) => {
       const f = facetMap.get(i.id);
+      if (program && programFor(i.name) !== program) return false;
       if (branch && f?.branches.length && !f.branches.includes(branch)) return false;
       return !n || hay.get(i.id).includes(n);
     });
-  }, [sorted, dq, branch, facetMap, hay]);
+  }, [sorted, dq, branch, program, facetMap, hay]);
   const groups = useMemo(() => (grouped ? groupBySubject(filtered) : []), [grouped, filtered]);
 
   useEffect(() => {
     setLimit(PAGE);
-  }, [dq, branch, sort, grouped]);
+  }, [dq, branch, program, sort, grouped]);
   useEffect(() => {
     const el = sentinel.current;
     if (!el) return;
@@ -206,6 +220,14 @@ export default function ItemList({ collection, noun = 'items', groupable, emptyT
             </select>
           </div>
         </div>
+        {programs.length > 1 ? (
+          <div className="chips" role="group" aria-label="Programme">
+            <button className={`chip ${program == null ? 'on' : ''}`} onClick={() => setProgram(null)}>All programmes</button>
+            {programs.map((x) => (
+              <button key={x} className={`chip ${program === x ? 'on' : ''}`} onClick={() => setProgram(program === x ? null : x)}>{x}</button>
+            ))}
+          </div>
+        ) : null}
         {branches.length > 1 ? (
           <div className="chips" role="group" aria-label="Branch">
             <button className={`chip ${branch == null ? 'on' : ''}`} onClick={() => setBranch(null)}>All branches</button>
@@ -219,7 +241,7 @@ export default function ItemList({ collection, noun = 'items', groupable, emptyT
       {!filtered.length ? (
         <Empty title="No matches" body="Try a different subject name or code." />
       ) : grouped ? (
-        <div className="groups" key={`g-${dq}-${branch}-${sort}`}>
+        <div className="groups" key={`g-${dq}-${branch}-${program}-${sort}`}>
           {groups.slice(0, Math.ceil(limit / 4)).map((g) => (
             <section key={g.key} className="group">
               <h3 className="group-title">
@@ -235,7 +257,7 @@ export default function ItemList({ collection, noun = 'items', groupable, emptyT
           <div ref={sentinel} />
         </div>
       ) : (
-        <div className="rows" key={`r-${dq}-${branch}-${sort}`}>
+        <div className="rows" key={`r-${dq}-${branch}-${program}-${sort}`}>
           {filtered.slice(0, limit).map((it, i) => <Row key={it.id} item={it} index={i} />)}
           <div ref={sentinel} />
         </div>

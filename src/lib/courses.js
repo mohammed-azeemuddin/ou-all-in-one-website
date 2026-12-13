@@ -1,6 +1,6 @@
 export const COURSES = [
   { id: 'engineering', title: 'Engineering', sub: 'B.E. all branches', img: '/img/prev_papers.jpg', icon: '⚙️' },
-  { id: 'pharmacy', title: 'Pharmacy', sub: 'B.Pharm · Pharm.D', icon: '🧪' },
+  { id: 'pharmacy', title: 'Pharmacy', sub: 'B.Pharm · Pharm.D · M.Pharm', icon: '🧪' },
   { id: 'bba', title: 'BBA', sub: 'Business Administration', icon: '💼' },
   { id: 'law', title: 'Law', sub: 'LL.B · BA LLB', icon: '⚖️' },
   { id: 'other', title: 'Other streams', sub: 'Everything else', icon: '📚' },

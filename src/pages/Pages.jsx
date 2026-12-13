@@ -76,6 +76,7 @@ export function CourseList({ section }) {
         <div className="wrap narrow">
           <ItemList collection={collectionFor(section, c.id)} noun={s.noun} groupable={section === 'papers'} subjectBase={`/${section}/${c.id}`} />
           <SubjectIndex collection={collectionFor(section, c.id)} base={`/${section}/${c.id}`} heading={`All ${c.title} subjects`} />
+          {section === 'papers' && c.id === 'pharmacy' ? <Faq items={FAQ.pharmacyPapers} heading="Pharmacy question papers: common questions" /> : null}
         </div>
       </section>
     </>
