@@ -26,6 +26,12 @@ https://symphonious-salmiakki-ce6f09.netlify.app/*  https://www.ouallinone.com/:
 # Infosys now has 3 on-campus mocks; the old Mock Test 4 address goes to Mock Test 1.
 /placements/mock/infosys-mock-4   /placements/mock/infosys-mock-1/ 301
 /placements/mock/infosys-mock-4/  /placements/mock/infosys-mock-1/ 301
+# Two addresses Google found with no page (404 report, 11 Dec 2026): a spelling variant of a notes
+# subject (the real one is spelt "organisation"), and a cut-off placements address.
+/notes/engineering/computer-organization-and-microprocessor   /notes/engineering/computer-organisation-and-microprocessor/ 301
+/notes/engineering/computer-organization-and-microprocessor/  /notes/engineering/computer-organisation-and-microprocessor/ 301
+/placements/c    /placements/ 301
+/placements/c/   /placements/ 301
 # Addresses with no page of their own are drawn by the app in the browser (the PDF viewer, folders,
 # search and the admin page). Every real page is a file written by scripts/prerender.mjs.
 /view/*    /index.html   200
