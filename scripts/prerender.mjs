@@ -17,7 +17,7 @@ import { FAQ } from '../src/lib/faq.js';
 import { GUIDES, inline } from '../src/lib/guides.js';
 import { aboutSections, CONTACT_REASONS, matchingLabs, relatedSubjects, subjectSummary, TERMS_SECTIONS, THIN_SUBJECT_MAX } from '../src/lib/pageText.js';
 import { neutralLabels, unitSortKey } from '../src/lib/fileLabel.ts';
-import { ABOUT_NOTE, ABOUT_TIP, aboutPath } from '../src/lib/subjectAbout.js';
+import { ABOUT_NOTE, ABOUT_TIP, aboutPath, REPEATED_HEADING, repeatedIntro, repeatedNote } from '../src/lib/subjectAbout.js';
 import { parseName, sessionSortKey } from '../src/lib/subjects.ts';
 
 const SITE = 'https://www.ouallinone.com';
@@ -189,6 +189,10 @@ const rich = (t) => inline(t).map((x) => (typeof x === 'string' ? esc(x) : (guid
 const dur = (min) => (min % 60 ? `${min} minutes` : `${min / 60} hour${min === 60 ? '' : 's'}`);
 // What each subject covers, written per subject and per section (content/subjects/<section>-about.json, keyed course/slug).
 const ABOUT = Object.fromEntries(['papers', 'notes'].map((sec) => [sec, JSON.parse(readFileSync(join('content', 'subjects', `${sec}-about.json`), 'utf8'))]));
+// Questions that came back across a subject's papers (content/subjects/papers-repeated.json, keyed course/slug).
+const REPEATED = JSON.parse(readFileSync(join('content', 'subjects', 'papers-repeated.json'), 'utf8'));
+const repeatedHtml = (title, r) =>
+  r ? `<h2>${esc(REPEATED_HEADING)}</h2><p>${esc(repeatedIntro(title, r.checked))}</p><ol class="repeated">${r.items.map((x) => `<li>${esc(x.q)} <span class="muted">${esc(repeatedNote(x))}</span></li>`).join('')}</ol>` : '';
 const aboutHtml = (section, title, a) => {
   if (!a) return '';
   const t = ABOUT_TIP[section];
@@ -357,12 +361,13 @@ for (const section of ['papers', 'notes']) {
       ];
       const summary = subjectSummary({ section, title: g.title, courseLong: cl, sessions, codes, files: rows.length });
       const about = ABOUT[section][`${c.id}/${g.slug}`] ?? null;
+      const repeated = section === 'papers' ? (REPEATED[`${c.id}/${g.slug}`] ?? null) : null;
       // The React page fetches the same text, so visitors and search engines read the same words.
-      if (about) {
+      if (about || repeated) {
         for (const root of [DIST, 'public']) {
           const file = join(root, aboutPath(section, c.id, g.slug));
           mkdirSync(dirname(file), { recursive: true });
-          writeFileSync(file, JSON.stringify(about));
+          writeFileSync(file, JSON.stringify({ ...(about ?? {}), ...(repeated ? { repeated } : {}) }));
         }
       }
       write(path, {
@@ -375,7 +380,7 @@ for (const section of ['papers', 'notes']) {
             : `${g.title} notes PDF for Osmania University (OU) ${cl}, unit by unit. Read online or download free, no sign-up.`,
         h1: `${g.title} ${what}`,
         intro: `Osmania University ${cl}${codes.length ? ` · subject code ${codes.join(', ')}` : ''}${sessions.length ? ` · ${sessions.length} ${sessions.length === 1 ? 'exam' : 'exams'}` : ''}.`,
-        body: `${list(rows)}${aboutHtml(section, g.title, about)}${paras(summary)}${also.length ? `<h2>Also for ${esc(g.title)}</h2>${list(also)}` : ''}${related.length ? `<h2>More ${esc(c.title)} subjects</h2>${list(related.map((x) => [`/${section}/${c.id}/${x.slug}`, x.title]))}` : ''}<p><a href="/${section}/${c.id}">All ${esc(c.title)} ${section === 'papers' ? 'question papers' : 'notes'}, A to Z</a></p>`,
+        body: `${list(rows)}${repeatedHtml(g.title, repeated)}${aboutHtml(section, g.title, about)}${paras(summary)}${also.length ? `<h2>Also for ${esc(g.title)}</h2>${list(also)}` : ''}${related.length ? `<h2>More ${esc(c.title)} subjects</h2>${list(related.map((x) => [`/${section}/${c.id}/${x.slug}`, x.title]))}` : ''}<p><a href="/${section}/${c.id}">All ${esc(c.title)} ${section === 'papers' ? 'question papers' : 'notes'}, A to Z</a></p>`,
         priority: 0.7,
         jsonld: [
           crumbs([['Home', '/'], [S.title, `/${section}`], [c.title, `/${section}/${c.id}`], [g.title, path]]),

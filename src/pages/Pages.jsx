@@ -9,7 +9,7 @@ import { FAQ } from '../lib/faq';
 import { driveDownload, drivePreview, folderEmbed } from '../lib/files';
 import { loadCollection } from '../lib/firestore';
 import { aboutSections, CONTACT_REASONS, COURSE_LONG, relatedSubjects, subjectSummary, TERMS_SECTIONS } from '../lib/pageText';
-import { ABOUT_NOTE, ABOUT_TIP, loadSubjectAbout } from '../lib/subjectAbout';
+import { ABOUT_NOTE, ABOUT_TIP, loadSubjectAbout, REPEATED_HEADING, repeatedIntro, repeatedNote } from '../lib/subjectAbout';
 import { neutralLabels, unitSortKey } from '../lib/fileLabel';
 import { slugify, subjects as groupSubjects } from '../lib/seo';
 import { compareItems } from '../lib/sort';
@@ -158,7 +158,20 @@ export function SubjectPage({ section }) {
           )}
           {items?.length ? (
             <div className="page-text">
-              {about ? (
+              {about?.repeated ? (
+                <>
+                  <h2>{REPEATED_HEADING}</h2>
+                  <p>{repeatedIntro(title, about.repeated.checked)}</p>
+                  <ol className="repeated">
+                    {about.repeated.items.map((x) => (
+                      <li key={x.q}>
+                        {x.q} <span className="muted">{repeatedNote(x)}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              ) : null}
+              {about?.about ? (
                 <>
                   <h2>About {title}</h2>
                   <p>{about.about}</p>

@@ -1214,3 +1214,8 @@ a.asked-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift)
 .more-practice p { margin: 4px 0 10px; }
 .coding-more { margin: 0 0 14px; padding: 10px 14px; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
 .more-note { margin: 0 0 14px; font-size: 0.95rem; color: var(--muted, inherit); }
+
+/* Questions asked again and again (papers subject pages) */
+.repeated { padding-left: 1.3em; }
+.repeated li { margin-bottom: 0.7em; }
+.repeated .muted { display: block; font-size: 0.85em; margin-top: 2px; }

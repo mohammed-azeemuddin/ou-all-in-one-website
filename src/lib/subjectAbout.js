@@ -23,3 +23,13 @@ export function loadSubjectAbout(section, course, slug) {
     .then((r) => (r.ok && (r.headers.get('content-type') ?? '').includes('json') ? r.json() : null))
     .catch(() => null);
 }
+
+/**
+ * Repeated questions: built from the subject's own papers (content/subjects/papers-repeated.json,
+ * made by scripts/repeated-questions.py). Each entry: { q, times, sessions, short }. Shown on papers
+ * pages by both the pre-render script and the site, with the same words.
+ */
+export const REPEATED_HEADING = 'Questions asked again and again';
+export const repeatedIntro = (title, checked) =>
+  `These ${title} questions came up in two or more of the ${checked} papers we checked, most often first. The wording is from the newest paper that asked it.`;
+export const repeatedNote = (r) => `Asked ${r.times} times: ${r.sessions.join(', ')}${r.short ? ' · short answer' : ''}`;
