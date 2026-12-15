@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { collectionDocs, contentVersion, decodeDoc, readStats } from './lib/firestore.mjs';
 import { FAQ } from '../src/lib/faq.js';
 import { GUIDES, inline } from '../src/lib/guides.js';
-import { aboutSections, CONTACT_REASONS, matchingLabs, relatedSubjects, subjectSummary, TERMS_SECTIONS, THIN_SUBJECT_MAX } from '../src/lib/pageText.js';
+import { aboutSections, CONTACT_REASONS, matchingLabs, NOTES_SECTIONS, relatedSubjects, subjectSummary, TERMS_SECTIONS, THIN_SUBJECT_MAX, TOOLS_SECTIONS } from '../src/lib/pageText.js';
 import { neutralLabels, unitSortKey } from '../src/lib/fileLabel.ts';
 import { ABOUT_NOTE, ABOUT_TIP, aboutPath, REPEATED_HEADING, repeatedIntro, repeatedNote } from '../src/lib/subjectAbout.js';
 import { parseName, sessionSortKey } from '../src/lib/subjects.ts';
@@ -311,7 +311,8 @@ for (const section of ['papers', 'notes']) {
     h1: section === 'papers' ? 'OU previous question papers' : 'OU notes and references',
     intro: section === 'papers' ? 'Osmania University previous year question papers as PDF. Pick your course to browse by subject and year.' : 'Osmania University notes as PDF, printed and handwritten. Pick your course.',
     faq: FAQ[section],
-    body: list(COURSES.filter((c) => data[`${section}:${c.id}`].length).map((c) => [`/${section}/${c.id}`, `${c.title} ${S.what}`, c.long])), // same as the React page: courses with subjects only
+    body: list(COURSES.filter((c) => data[`${section}:${c.id}`].length).map((c) => [`/${section}/${c.id}`, `${c.title} ${S.what}`, c.long])) // same as the React page: courses with subjects only
+      + (section === 'notes' ? NOTES_SECTIONS.map(([h, ps]) => `<h2>${esc(h)}</h2>${paras(ps)}`).join('') + '<h2>Read more</h2>' + list([['/guides/how-to-use-previous-question-papers', 'How to use previous question papers'], ['/guides/lab-external-and-viva-preparation', 'Lab external and viva preparation']]) : ''),
     priority: 0.9,
     jsonld: [crumbs([['Home', '/'], [S.title, `/${section}`]])],
   });
@@ -423,7 +424,7 @@ write('/tools', {
   title: 'SGPA, CGPA and Attendance Calculator (OU) | OU All In One',
   description: 'Calculate your SGPA with OU CBCS grades, and how many classes you can skip at 75% attendance.',
   h1: 'SGPA and attendance calculators',
-  body: '<h2>SGPA calculator</h2><p>Enter the credits and the grade (O, A+, A, B+, B, C or F) for each subject. SGPA is the sum of credits × grade points, divided by the total credits. The grade points used are O = 10, A+ = 9, A = 8, B+ = 7, B = 6, C = 5 and F = 0.</p><h2>Attendance calculator</h2><p>Enter the classes held and the classes you attended. It shows your percentage, and how many classes you can still miss, or must attend in a row, to stay at 75%.</p>',
+  body: '<h2>SGPA calculator</h2><p>Enter the credits and the grade (O, A+, A, B+, B, C or F) for each subject. SGPA is the sum of credits × grade points, divided by the total credits. The grade points used are O = 10, A+ = 9, A = 8, B+ = 7, B = 6, C = 5 and F = 0.</p><h2>Attendance calculator</h2><p>Enter the classes held and the classes you attended. It shows your percentage, and how many classes you can still miss, or must attend in a row, to stay at 75%.</p>' + TOOLS_SECTIONS.map(([h, ps]) => `<h2>${esc(h)}</h2>${paras(ps)}`).join('') + '<h2>Read more</h2>' + list([['/guides/sgpa-and-cgpa-explained', 'SGPA and CGPA explained'], ['/guides/attendance-75-percent-how-many-classes', '75% attendance: how many classes can you miss?']]),
   priority: 0.5,
   jsonld: [crumbs([['Home', '/'], ['Tools', '/tools']])],
 });

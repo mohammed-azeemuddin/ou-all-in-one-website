@@ -8,7 +8,7 @@ import { CONTACT_EMAIL, COURSES, collectionFor, courseById, SECTIONS, TELEGRAM_U
 import { FAQ } from '../lib/faq';
 import { driveDownload, drivePreview, folderEmbed } from '../lib/files';
 import { loadCollection } from '../lib/firestore';
-import { aboutSections, CONTACT_REASONS, COURSE_LONG, relatedSubjects, subjectSummary, TERMS_SECTIONS } from '../lib/pageText';
+import { aboutSections, CONTACT_REASONS, COURSE_LONG, NOTES_SECTIONS, relatedSubjects, subjectSummary, TERMS_SECTIONS, TOOLS_SECTIONS } from '../lib/pageText';
 import { ABOUT_NOTE, ABOUT_TIP, loadSubjectAbout, REPEATED_HEADING, repeatedIntro, repeatedNote } from '../lib/subjectAbout';
 import { neutralLabels, unitSortKey } from '../lib/fileLabel';
 import { slugify, subjects as groupSubjects } from '../lib/seo';
@@ -51,6 +51,21 @@ export function Section({ section }) {
           ))}
         </div>
         <div className="wrap">
+          {section === 'notes' ? (
+            <div className="narrow page-text">
+              {NOTES_SECTIONS.map(([h, ps]) => (
+                <div key={h}>
+                  <h2>{h}</h2>
+                  {ps.map((p) => <p key={p}>{p}</p>)}
+                </div>
+              ))}
+              <h2>Read more</h2>
+              <ul>
+                <li><Link to="/guides/how-to-use-previous-question-papers">How to use previous question papers</Link></li>
+                <li><Link to="/guides/lab-external-and-viva-preparation">Lab external and viva preparation</Link></li>
+              </ul>
+            </div>
+          ) : null}
           <Faq items={FAQ[section]} heading={section === 'papers' ? 'OU question papers: common questions' : 'OU notes: common questions'} />
         </div>
       </section>
@@ -481,8 +496,17 @@ export function Tools() {
           </Reveal>
         </div>
         <div className="wrap narrow page-text">
-          <h2>How the calculators work</h2>
-          <p>SGPA is the sum of credits × grade points, divided by the total credits. Attendance is classes attended ÷ classes held. Both are explained with worked examples in <Link to="/guides/sgpa-and-cgpa-explained">SGPA and CGPA explained</Link> and <Link to="/guides/attendance-75-percent-how-many-classes">75% attendance: how many classes can you miss?</Link></p>
+          {TOOLS_SECTIONS.map(([h, ps]) => (
+            <div key={h}>
+              <h2>{h}</h2>
+              {ps.map((p) => <p key={p}>{p}</p>)}
+            </div>
+          ))}
+          <h2>Read more</h2>
+          <ul>
+            <li><Link to="/guides/sgpa-and-cgpa-explained">SGPA and CGPA explained</Link></li>
+            <li><Link to="/guides/attendance-75-percent-how-many-classes">75% attendance: how many classes can you miss?</Link></li>
+          </ul>
         </div>
       </section>
     </>

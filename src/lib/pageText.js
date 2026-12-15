@@ -100,6 +100,41 @@ export function aboutSections({ papers = 0, labs = 0 } = {}) {
 }
 
 /** The Terms and disclaimer page: [heading, [paragraphs]]. */
+/** Written text under the SGPA and attendance calculators (/tools): worked examples and the rules behind the numbers. */
+export const TOOLS_SECTIONS = [
+  ['How SGPA is worked out', [
+    'Each subject has credits and a grade. The grade is turned into grade points (O = 10, A+ = 9, A = 8, B+ = 7, B = 6, C = 5, F = 0). Multiply the credits by the grade points for every subject, add those up, and divide by the total credits of the semester.',
+    'Example: a 4-credit subject with A+ (9), a 3-credit subject with A (8), a 3-credit subject with B+ (7) and a 2-credit subject with O (10). That is 36 + 24 + 21 + 20 = 101 grade-point credits over 12 credits, so the SGPA is 101 ÷ 12 = 8.42.',
+    'Credits matter as much as grades: one weak grade in a 4-credit subject pulls the SGPA down more than the same grade in a 2-credit lab. Use the calculator before results to see what a grade in each subject would do.',
+  ]],
+  ['From SGPA to CGPA', [
+    'SGPA covers one semester. CGPA covers all the semesters so far and is worked out the same way: total of credits × grade points across every semester, divided by the total credits. It is not a simple average of the SGPAs unless every semester had the same credits. To check your CGPA, add all your subjects from every semester to the calculator.',
+    'How a CGPA converts to a percentage, and what counts as a first class, is set by the university and can change, so check the latest rule on the university website or with your college before quoting a figure.',
+  ]],
+  ['How the attendance numbers work', [
+    'Attendance is classes attended divided by classes held. The calculator uses the 75% line by default, because 75% attendance is the usual requirement to sit semester exams (a lower limit with condonation is possible, set by the university and your college). You can change the required percentage to match your own rule.',
+    'Example, skipping: you have attended 45 of 50 classes. Staying at 75% means 45 ÷ 0.75 = 60 classes held in all, so you can miss 10 more classes. Example, catching up: you have attended 40 of 60 (66.7%). If you attend the next 20 in a row, you will have 60 of 80, which is exactly 75%.',
+    'The numbers assume every future class counts the same. Check how your college counts labs, tutorials, medical leave and condoned days, because those can change the totals.',
+  ]],
+  ['Your numbers stay on your device', [
+    'Both calculators run in your browser. The grades, credits and class counts you type are not sent anywhere or saved.',
+  ]],
+];
+
+/** Written text for /notes: how to get the most out of the notes and where they come from. */
+export const NOTES_SECTIONS = [
+  ['How to use these notes', [
+    'Open your course, choose the subject, and read or download the PDFs. Some notes are printed or typed and some are handwritten, and they are shared by students and teachers, so the style and depth differ from file to file. Treat them as study material to read alongside your syllabus and class notes, not as the official syllabus.',
+    'A good routine is to read the syllabus unit first, read the notes for that unit, and then attempt the previous question papers for the same subject. Questions that come up again and again are the ones to learn thoroughly.',
+  ]],
+  ['Using notes with the other sections', [
+    'Notes are best paired with the previous question papers: after a unit, look at how past papers asked about it. For subjects with a practical, the lab manuals show the experiments, and the guide on lab external and viva preparation explains what examiners usually ask. If you are in the final year, the placement section has company-wise tests and practice.',
+  ]],
+  ['If a note is missing or wrong', [
+    'Coverage is uneven: the most notes are for B.E. (Engineering) subjects, with some for Pharmacy, BBA and Law. If your subject is missing, or a file is unreadable or out of date, tell us through the contact page. If you have good notes of your own, you can send them in and they are added for everyone.',
+  ]],
+];
+
 export const TERMS_SECTIONS = [
   ['Who runs this site', [
     'OU All In One (ouallinone.com) is run by an independent developer (TR Studios). It is a study aid for Osmania University students and is not run by, endorsed by or connected to Osmania University or any of its colleges.',
