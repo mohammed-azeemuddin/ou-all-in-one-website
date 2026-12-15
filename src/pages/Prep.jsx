@@ -13,6 +13,7 @@ import ItemList from '../components/ItemList';
 import { Empty, Faq, PageHero, Reveal, TelegramCard, useTitle } from '../components/ui';
 import { FAQ } from '../lib/faq';
 import { answer, companyStats, groupStats, mockStats, recordMock, resetAll, resetTopic, TARGET, topicDone, useProgress } from '../lib/progress';
+import { track } from '../lib/track';
 
 // The code editor (CodeMirror) is large, so it downloads only on pages where you write code.
 
@@ -1016,7 +1017,7 @@ export function PrepCodingPaper() {
             </div>
             <p>You get {dur(data.minutes)} for {data.problems.length === 2 ? 'both' : `all ${data.problems.length}`} problems and can switch between them freely. Write your code in the editor on each problem (C, C++, Java, Python or JavaScript), run it on the examples, and press Submit to check it against the hidden test cases, the way the real test marks you. Your score is the share of test cases your best submission passes.</p>
             <p className="muted small">The timer keeps running if you refresh or close the page, like the real test.</p>
-            <button type="button" className="btn" onClick={() => { save({ end: Date.now() + data.minutes * 60000, marks: {} }); window.scrollTo(0, 0); }}>Start the {dur(data.minutes).replace(/s$/, '').replace(' ', '-')} paper</button>
+            <button type="button" className="btn" onClick={() => { save({ end: Date.now() + data.minutes * 60000, marks: {} }); track('coding_paper_start', { paper_id: id, minutes: data.minutes }); window.scrollTo(0, 0); }}>Start the {dur(data.minutes).replace(/s$/, '').replace(' ', '-')} paper</button>
             <p className="muted small spaced-top">{data.kind === 'reported' ? `Problems are reported from memory by candidates and rewritten in our own words; they are not official ${company?.name ?? ''} questions.` : 'Practice problems written for this site in the style of the real test; not official questions.'}</p>
           </div>
         </section>
@@ -2011,6 +2012,7 @@ export function PrepMock() {
     setAsking(false);
     setLeft(data.minutes * 60);
     startedAt.current = Date.now();
+    track('mock_start', { mock_id: id, questions: flat.length, minutes: data.minutes });
     setPhase('test');
     window.scrollTo({ top: 0 });
   }
@@ -2313,7 +2315,7 @@ function RecallTask({ p, cfg, onBack }) {
   const [phase, setPhase] = useState('ready'); // ready → read → write → review
   const [text, setText] = useState('');
   const toWrite = useCallback(() => setPhase('write'), []);
-  const toReview = useCallback(() => setPhase('review'), []);
+  const toReview = useCallback(() => { track('written_submit', { kind: 'passage_recall' }); setPhase('review'); }, []);
   const readLeft = useCountdown(cfg.readSeconds, phase === 'read', toWrite);
   const writeLeft = useCountdown(cfg.writeSeconds, phase === 'write', toReview);
   const hits = phase === 'review' ? p.points.map((pt) => covered(pt, text)) : [];
@@ -2362,7 +2364,7 @@ function WriteTask({ t, kind, times, minWords: defaultWords, checklist, onBack }
   const [minWords, setMinWords] = useState(defaultWords);
   const [text, setText] = useState('');
   const [ticks, setTicks] = useState({});
-  const toReview = useCallback(() => setPhase('review'), []);
+  const toReview = useCallback(() => { track('written_submit', { kind: kind || 'writing' }); setPhase('review'); }, [kind]);
   const left = useCountdown(minutes * 60, phase === 'write', toReview);
   const words = wordCount(text);
   const what = kind === 'email' ? 'email' : 'essay';

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import CodeEditor from './CodeEditor';
 import { LANGUAGES, STARTERS, judgeReady, runTests, warmPython } from '../lib/judge';
+import { track } from '../lib/track';
 
 const LAST_LANG = 'oua-code-lang';
 const codeKey = (pid, lang) => `oua-code-${pid}-${lang}`;
@@ -125,6 +126,7 @@ export default function CodeRunner({ problem, onResult, expanded = false, onTogg
       });
       const merged = res.map((r, i) => ({ ...r, input: tests[i].in, shown: tests[i].shown }));
       setResults({ kind, list: merged });
+      track(kind === 'submit' ? 'code_submit' : 'code_run', { problem_id: problem.id, language: lang, passed: merged.filter((r) => r.verdict === 'pass').length, total: merged.length });
       if (kind === 'submit') onResult?.({ passed: merged.filter((r) => r.verdict === 'pass').length, total: merged.length });
     } catch (err) {
       setError(err.message || String(err));

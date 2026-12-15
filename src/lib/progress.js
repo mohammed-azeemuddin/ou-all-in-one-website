@@ -7,6 +7,7 @@
  * Progress shows answered out of all questions; a topic gets its tick once 60% are answered.
  */
 import { useSyncExternalStore } from 'react';
+import { track } from './track';
 
 const KEY = 'ou-prep-progress-v1';
 export const TARGET = 0.6;
@@ -49,6 +50,7 @@ export function useProgress() {
 }
 
 export function answer(topicKey, qid, pick) {
+  if (state.t[topicKey]?.[qid] === undefined) track('practice_answer', { topic: topicKey });
   const t = { ...state.t, [topicKey]: { ...(state.t[topicKey] ?? {}), [qid]: pick } };
   save({ ...state, t });
 }
@@ -58,6 +60,7 @@ export function resetTopic(topicKey) {
   save({ ...state, t });
 }
 export function recordMock(mockId, score, total, answeredIds = []) {
+  track('mock_finish', { mock_id: mockId, score, total, percent: total ? Math.round((score / total) * 100) : 0 });
   const m = { ...state.m, [mockId]: [...(state.m[mockId] ?? []), { s: score, n: total, a: answeredIds.length, at: Date.now() }] };
   const seen = { ...(state.q[mockId] ?? {}) };
   for (const id of answeredIds) seen[id] = 1;
