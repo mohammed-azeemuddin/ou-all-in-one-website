@@ -9,14 +9,38 @@ PART = re.compile(r'^\s*PART\s*[-–:]?\s*([ABC])\b', re.I)
 JUNK = re.compile(r'(OU\s*-\s*1701|Library|G\.?\s*Pulla Reddy|HYDERABAD|Code No|FACULTY OF|Examination|Subject\s*:|Time\s*:|Max\.?\s*Marks|Note\s*:|Answer (any|all)|carry equal|^\*+$|\(\s*\d+\s*[x×]\s*\d+\s*=\s*\d+\s*Marks?\s*\))', re.I)
 
 
+OCR_DIR = '.cache/ocr'
+
+
+def ocr_page(page):
+    """Scanned papers have no text: render the page and read it with tesseract."""
+    import subprocess, tempfile, os
+    with tempfile.TemporaryDirectory() as td:
+        img = os.path.join(td, 'p.png')
+        page.get_pixmap(dpi=220, colorspace=fitz.csGRAY).save(img)
+        r = subprocess.run(['tesseract', img, '-', '--psm', '4', '-l', 'eng'], capture_output=True, text=True)
+        return r.stdout
+
+
 def lines_of(path):
+    import os, hashlib
     doc = fitz.open(path)
-    return [l for p in doc for l in p.get_text().splitlines()]
+    text = [p.get_text() for p in doc]
+    if sum(len(t.split()) for t in text) >= 40 * len(doc):
+        return [l for t in text for l in t.splitlines()], False
+    os.makedirs(OCR_DIR, exist_ok=True)  # a scan: read it once, keep the text
+    cache = os.path.join(OCR_DIR, os.path.basename(path) + '.txt')
+    if os.path.exists(cache):
+        return open(cache).read().splitlines(), True
+    out = '\n'.join(ocr_page(p) for p in doc)
+    open(cache, 'w').write(out)
+    return out.splitlines(), True
 
 
 def parts_of(path):
-    """[(kind, text)] kind = 'short' (Part A, 2 marks) or 'long'."""
+    """([(kind, text)], is_scan): kind = 'short' (Part A, 2 marks) or 'long'."""
     out, cur, part, started = [], None, None, False
+    lines, scan = lines_of(path)
     nums_seen = set()
 
     def flush():
@@ -29,7 +53,7 @@ def parts_of(path):
                     out.append((cur[0], piece))
         cur = None
 
-    for raw in lines_of(path):
+    for raw in lines:
         l = raw.strip()
         if not l:
             continue
@@ -57,6 +81,43 @@ def parts_of(path):
             continue
         if cur is not None:
             cur = (cur[0], cur[1] + ' ' + l)
+    flush()
+    if len(out) < 6:  # numbers unreadable (scans): find questions by their opening word instead
+        out = parts_by_verb(lines)
+    return out, scan
+
+
+STARTERS = r'(?:explain|define|derive|discuss|describe|state|write|what|how|why|which|differentiate|distinguish|compare|obtain|mention|prove|find|solve|show|calculate|determine|evaluate|verify|give|list|enlist|comment|classify|illustrate|elaborate|outline|enumerate|justify|analy[sz]e|design|construct|draw|sketch|apply|identify|name|define|briefly|with|using|let|if|a|an|the)'
+START = re.compile(r'^\W{0,8}(?:[\w\d]{1,2}[\W_]{1,4})?(?:\W*)(' + STARTERS + r')\b', re.I)
+NOISE = re.compile(r'https?:|www\.|\.com|osmania|Code No|FACULTY|Examination|Max\.? ?Marks|Time:|^Note|Answer|compulsory|Subject:|^\W*\**\W*$', re.I)
+SOFT = {'with', 'using', 'let', 'if', 'a', 'an', 'the'}
+
+
+def parts_by_verb(lines):
+    out, cur = [], None
+    started = False
+
+    def flush():
+        nonlocal cur
+        if cur:
+            t = clean(cur)
+            if len(t.split()) >= 3 and re.search(r'[a-z]', t):
+                out.append(('long', t))
+        cur = None
+
+    for raw in lines:
+        l = raw.strip()
+        if not l or NOISE.search(l):
+            if NOISE.search(l) and cur and not re.search(r'\d', l):
+                flush()
+            continue
+        m = START.match(l)
+        # a soft starter (a, the, with...) only opens a question at the very start of a line, after a number or letter
+        if m and (m.group(1).lower() not in SOFT or re.match(r'^\W{0,4}(?:[\w\d]{1,2}[\W_]{1,3})?' + m.group(1), l, re.I)):
+            flush(); started = True
+            cur = l[m.start(1):]
+        elif started and cur is not None:
+            cur += ' ' + l
     flush()
     return out
 
@@ -88,14 +149,60 @@ def toks(t):
     return [x for x in w if x not in STOP and len(x) > 1]
 
 
+def scan_tidy(t):
+    """Scans leave stray marks at the end of a line ("ont", "vv", "2 1", "\\ ree"): cut tokens that are not words."""
+    toks = t.split()
+    while toks:
+        w = re.sub(r'[^A-Za-z0-9]', '', toks[-1])
+        if len(w) <= 2 and not toks[-1].endswith(('?', '.')) or (len(w) == 3 and w.lower() not in DICT and VOCAB[w.lower()] < 2):
+            toks.pop()
+        else:
+            break
+    return re.sub(r'[\s,;:\-_]+$', '', ' '.join(toks))
+
+
+_parts = {}
+VOCAB = collections.Counter()  # how often each word appears in every paper of every subject
+
+
+def parts_cached(path):
+    if path not in _parts:
+        try:
+            _parts[path] = parts_of(path)
+        except Exception as e:
+            print('fail', path, e, file=sys.stderr)
+            _parts[path] = ([], False)
+    return _parts[path]
+
+
+def _dictionary():
+    import os
+    words = set()
+    for f in ('/usr/share/dict/words', '/usr/share/dict/propernames'):
+        if os.path.exists(f):
+            words |= {w.strip().lower() for w in open(f, errors='ignore')}
+    return words
+
+
+DICT = _dictionary()
+
+
+def words_ok(t):
+    """Scans read with typos ("Explaifnthe actors"). A real word is in the English word list or turns up in
+    at least two papers (technical terms: Meissner, qubit); a typo is neither."""
+    return all(w in DICT or w.rstrip('s') in DICT or VOCAB[w] >= 2 for w in re.findall(r'[a-z]{3,}', t.lower()))
+
+
 def group(subject):
     items = []
     for p in subject['papers']:
-        try:
-            for kind, text in parts_of(p['file']):
-                items.append({'text': text, 'kind': kind, 'session': p['session'], 'sort': p['sort']})
-        except Exception as e:
-            print('fail', p['file'], e, file=sys.stderr)
+        parts, scan = parts_cached(p['file'])
+        for kind, text in parts:
+            if scan:
+                text = scan_tidy(text)
+                if len(text.split()) < 3 or re.match(r'(answer|note|time|max)\b', text, re.I) or sum(c.isalpha() for c in text) < 0.75 * len(text.replace(' ', '')):
+                    continue
+            items.append({'text': text, 'kind': kind, 'session': p['session'], 'sort': p['sort'], 'scan': scan})
     df = collections.Counter()
     for it in items:
         it['t'] = set(toks(it['text']))
@@ -134,7 +241,10 @@ def group(subject):
         def good(o):  # a complete question: not cut off, no stray numbers, not just a topic name
             t = o['text']
             return (not re.search(r'\b(of|and|the|in|on|for|with|to|a|an)$', t, re.I), not re.search(r'\d+\s*\+\s*\d+', t), len(t.split()) >= 4)
-        rep = max(c, key=lambda o: (good(o), o['sort'], -abs(len(o['text']) - 90)))  # newest complete wording
+        shown = [o for o in c if good(o)[0] and words_ok(o['text'])]
+        if not shown:
+            continue  # only misread wordings: counted, not shown
+        rep = max(shown, key=lambda o: (not o['scan'], good(o), o['sort'], -abs(len(o['text']) - 90)))  # newest clean wording, text over scan
         res.append({'q': rep['text'], 'kind': collections.Counter(o['kind'] for o in c).most_common(1)[0][0],
                     'times': len(sessions), 'sessions': sessions, 'variants': [o['text'] for o in c]})
     res.sort(key=lambda r: (-r['times'], r['kind'] != 'long'))
@@ -145,6 +255,10 @@ if __name__ == '__main__':
     m = json.load(open(sys.argv[1]))
     keys = sys.argv[3:] or [k for k, v in m.items() if len(v['papers']) >= 3]
     out = {}
+    for k in m:  # vocabulary from every paper, so a word seen across many papers counts as real
+        for p in m[k]['papers']:
+            for _, text in parts_cached(p['file'])[0]:
+                VOCAB.update(re.findall(r'[a-z]{3,}', text.lower()))
     for k in keys:
         res, np, ni = group(m[k])
         out[k] = {'title': m[k]['title'], 'papers': np, 'parts': ni, 'repeated': res}

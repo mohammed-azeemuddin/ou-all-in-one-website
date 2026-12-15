@@ -6,6 +6,8 @@ const slugify = (t) => t.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]
 const B = process.argv[2] || join(process.env.HOME, 'Desktop/ou-all-in-one/backups');
 const local = new Map();
 for (const d of readdirSync(B)) if (d.endsWith('-pdfs')) for (const f of readdirSync(join(B, d))) local.set(f, join(B, d, f));
+// Papers downloaded by scripts/repeated/download.mjs
+if (existsSync('.cache/drive-pdfs')) for (const f of readdirSync('.cache/drive-pdfs')) local.set(f, join(process.cwd(), '.cache/drive-pdfs', f));
 const out = {};
 let miss = 0;
 for (const course of ['pharmacy', 'engineering', 'bba', 'law']) {
