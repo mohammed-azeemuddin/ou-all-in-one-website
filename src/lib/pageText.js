@@ -76,7 +76,13 @@ export function aboutSections({ papers = 0, labs = 0 } = {}) {
   return [
     ['What OU All In One is', [
       'OU All In One is a free study website and mobile app for students of Osmania University (OU), Hyderabad, and its affiliated colleges. It puts previous question papers, notes, lab manuals and placement preparation in one place, so you do not have to hunt through WhatsApp groups and old drives the week before an exam.',
-      'It began in 2020 as an Android app, built as an independent student project, and is still run by the same developer under the name TR Studios. Today it is this website plus an Android app and an iPhone app.',
+      'It began in 2020 as this website, with an Android app the same year, built as an independent student project. It is still run by the same developer under the name TR Studios. Today it is this website plus an Android app and an iPhone app.',
+    ]],
+    ['Why I built it', [
+      'Every semester, finding previous papers and good notes was a struggle, and placement guidance was hard to come by. In my fourth year I started putting it all in one place.',
+      'That was 2020, the lockdown year when everyone was studying from home. The first Android app went live on Google Play the same year, and I wrote it by hand in Java, line by line. No AI involved, lol. By May 2022 it had passed 10,000 downloads.',
+      'Then it went quiet. In May 2024 the app was taken down from Google Play over a missing Data safety form, and keeping it updated alongside work was harder than building it. I could not give it the time it needed, and it had never reached iPhone.',
+      'In 2026 I rebuilt it from scratch for Android and iPhone: faster, easier to use, and with no tracking. This time I wanted to do it right. Thank you to every student who used it, shared a paper or sent a message. If you have something that could help others, send it my way.',
     ]],
     ['What you will find here', [
       `Previous question papers${papers ? ` (${papers} so far)` : ''} for B.E. (Engineering), B.Pharmacy, BBA and Law, arranged by subject and exam, newest first. They are scans of papers given in OU exams, shared by students.`,
