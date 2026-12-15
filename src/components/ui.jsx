@@ -53,6 +53,7 @@ const NAV = [
   ['/notes', 'Notes'],
   ['/labs', 'Labs'],
   ['/placements', 'Placements'],
+  ['/guides', 'Guides'],
   ['/tools', 'Tools'],
 ];
 

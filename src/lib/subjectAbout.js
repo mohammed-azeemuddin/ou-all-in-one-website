@@ -6,7 +6,7 @@
  */
 
 /** Shown under the text: it is a general overview, not OU's official syllabus. */
-export const ABOUT_NOTE = 'This is a general overview of the subject, not the official Osmania University syllabus. Check your syllabus copy for the exact units.';
+export const ABOUT_NOTE = 'An overview, not the official OU syllabus.';
 
 /** The last heading on each kind of page, and which field of the entry goes under it. */
 export const ABOUT_TIP = {

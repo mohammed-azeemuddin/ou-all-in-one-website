@@ -7,7 +7,9 @@
  *
  *   node --experimental-strip-types scripts/prerender.mjs
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { collectionDocs, contentVersion, decodeDoc, readStats } from './lib/firestore.mjs';
@@ -61,7 +63,8 @@ async function collection(name) {
     const f = d.fields ?? {};
     const name = f.name?.stringValue?.trim() ?? '';
     const url = f.url?.stringValue?.trim() ?? '';
-    if (name && url && /^https?:\/\//i.test(url.trim()) && !JUNK.test(url)) out.push({ id: d.name.split('/').pop(), name, url });
+    const updated = (f.updatedAt?.timestampValue ?? '').slice(0, 10);
+    if (name && url && /^https?:\/\//i.test(url.trim()) && !JUNK.test(url)) out.push({ id: d.name.split('/').pop(), name, url, updated });
   }
   return out;
 }
@@ -99,7 +102,7 @@ const written = new Set(); // every path written, to check links inside guides
 let skipped = 0; // pages written with noindex, left out of the sitemap
 
 const NAV = `<header class="site-header"><div class="wrap header-row"><a href="/" class="brand">OU All In One</a>
-<nav class="nav" aria-label="Main"><a class="nav-link" href="/papers">Papers</a><a class="nav-link" href="/notes">Notes</a><a class="nav-link" href="/labs">Labs</a><a class="nav-link" href="/placements">Placements</a><a class="nav-link" href="/tools">Tools</a></nav></div></header>`;
+<nav class="nav" aria-label="Main"><a class="nav-link" href="/papers">Papers</a><a class="nav-link" href="/notes">Notes</a><a class="nav-link" href="/labs">Labs</a><a class="nav-link" href="/placements">Placements</a><a class="nav-link" href="/guides">Guides</a><a class="nav-link" href="/tools">Tools</a></nav></div></header>`;
 const FOOT = `<footer class="site-footer"><div class="wrap"><p>OU All In One: free papers, notes, lab manuals and placement prep for Osmania University students. <a href="/guides">Guides</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy.html">Privacy policy</a> · <a href="/terms">Terms and disclaimer</a> · <a href="${TELEGRAM}">Job updates on Telegram</a> · <a href="${INSTAGRAM}">Instagram</a></p>
 <p class="footer-note">OU All In One is an independent student project and is not affiliated with, endorsed by or connected to Osmania University.</p></div></footer>`;
 
@@ -111,11 +114,37 @@ function crumbs(list) {
 }
 
 /**
+ * The sitemap's <lastmod> for each page is the day its content last changed, not the build day
+ * (every page dated the same day reads as mass-generated). content/page-dates.json keeps a hash of
+ * each page's words with the date they last changed; a local build updates it and it is committed,
+ * so a Netlify build only moves the date of pages whose content differs (for example a subject that
+ * got a new paper in Firestore since). `updated` (newest upload, a guide's date) is used when later.
+ * A page seen for the first time takes `updated` or the date of the last commit to the site's content.
+ */
+const COMPANY_SUBPAGES_INDEXED = false;
+const DATES_FILE = join('content', 'page-dates.json');
+const oldDates = existsSync(DATES_FILE) ? JSON.parse(readFileSync(DATES_FILE, 'utf8')) : {};
+const newDates = {};
+let gitDate = today;
+try {
+  gitDate = execFileSync('git', ['log', '-1', '--format=%cs', '--', 'content', 'src', 'scripts'], { encoding: 'utf8' }).trim() || today;
+} catch {}
+function pageDate(path, content, updated) {
+  const hash = createHash('sha1').update(JSON.stringify(content)).digest('hex').slice(0, 16);
+  const old = oldDates[path];
+  const changed = old && old[0] === hash ? old[1] : old ? today : updated || gitDate;
+  const date = updated && updated > changed ? updated : changed;
+  newDates[path] = [hash, date];
+  return date;
+}
+
+/**
  * `index: false` keeps a page out of Google and out of the sitemap (pages that are only a link or a
  * start button). `file` writes to that file instead of <path>/index.html (used for 404.html).
  */
-function write(path, { title, description, h1, intro, body, jsonld = [], priority = 0.6, faq, index = true, file: outFile }) {
+function write(path, { title, description, h1, intro, body, jsonld = [], priority = 0.6, faq, index = true, file: outFile, updated }) {
   const url = abs(path);
+  const lastmod = pageDate(path, { title, description, h1, intro, body, jsonld, faq }, updated);
   if (faq?.length) {
     // The same questions are shown by the site's <Faq> component, so the structured data matches the page.
     body += `<h2>Frequently asked questions</h2><dl>${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>`;
@@ -149,7 +178,7 @@ function write(path, { title, description, h1, intro, body, jsonld = [], priorit
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
   written.add(path);
-  if (index) urls.push({ loc: url, priority });
+  if (index) urls.push({ loc: url, priority, lastmod });
   else skipped++;
 }
 
@@ -215,6 +244,9 @@ let latest = [];
 }
 
 // ---------- pages ----------
+/** How many files a subject page lists: each paper, or each PDF in a notes folder (a folder with none counts as one link). */
+const fileCount = (section, g) =>
+  section === 'papers' ? g.items.length : g.items.reduce((n, it) => n + Math.max(1, (folders[it.url.match(DRIVE_FOLDER)?.[1]] ?? []).filter((e) => e.kind === 'pdf').length), 0);
 /** Pharmacy lists three programmes; subject slugs start "pharm-d-" / "m-pharm-" (see the app's programFor). */
 const programOfSlug = (slug) => (slug.startsWith('pharm-d-') ? 'Pharm.D' : slug.startsWith('m-pharm-') ? 'M.Pharm' : 'B.Pharm');
 const PROGRAM_LONG = { 'B.Pharm': 'B.Pharmacy', 'Pharm.D': 'Pharm.D', 'M.Pharm': 'M.Pharmacy' };
@@ -278,7 +310,8 @@ for (const section of ['papers', 'notes']) {
       description: `Osmania University (OU) ${c.long} ${section === 'papers' ? 'previous year question papers' : 'notes'}, subject-wise: ${groups.length} subjects${groups.length ? `, including ${groups.slice(0, 4).map((g) => g.title).join(', ')}` : ''}. Read online or download the PDF free, no sign-up.`,
       h1: `OU ${c.id === 'other' ? 'other streams' : c.title} ${S.what}`,
       intro: `Osmania University ${c.long}. ${groups.length} subjects, A to Z.`,
-      index: groups.length > 0, // a course with no subjects yet is an empty page: keep it out of Google
+      // A course with fewer than 3 indexed subjects is only a short list of mostly hidden pages: keep it out of Google.
+      index: groups.filter((g) => fileCount(section, g) > THIN_SUBJECT_MAX).length >= 3,
       faq: section === 'papers' && c.id === 'pharmacy' ? FAQ.pharmacyPapers : undefined,
       body: !groups.length
         ? '<p>New material is added regularly.</p>'
@@ -333,7 +366,8 @@ for (const section of ['papers', 'notes']) {
         }
       }
       write(path, {
-        index: Boolean(about) || rows.length > THIN_SUBJECT_MAX, // subject pages with their own text are not thin, even with one file
+        index: rows.length > THIN_SUBJECT_MAX, // one or two files is a thin page, written overview or not
+        updated: g.items.map((i) => i.updated).filter(Boolean).sort().pop(),
         title: `${g.title} ${what === 'notes' ? 'Notes PDF' : `Previous Question Papers${yearSpan(sessions) ? ` ${yearSpan(sessions)}` : ''}`} | OU ${c.title}${codes.length ? ` (${codes[0]})` : ''}`,
         description:
           section === 'papers'
@@ -423,6 +457,7 @@ for (const g of GUIDES) {
     description: g.description,
     h1: g.title,
     intro: g.intro,
+    updated: g.updated,
     body: `<p class="muted">By OU All In One · Updated ${g.updated}</p>${g.sections.map(([h, blocks]) => `<h2>${esc(h)}</h2>${blocks.map(block).join('')}`).join('')}<h2>More guides</h2>${list(GUIDES.filter((x) => x.id !== g.id).map((x) => [`/guides/${x.id}`, x.title]))}`,
     priority: 0.8,
     jsonld: [
@@ -520,11 +555,16 @@ write('/404', {
       body: `${c.asked ? `<p><a href="/placements/asked/${c.id}">${esc(c.name)} previous year questions with solutions (${c.asked})</a></p>` : ''}${c.roles ? `<h2>${esc(c.name)} jobs, tests and salaries</h2><table class="pattern"><thead><tr><th>Job</th><th>Reported pay (CTC)</th><th>Test</th></tr></thead><tbody>${c.roles.map((r) => `<tr><td>${esc(r.role)}</td><td>${esc(r.pay)}${r.payNote ? ` (${esc(r.payNote)})` : ''}</td><td>${esc(r.test)} ${esc(r.after)}</td></tr>`).join('')}</tbody></table>${c.rolesNote ? `<p>${esc(c.rolesNote)}</p>` : ''}` : ''}<h2>Test pattern</h2><table class="pattern"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>${c.extra ? `<p>${esc(c.extra)}</p>` : ''}${c.written ? `<p><a href="/placements/written">${esc(c.written)} practice</a> (the written part of the test, timed, with sample answers)</p>` : ''}${round}${c.focus ? `<h2>Topics to focus on</h2>${list(c.focus.map(([to, label]) => [to.startsWith('/') ? to : `/placements/${to}`, label]))}` : ''}<h2>Tips</h2><ul>${c.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><h2>Mock tests</h2>${c.mockGroups ? c.mockGroups.map((g) => `<h3>${esc(g.title)}</h3><p>${esc(g.note)}</p>${g.pattern ? `<table class="pattern"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${g.pattern.map((p) => `<tr><td>${esc(p.title)}</td><td>${p.questions}</td><td>${p.minutes} min</td></tr>`).join('')}</tbody></table>` : ''}${g.extra ? `<p>${esc(g.extra)}</p>` : ''}${g.tips ? `<ul>${g.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}${g.focus ? list(g.focus.map(([to, label]) => [to.startsWith('/') ? to : `/placements/${to}`, label])) : ''}${g.mocks ? mockList(g.mocks) : ''}${g.papers ? list(g.papers.map((id) => idx.codingPapers.find((x) => x.id === id)).filter(Boolean).map((x) => [`/placements/coding/papers/${x.id}`, x.title, `${x.levels.length} problems · ${dur(x.minutes)}`])) : ''}`).join('') : mockList(c.mocks)}<h2>Previously asked coding questions</h2>${coding}<p><a href="/placements/coding">All coding practice</a></p>`,
       jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Companies', '/placements/companies'], [c.name, `/placements/companies/${c.id}`]])],
     });
+    // Company sub-pages (practice hubs, practice sections, coding lists, mock lists, Infosys test pages)
+    // are short lists of links to the topic, coding and mock pages, repeating the company page. They stay
+    // for students but are kept out of Google and the sitemap, so the indexed site is not padded with
+    // thin pages (AdSense "low value content"). The company page itself and the pages it links to stay indexed.
     // The company's practice page: its test's sections, each topic with its practice page and timed test.
     if (c.outline) {
       const topics = new Set(c.outline.flatMap((s) => s.topics.map((t) => t.id))).size;
       // A multi-test company has no combined practice page (the site sends it to the company page): each test has its own below.
       if (!c.tests) write(`/placements/companies/${c.id}/practice`, {
+        index: COMPANY_SUBPAGES_INDEXED,
         title: `${c.name} Practice Questions by Topic ${YEAR}: ${c.outline.map((s) => s.title.split(':')[0]).join(', ')} | OU All In One`,
         description: `${c.name} practice, section by section: ${topics} topics with worked answers and a timed test for each${c.asked ? `, plus ${c.asked} previously asked questions` : ''}${c.coding.length ? ` and ${c.coding.length} coding problems` : ''}.`,
         h1: `${c.name} practice`,
@@ -547,6 +587,7 @@ write('/404', {
           const items = t.outline.map((s) => [`${base}/${practiceSlug(s.title)}`, s.title, `${s.topics.length} topics${s.asked ? `, ${s.asked} previously asked` : ''}`]);
           if (t.coding.length) items.push([`${base}/coding`, 'Coding', `${t.coding.length} problems`]);
           write(base, {
+            index: COMPANY_SUBPAGES_INDEXED,
             title: `${name} Practice Questions ${YEAR}: Section by Section | OU All In One`,
             description: `${name} practice: ${t.outline.map((s) => s.title).join(', ')}${t.coding.length ? `${t.outline.length ? ' and ' : ''}${t.coding.length} coding problems` : ''}, with worked answers.`,
             h1: `${name} practice`,
@@ -559,6 +600,7 @@ write('/404', {
         const home = c.tests ? (t.outline.length ? base : `/placements/companies/${c.id}`) : `/placements/companies/${c.id}/practice`;
         for (const s of t.outline) {
           write(`${base}/${practiceSlug(s.title)}`, {
+            index: COMPANY_SUBPAGES_INDEXED,
             title: `${name} ${s.title} Practice Questions ${YEAR} | OU All In One`,
             description: `${name} ${s.title}: ${s.topics.map((x) => x.title).join(', ')}. Practice questions with worked answers and a timed test per topic${s.asked ? `, plus ${s.asked} previously asked questions` : ''}.`,
             h1: `${name}: ${s.title}`,
@@ -570,6 +612,7 @@ write('/404', {
         }
         if (t.coding.length) {
           write(`${base}/coding`, {
+            index: COMPANY_SUBPAGES_INDEXED,
             title: `${name}${/coding$/i.test(name) ? '' : ' Coding'} Questions ${YEAR}: Previously Asked Problems | OU All In One`,
             description: `${t.coding.length} ${name} coding problems candidates reported, with examples, hints and an online editor.`,
             h1: `${name}${/coding$/i.test(name) ? '' : ' coding'} problems`,
@@ -584,6 +627,7 @@ write('/404', {
     // The company's full mock tests on their own page (a multi-test company lists its tests instead).
     if (!c.tests) {
       write(`/placements/companies/${c.id}/mocks`, {
+        index: COMPANY_SUBPAGES_INDEXED,
         title: `${c.name} Mock Tests ${YEAR}: Free Timed Tests in the Real Pattern | OU All In One`,
         description: `${c.mocks.length} free timed ${c.name} mock tests: ${c.mocks[0].questions} questions in ${c.mocks[0].minutes} minutes, in the reported pattern, with your score and answers at the end.`,
         h1: `${c.name} mock tests`,
@@ -600,6 +644,7 @@ write('/404', {
       const papers = t.id === 'sp-dse' ? (idx.codingPapers ?? []).filter((x) => x.company === c.id && x.kind === 'mock' && !x.unlisted) : [];
       const mocks = g?.mocks?.length ? mockList(g.mocks) : list(papers.map((x) => [`/placements/coding/papers/${x.id}`, x.title, `${x.levels.length} problems · ${dur(x.minutes)}`]));
       write(`/placements/companies/${c.id}/${t.id}`, {
+        index: COMPANY_SUBPAGES_INDEXED,
         title: `${c.name} ${name} ${YEAR}: Pattern and Mock Tests | OU All In One`,
         description: `${c.name} ${name}: ${t.who} Pattern, tips and timed mock tests.`,
         h1: name,
@@ -797,8 +842,10 @@ for (const f of pages) {
 // ---------- sitemap and robots ----------
 writeFileSync(
   join(DIST, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${esc(u.loc)}</loc><lastmod>${today}</lastmod><priority>${u.priority.toFixed(1)}</priority></url>`).join('\n')}\n</urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${esc(u.loc)}</loc><lastmod>${u.lastmod}</lastmod><priority>${u.priority.toFixed(1)}</priority></url>`).join('\n')}\n</urlset>\n`,
 );
+// Only pages written in this build are kept, so removed pages drop out of the file.
+writeFileSync(DATES_FILE, `${JSON.stringify(Object.fromEntries(Object.entries(newDates).sort(([a], [b]) => a.localeCompare(b))), null, 0).replace(/\],"/g, '],\n"')}\n`);
 writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /view/\nDisallow: /folder/\nDisallow: /search\nDisallow: /admin\n\nSitemap: ${SITE}/sitemap.xml\n`);
 const rs = readStats();
 // llms.txt: a plain-text map of the site for AI assistants and answer engines (a convention, not a Google ranking signal).

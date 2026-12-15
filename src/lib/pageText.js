@@ -13,33 +13,25 @@ const joinList = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join
 /** Course names as written in page text (same as scripts/prerender.mjs). */
 export const COURSE_LONG = { engineering: 'B.E. (Engineering)', pharmacy: 'B.Pharmacy', bba: 'BBA', law: 'Law (LL.B / BA LLB)', other: 'other courses' };
 
-/** Subject pages with one file or none are kept out of Google (they are a single link). Set to 0 to index every subject page. */
-export const THIN_SUBJECT_MAX = 1;
+/**
+ * Subject pages with this many files or fewer are kept out of Google and the sitemap (noindex, follow),
+ * even when they have a written overview: AdSense rejected the site for "low value content", and
+ * hundreds of near-identical pages that are one or two PDF links were the main reason. They still
+ * work for students. Set to 0 to index every subject page.
+ */
+export const THIN_SUBJECT_MAX = 2;
 
 /**
- * Paragraphs for a subject page.
+ * Paragraphs for a subject page: only facts that differ from subject to subject (how many papers,
+ * which years). General advice and explanations that would be the same on every page are left out:
+ * AdSense asks for no long text repeated across pages ("low value content"), and the guides cover them.
  * @param {{section:'papers'|'notes', title:string, courseLong:string, sessions?:string[], codes?:string[], files:number}} s
  */
-export function subjectSummary({ section, title, courseLong, sessions = [], codes = [], files }) {
-  const out = [];
-  if (section === 'papers') {
-    const years = [...new Set(sessions.map(yearOf).filter(Boolean))].sort((a, b) => a - b);
-    if (files > 1) {
-      out.push(
-        `${files} previous question papers for ${title}, a subject in Osmania University ${courseLong}${sessions.length ? `, from these exams: ${joinList(sessions)}` : ''}. The newest paper is listed first.`,
-      );
-      if (years.length > 1) out.push(`These papers cover ${years.length} exam years, ${years[0]} to ${years[years.length - 1]}. Solve the newest one with a timer first, then compare it with the older ones: a question that comes back across years is worth preparing well.`);
-    } else if (files === 1) {
-      out.push(`One previous question paper for ${title}, a subject in Osmania University ${courseLong}${sessions.length ? `, from the ${sessions[0]} exam` : ''}. More are added as students share them.`);
-    }
-    if (codes.length > 1) out.push(`OU prints a paper code on every question paper. The papers here carry the codes ${joinList(codes)}. The code changes from one exam to the next, so match the subject name as well as the code.`);
-    else if (codes.length === 1) out.push(`OU prints a paper code on every question paper. This subject's paper carries the code ${codes[0]}. The code changes from one exam to the next, so match the subject name as well as the code.`);
-  } else if (files > 1) {
-    out.push(`${files} notes files for ${title}, a subject in Osmania University ${courseLong}. Each file opens as a PDF that you can read online or download.`);
-  } else if (files === 1) {
-    out.push(`Notes for ${title}, a subject in Osmania University ${courseLong}, as a PDF that you can read online or download.`);
-  }
-  return out;
+export function subjectSummary({ section, sessions = [], files }) {
+  if (section !== 'papers' || files < 2) return [];
+  const years = [...new Set(sessions.map(yearOf).filter(Boolean))].sort((a, b) => a - b);
+  const span = years.length > 1 ? ` from ${years.length} exam years, ${years[0]} to ${years[years.length - 1]}` : years.length ? ` from ${years[0]}` : '';
+  return [`${files} papers${span}, newest first.`];
 }
 
 const STOP = new Set(['and', 'of', 'the', 'for', 'in', 'to', 'with', 'lab', 'engineering', 'introduction', 'basic', 'basics', 'advanced', 'principles', 'elements', 'i', 'ii', 'iii', 'iv', 'sem', 'semester']);
