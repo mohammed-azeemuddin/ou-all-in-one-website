@@ -215,7 +215,7 @@ def group(subject):
         if not inter:
             return 0
         wa = sum(idf[w] for w in a); wb = sum(idf[w] for w in b); wi = sum(idf[w] for w in inter)
-        return wi / min(wa, wb) * (wi / max(wa, wb)) ** 0.5
+        return wi / (wa + wb - wi)  # weighted Jaccard: both questions must be mostly the same words (a short phrase inside a longer question is not a match)
 
     clusters = []
     for it in sorted(items, key=lambda x: -x['sort']):
@@ -223,10 +223,12 @@ def group(subject):
             continue
         best, bs = None, 0
         for c in clusters:
-            s = max(sim(it['t'], o['t']) for o in c)
-            if s > bs:
-                best, bs = c, s
-        if best is not None and bs >= 0.55:
+            sims = [sim(it['t'], o['t']) for o in c]
+            # the same question, not just a similar one: close to the group's first member AND to the group on average
+            # (comparing with any one member lets a group drift: "bones of the skeleton" ended up with "parasympathetic system")
+            if sims[0] >= 0.5 and sum(sims) / len(sims) >= 0.45 and sims[0] > bs:
+                best, bs = c, sims[0]
+        if best is not None:
             best.append(it)
         else:
             clusters.append([it])

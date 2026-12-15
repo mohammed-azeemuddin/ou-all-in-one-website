@@ -314,8 +314,8 @@ for (const section of ['papers', 'notes']) {
       description: `Osmania University (OU) ${c.long} ${section === 'papers' ? 'previous year question papers' : 'notes'}, subject-wise: ${groups.length} subjects${groups.length ? `, including ${groups.slice(0, 4).map((g) => g.title).join(', ')}` : ''}. Read online or download the PDF free, no sign-up.`,
       h1: `OU ${c.id === 'other' ? 'other streams' : c.title} ${S.what}`,
       intro: `Osmania University ${c.long}. ${groups.length} subjects, A to Z.`,
-      // A course with fewer than 3 indexed subjects is only a short list of mostly hidden pages: keep it out of Google.
-      index: groups.filter((g) => fileCount(section, g) > THIN_SUBJECT_MAX).length >= 3,
+      // A course with fewer than 5 indexed subjects is only a short list of mostly hidden pages: keep it out of Google.
+      index: groups.filter((g) => fileCount(section, g) > THIN_SUBJECT_MAX).length >= 5,
       faq: section === 'papers' && c.id === 'pharmacy' ? FAQ.pharmacyPapers : undefined,
       body: !groups.length
         ? '<p>New material is added regularly.</p>'
@@ -667,15 +667,19 @@ write('/404', {
     title: 'Previous Year Coding Questions: TCS, Infosys, Wipro, Accenture (with Hints) | OU All In One',
     description: `${idx.coding.length} coding questions reported from TCS NQT, Infosys, Wipro, Accenture, Cognizant, Capgemini, HCLTech, Deloitte, Tech Mahindra and LTIMindtree coding rounds, with examples and hints.`,
     h1: 'Previous year coding questions',
-    intro: 'Coding problems candidates reported from company coding rounds (memory-based), written up with our own examples and hints. A live code editor with test cases is coming soon.',
+    intro: 'Coding problems candidates reported from company coding rounds (memory-based), written up with our own examples and hints. Write and run your code in Python or JavaScript on every problem page.',
     priority: 0.8,
     body: `${idx.codingPapers?.length ? `<h2>Timed coding papers</h2>${list(idx.codingPapers.filter((x) => x.kind === 'mock' && !x.unlisted).map((x) => [`/placements/coding/papers/${x.id}`, x.title, `${x.levels.length} problems · ${dur(x.minutes)}`]))}<h2>All problems</h2>` : ''}${list(idx.coding.map((p) => [`/placements/coding/${p.id}`, p.title, `${p.level} · ${p.topic}${p.asked.length ? ` · ${askedText(p.asked)}` : ''}`]))}`,
     jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Coding practice', '/placements/coding']])],
   });
+  // A mock that reuses most of a reported paper's problems repeats that page's text: keep it for students, out of Google.
+  const reportedProblems = new Set((idx.codingPapers ?? []).filter((x) => x.kind === 'reported').flatMap((x) => P(`coding-papers/${x.id}.json`).problems.map((q) => q.id)));
   for (const x of idx.codingPapers ?? []) {
     const paper = P(`coding-papers/${x.id}.json`);
     const co = cname(paper.company);
+    const repeatsReported = paper.kind === 'mock' && paper.problems.filter((q) => reportedProblems.has(q.id)).length * 2 > paper.problems.length;
     write(`/placements/coding/papers/${x.id}`, {
+      index: !repeatsReported,
       title: `${paper.title}: Questions${paper.kind === 'mock' ? '' : ' Asked'} | OU All In One`,
       description: `${paper.title}: ${paper.problems.map((q) => q.title).join(', ')}. ${paper.problems.length} problems in ${dur(paper.minutes)}, with examples and hints. Free timed practice.`,
       h1: paper.title,

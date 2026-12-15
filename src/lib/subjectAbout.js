@@ -31,5 +31,5 @@ export function loadSubjectAbout(section, course, slug) {
  */
 export const REPEATED_HEADING = 'Questions asked again and again';
 export const repeatedIntro = (title, checked) =>
-  `These ${title} questions came up in two or more of the ${checked} papers we checked, most often first. The wording is from the newest paper that asked it.`;
-export const repeatedNote = (r) => `Asked ${r.times} times: ${r.sessions.join(', ')}${r.short ? ' · short answer' : ''}`;
+  `These ${title} questions and topics came up in two or more of the ${checked} papers we checked, most often first. The wording is from the newest paper; an older paper may have phrased it differently or asked about another part of the same topic.`;
+export const repeatedNote = (r) => `Came up in ${r.times} papers: ${r.sessions.join(', ')}${r.short ? ' · short answer' : ''}`;
