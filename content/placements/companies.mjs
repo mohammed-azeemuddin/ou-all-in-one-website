@@ -293,6 +293,25 @@ export const COMPANIES = [
     ],
     extra: 'The game-based aptitude round uses short puzzles (memory, patterns, grids). Stay calm and accurate; speed improves with practice.',
     tips: ['Pseudocode is the most important MCQ section; practise loops, recursion and bitwise operations.', 'The behavioural section has no right answers; answer honestly and consistently.'],
+    focus: [
+      ['technical/pseudocode', 'Pseudocode'], ['technical/c', 'C programming'], ['technical/computer-fundamentals', 'Computer fundamentals'],
+      ['verbal/sentence-completion', 'Sentence completion'], ['verbal/error-spotting', 'Error spotting'], ['verbal/reading-comprehension', 'Reading comprehension'],
+    ],
+    guide: [
+      ['How the process is usually described', [
+        `Reports describe an online assessment with pseudocode and technical questions, an English communication test, game-based aptitude tasks and a behavioural profile. Many drives then add a coding round followed by technical and HR interviews. Different sources disagree about exact question counts and about which parts a given drive uses, so read your own invitation before you plan your time.`,
+      ]],
+      ['Pseudocode: trace it, do not guess', [
+        `Pseudocode is the part you can practise most. Write the variables in a small table and update them line by line, one row for every pass of a loop. Most wrong answers come from the same few traps: integer division (7 / 2 is 3 in C-style languages), the difference between i++ and ++i, a loop that stops one step early or late, operator precedence, and a recursive function whose base case you overlooked.`,
+        `Learn what the common patterns compute: a loop that adds the digits of a number, reverses it, counts set bits, swaps two values through a temporary variable, or calls itself with n - 1. Recognising the pattern is faster than tracing, but trace whenever you are not sure.`,
+      ]],
+      ['English communication', [
+        `Expect short grammar and vocabulary questions: sentence completion, spelling, error spotting and a passage. Fix the basics first: subject-verb agreement, tenses, articles, prepositions and commonly confused words. If your drive includes a spoken part, practise reading a paragraph aloud at an even pace and answering a question in three or four complete sentences.`,
+      ]],
+      ['Games and the behavioural profile', [
+        `The game-based tasks are short puzzles about memory, patterns and grids, so you cannot cram for them in the usual way. Take the test rested, in a quiet place with a stable connection, and read each instruction fully before the timer starts. The behavioural questions have no right answers: answer as you really behave, because the same trait is often asked more than once in different words.`,
+      ]],
+    ],
   },
   {
     id: 'hcltech',
@@ -307,6 +326,30 @@ export const COMPANIES = [
       ['Technical', 'cs', 15, 15],
     ],
     tips: ['Each section has a separate time limit; move on quickly from hard questions.', 'Technical questions cover C, OOP, DBMS and networking basics.'],
+    focus: [
+      ['aptitude/percentages', 'Percentages'], ['aptitude/profit-loss', 'Profit and loss'], ['aptitude/time-and-work', 'Time and work'], ['aptitude/speed-distance', 'Speed and distance'],
+      ['reasoning/seating-arrangement', 'Seating arrangement'], ['reasoning/blood-relations', 'Blood relations'], ['reasoning/syllogisms', 'Syllogisms'],
+      ['verbal/reading-comprehension', 'Reading comprehension'], ['verbal/error-spotting', 'Error spotting'], ['technical/c', 'C programming'], ['technical/dbms', 'DBMS'],
+    ],
+    guide: [
+      ['How selection usually goes', [
+        `Candidates report an online test first, then a technical interview and an HR interview. Some drives add a group discussion or a short spoken-English check, and the order changes between campuses and years, so treat this as a map and follow your own invitation.`,
+        `The test is made of equal sections, each with its own timer, so you cannot borrow minutes from a section you are good at. That is the main thing to practise for: finish each section on its own clock.`,
+      ]],
+      ['Preparing for each section', [
+        `Quantitative aptitude: with about a minute for each question, the basics decide your score. Percentages, profit and loss, ratio, averages, time and work and speed and distance appear in most aptitude tests, so learn the one-line method for each and practise doing the easy ones in under 40 seconds.`,
+        `Logical reasoning: pick a fixed method for each family. Draw a table for seating and arrangement questions, write the chain for blood relations, and use Venn diagrams for syllogisms. Guessing at these costs more time than drawing.`,
+        `Verbal ability: read the questions before a long passage, then look for the answers in it. For error spotting and sentence correction, check subject-verb agreement, tenses and prepositions first.`,
+        `Technical: expect C output questions, object-oriented ideas, DBMS and networking basics. Work each output out on paper line by line; a question you guess is a question you will probably lose.`,
+      ]],
+      ['If there is a group discussion', [
+        `Listen for the first minute, then add a point that builds on someone else's instead of repeating it. Speak in short, complete sentences, disagree politely and summarise if the group gets stuck. Group discussions are generally judged on clear thinking and on how you treat others, not on who speaks the most.`,
+      ]],
+      ['The interviews', [
+        `The technical interview usually begins with your resume. Be ready to say what your project does, which part you built, which tools you used and one problem you solved. Then revise object-oriented basics (the four pillars with an example each), DBMS (keys, joins, normalisation, transactions) and one language in which you can write short programs, such as reversing a string or checking a prime number.`,
+        `For the HR interview, prepare a two-minute introduction, your strengths and one weakness you are working on, why you want to join HCLTech, and your answer about moving to another city.`,
+      ]],
+    ],
   },
   {
     id: 'deloitte',
@@ -322,6 +365,24 @@ export const COMPANIES = [
     ],
     extra: 'The real test adds two coding questions (about 30 minutes) after the MCQs, all in one 90-minute session. Practise the problems below.',
     tips: ['Technical MCQs often include DBMS, networking and programming output questions.', 'Watch the overall timer as well as each section.'],
+    focus: [
+      ['verbal/reading-comprehension', 'Reading comprehension'], ['aptitude/percentages', 'Percentages'], ['aptitude/data-interpretation', 'Data interpretation'],
+      ['reasoning/data-sufficiency', 'Data sufficiency'], ['technical/dbms', 'DBMS'], ['technical/networking-security-cloud', 'Networking, security and cloud'], ['technical/pseudocode', 'Pseudocode'],
+    ],
+    guide: [
+      ['How the test is usually described', [
+        `The National Level Assessment is reported as one online test of about 90 minutes: verbal, quantitative and logical sections, technical multiple-choice questions and two coding questions. The split changes by business area and by year, so use the pattern above as a guide and the official notice as the rule.`,
+      ]],
+      ['Budgeting 90 minutes', [
+        `Divide the time before you start. About 12 minutes for verbal, 15 for quantitative, 13 for logical and 20 for the technical questions leaves about 30 minutes for the two coding questions. The coding questions need the most thought, so finish the multiple-choice sections on schedule and protect those 30 minutes. Check in the instructions whether you can return to an earlier section; if you cannot, do not spend long on any single question.`,
+      ]],
+      ['Technical questions and coding', [
+        `Technical questions are reported to cover programming output, DBMS, networking and some cyber security basics. For coding, read the input and output format twice, run your code on the sample, then try an empty input, a single element and the largest size before you submit. A correct simple solution is worth more than an unfinished clever one.`,
+      ]],
+      ['The interview', [
+        `Deloitte is a professional services firm, so know what it does: audit and assurance, consulting, tax and advisory work, and the technology that supports them. Reports describe an interview driven by your resume that mixes project, technical, behavioural and HR questions, sometimes with a coding problem. Prepare two project stories in the form: the problem, what you did, the result and what you would change. Be ready to explain why you want this firm and where you want to be in a few years.`,
+      ]],
+    ],
   },
   {
     id: 'tech-mahindra',
@@ -338,6 +399,24 @@ export const COMPANIES = [
     extra: 'The process also has an essay and a psychometric test with no right or wrong answers.',
     essay: ['Describe a challenge you faced in college and how you handled it.', 'Should social media platforms verify the age of their users?'],
     tips: ['The psychometric test checks consistency; answer honestly.', 'Plan your essay for two minutes before writing.'],
+    focus: [
+      ['written/essay-writing', 'Essay writing'], ['aptitude/percentages', 'Percentages'], ['reasoning/number-series', 'Number series'],
+      ['verbal/sentence-correction', 'Sentence correction'], ['technical/dbms', 'DBMS'], ['technical/java', 'Java'],
+    ],
+    guide: [
+      ['How the process is usually described', [
+        `Reports describe an online test with aptitude, logical reasoning, English and technical sections, an essay and a psychometric test, then technical and HR interviews. Recent reports also mention an automated spoken-English assessment in some drives. The rounds and their order differ by year, so confirm with your placement cell.`,
+      ]],
+      ['The essay', [
+        `The essay is a short, timed piece, often on a situation or a current issue. Plan for two minutes: a one-line opening that answers the question, two or three points with an example each, and a closing line. Keep the sentences short and correct; a short essay that is clear and free of mistakes is better than a long one full of them. Practise with a timer on the essay page.`,
+      ]],
+      ['Psychometric and communication tests', [
+        `There are no right answers in the psychometric test. It checks whether your answers are consistent, so answer as you really are instead of guessing what the company wants. For a spoken test, speak at a steady pace in complete sentences and listen to the whole question before you answer. A quiet room and a headset help more than people expect.`,
+      ]],
+      ['The technical interview', [
+        `Reports mention object-oriented concepts, DBMS with SQL queries written live, and basic data structures. Practise writing, not just reading: a query with a join, a GROUP BY with a condition, and a subquery. Revise arrays, strings, linked lists and sorting well enough to explain how each works and when you would use it.`,
+      ]],
+    ],
   },
   {
     id: 'ltimindtree',
@@ -353,5 +432,23 @@ export const COMPANIES = [
     ],
     extra: 'The real test also has two coding problems (about 60 minutes) and a short psychometric test.',
     tips: ['Some drives have negative marking; avoid blind guesses unless you can rule out options.', 'Revise OOP, DBMS and basic data structures for the technical part.'],
+    focus: [
+      ['aptitude/ratio-proportion', 'Ratio and proportion'], ['aptitude/time-and-work', 'Time and work'], ['reasoning/logical-deduction', 'Logical deduction'],
+      ['verbal/sentence-correction', 'Sentence correction'], ['technical/dbms', 'DBMS'], ['technical/computer-fundamentals', 'Computer fundamentals'],
+    ],
+    guide: [
+      ['How the process is usually described', [
+        `Reports describe an online assessment (aptitude, logical reasoning, English, technical multiple-choice questions and, in many drives, coding), then a technical interview and an HR interview. Some recent reports add an automated spoken-English or video interview, and results can take time to arrive. Recent drives have used the WeCP platform, so the test screen may look different from the mocks you take here.`,
+      ]],
+      ['Time and negative marking', [
+        `The sections reported here are short and tight, for example 15 logical reasoning questions in 25 minutes and 10 quantitative questions in 20. Because some drives mark wrong answers down, do not fill the sheet blindly. Answer what you are sure of first, rule out options on the rest, and guess only when two options are left.`,
+      ]],
+      ['Coding on an online platform', [
+        `A coding round of about 60 minutes for two problems leaves no time to start over. Read the whole statement, write down the input format and one tricky example, code the plain version first and run the sample before you optimise. Check that your program reads its input exactly the way the platform expects, since a wrong input format is a common cause of failed submissions. Submit a working version early, then improve it.`,
+      ]],
+      ['The interviews', [
+        `The technical interview is reported to focus on your project, your resume and core concepts. Revise OOP, DBMS and the data structures you listed, and be ready to explain a short program out loud. For the HR round, prepare why LTIMindtree, your strengths, and your answer about relocation.`,
+      ]],
+    ],
   },
 ];

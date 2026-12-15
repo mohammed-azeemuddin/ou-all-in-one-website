@@ -15,6 +15,17 @@ import { FAQ } from '../lib/faq';
 import { answer, companyStats, groupStats, mockStats, recordMock, resetAll, resetTopic, TARGET, topicDone, useProgress } from '../lib/progress';
 
 // The code editor (CodeMirror) is large, so it downloads only on pages where you write code.
+
+/** Links under a company's written guide (same list as READ_NEXT in scripts/prerender.mjs). */
+const READ_NEXT = [
+  ['/guides/tell-me-about-yourself-for-freshers', 'Tell me about yourself: a guide for freshers'],
+  ['/guides/aptitude-test-time-management', 'Time management in an aptitude test'],
+  ['/placements/interview-questions/oop', 'OOP interview questions with answers'],
+  ['/placements/interview-questions/dbms', 'DBMS interview questions with answers'],
+  ['/placements/interview-questions/hr', 'HR interview questions with answers'],
+  ['/placements/coding', 'Previous year coding questions'],
+];
+
 const CodeRunner = lazy(() => import('../components/CodeRunner'));
 function Runner(props) {
   return (
@@ -1626,6 +1637,19 @@ export function PrepCompany() {
 
             <h2 className="section-title spaced" id="tips">Tips</h2>
             <ul className="tips">{c.tips.map((t) => <li key={t}>{t}</li>)}</ul>
+
+            {c.guide ? (
+              <>
+                {c.guide.map(([h, ps]) => (
+                  <div key={h}>
+                    <h2 className="section-title spaced">{h}</h2>
+                    {ps.map((x) => <p key={x} className="guide-text">{x}</p>)}
+                  </div>
+                ))}
+                <h2 className="section-title spaced">Read next</h2>
+                <ul className="tips">{READ_NEXT.map(([to, label]) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul>
+              </>
+            ) : null}
 
             {c.essay ? (
               <>

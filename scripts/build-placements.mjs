@@ -551,7 +551,7 @@ for (const c of COMPANIES) {
   index.companies.push({
     logo,
     asked: asked.length,
-    id: c.id, name: c.name, full: c.full, about: c.about, careers: c.careers, extra: c.extra ?? null, tips: c.tips, essay: c.essay ?? null,
+    id: c.id, name: c.name, full: c.full, about: c.about, careers: c.careers, extra: c.extra ?? null, tips: c.tips, guide: c.guide ?? null, essay: c.essay ?? null,
     // `pattern` (shown on the page) can differ from `sections` (what the mocks contain) when part of
     // the real test can't be a multiple-choice question, such as TCS NQT's passage recall and email.
     pattern: (c.pattern ?? c.sections).map(([title, , questions, minutes]) => ({ title, questions, minutes })),
