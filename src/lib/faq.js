@@ -37,7 +37,7 @@ export const FAQ = {
     ['Which companies can I prepare for?', 'TCS NQT, Infosys, Wipro, Accenture, Cognizant, Capgemini, HCLTech, Deloitte, Tech Mahindra and LTIMindtree. Each has its test pattern, tips, free mock tests and the questions candidates reported from earlier drives.'],
     ['Are the previous year company questions real?', 'Companies do not publish their question papers. The previous year questions here are memory-based: candidates reported them after their tests, and they are written up with our own answers and step-by-step solutions.'],
     ['Can students from other colleges use it?', 'Yes. The placement section is for final-year students and freshers from any college or university, not only Osmania University.'],
-    ['How do I get job and internship updates?', 'Join the Telegram channel t.me/ouallinone. New job and internship openings for freshers are posted there.'],
+    ['How do I get job and internship updates?', 'Join the Telegram channel telegram.me/ouallinone. New job and internship openings for freshers are posted there.'],
   ],
   interviews: [
     ['What is an interview experience?', 'A summary of what candidates reported after their interviews: the rounds, the technical and HR questions they were asked, and what helped them get selected.'],

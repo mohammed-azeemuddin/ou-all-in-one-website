@@ -175,5 +175,5 @@ export const CONTACT_REASONS = [
   ['Report a wrong or broken file', 'If a file does not open, is the wrong subject or is hard to read, send the link of the page and what is wrong.'],
   ['Copyright and removal requests', 'If you own something published here and want it taken down, email us from an address that shows it is yours and include the link. Valid requests are acted on promptly.'],
   ['Placement questions', 'Spotted a mistake in a question or an answer, or want a company or topic added? Tell us which page.'],
-  ['Job and internship updates', 'New openings for freshers are posted on the Telegram channel, t.me/ouallinone.'],
+  ['Job and internship updates', 'New openings for freshers are posted on the Telegram channel, telegram.me/ouallinone.'],
 ];

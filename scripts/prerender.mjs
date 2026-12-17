@@ -48,7 +48,7 @@ const practiceSlug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 const slugify = (t) => t.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'subject';
 const today = new Date().toISOString().slice(0, 10);
 const YEAR = today.slice(0, 4);
-const TELEGRAM = 'https://t.me/ouallinone';
+const TELEGRAM = 'https://telegram.me/ouallinone';
 const INSTAGRAM = 'https://instagram.com/ouallinone';
 /** "2019 to 2024" (or one year) from exam sessions such as "Dec 2023", for titles students search with a year. */
 const yearSpan = (sessions) => {
@@ -297,7 +297,7 @@ ${[...idx.sections, ...idx.languages].map((g) => `<h3><a href="/placements/${g.i
 <h2>Tools</h2>${list([['/tools', 'SGPA and attendance calculators']])}`,
     jsonld: [
       { '@type': 'WebSite', name: 'OU All In One', url: SITE, potentialAction: { '@type': 'SearchAction', target: `${SITE}/search?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
-      { '@type': 'Organization', name: 'OU All In One', url: SITE, logo: `${SITE}/logo512.png`, sameAs: ['https://t.me/ouallinone', 'https://instagram.com/ouallinone', 'https://play.google.com/store/apps/details?id=com.azeem.ou_app2', 'https://apps.apple.com/in/app/ou-notes-papers-lab-placements/id6833496974'] },
+      { '@type': 'Organization', name: 'OU All In One', url: SITE, logo: `${SITE}/logo512.png`, sameAs: ['https://telegram.me/ouallinone', 'https://instagram.com/ouallinone', 'https://play.google.com/store/apps/details?id=com.azeem.ou_app2', 'https://apps.apple.com/in/app/ou-notes-papers-lab-placements/id6833496974'] },
     ],
   });
 }
@@ -443,7 +443,7 @@ write('/contact', {
   description: 'Email ouallinone@gmail.com to share question papers or notes, report a wrong or broken file, or request a removal. Job updates are on Telegram.',
   h1: 'Contact OU All In One',
   intro: 'Questions, ideas, or a paper to share? Every message is read.',
-  body: `<p>Email: <a href="mailto:ouallinone@gmail.com">ouallinone@gmail.com</a><br />Telegram: <a href="${TELEGRAM}">t.me/ouallinone</a><br />Instagram: <a href="${INSTAGRAM}">@ouallinone</a></p>${CONTACT_REASONS.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}<p>OU All In One is run by an independent developer (TR Studios). <a href="/about">More about the site</a>.</p>`,
+  body: `<p>Email: <a href="mailto:ouallinone@gmail.com">ouallinone@gmail.com</a><br />Telegram: <a href="${TELEGRAM}">telegram.me/ouallinone</a><br />Instagram: <a href="${INSTAGRAM}">@ouallinone</a></p>${CONTACT_REASONS.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}<p>OU All In One is run by an independent developer (TR Studios). <a href="/about">More about the site</a>.</p>`,
   priority: 0.5,
   jsonld: [crumbs([['Home', '/'], ['Contact', '/contact']]), { '@type': 'ContactPage', name: 'Contact OU All In One', url: abs('/contact') }],
 });
@@ -524,7 +524,7 @@ write('/404', {
     intro: 'A free placement preparation course for freshers: aptitude, reasoning, verbal and technical practice with worked answers, previous year company questions, interview experiences and timed mock tests for TCS, Infosys, Wipro, Accenture and more.',
     priority: 0.9,
     faq: FAQ.placements,
-    body: `<p><a href="${TELEGRAM}">Get job and internship updates on Telegram (t.me/ouallinone)</a></p>${idx.companies.some((c) => c.asked) ? `<h2>Previous year questions</h2>${list(idx.companies.filter((c) => c.asked).map((c) => [`/placements/asked/${c.id}`, `${c.name} previous year questions with solutions`, `${c.asked} questions`]))}` : ''}<h2>Coding and interviews</h2>${list([['/placements/coding', 'Previous year coding questions asked by companies', `${idx.coding.length} problems`], ...(idx.interviews ? [['/placements/interviews', 'Interview experiences and interview questions with answers', `${idx.interviews.companies.length} companies`]] : [])])}<h2>Company-wise preparation</h2>${list(idx.companies.map((c) => [`/placements/companies/${c.id}`, `${c.name} preparation and mock tests`, c.full]))}<h2>Practise by section</h2>${list(idx.sections.map((s) => [`/placements/${s.id}`, s.title, s.blurb]))}${idx.languages.length ? `<h2>Programming and AI</h2>${list(idx.languages.map((l) => [`/placements/${l.id}`, `${l.title} MCQs`, l.blurb]))}` : ''}`,
+    body: `<p><a href="${TELEGRAM}">Get job and internship updates on Telegram (telegram.me/ouallinone)</a></p>${idx.companies.some((c) => c.asked) ? `<h2>Previous year questions</h2>${list(idx.companies.filter((c) => c.asked).map((c) => [`/placements/asked/${c.id}`, `${c.name} previous year questions with solutions`, `${c.asked} questions`]))}` : ''}<h2>Coding and interviews</h2>${list([['/placements/coding', 'Previous year coding questions asked by companies', `${idx.coding.length} problems`], ...(idx.interviews ? [['/placements/interviews', 'Interview experiences and interview questions with answers', `${idx.interviews.companies.length} companies`]] : [])])}<h2>Company-wise preparation</h2>${list(idx.companies.map((c) => [`/placements/companies/${c.id}`, `${c.name} preparation and mock tests`, c.full]))}<h2>Practise by section</h2>${list(idx.sections.map((s) => [`/placements/${s.id}`, s.title, s.blurb]))}${idx.languages.length ? `<h2>Programming and AI</h2>${list(idx.languages.map((l) => [`/placements/${l.id}`, `${l.title} MCQs`, l.blurb]))}` : ''}`,
     jsonld: [crumbs([['Home', '/'], ['Placements', '/placements']])],
   });
   for (const g of groups) {
@@ -711,7 +711,7 @@ write('/404', {
       h1: p.title,
       intro: p.statement,
       priority: 0.6,
-      body: `${p.asked.length ? `<p>Reported in: ${esc(askedText(p.asked))} (memory-based)</p>` : ''}<h2>Input</h2><p>${esc(p.input)}</p><h2>Output</h2><p>${esc(p.output)}</p><h2>Constraints</h2><p>${esc(p.constraints)}</p>${p.samples.map((s, i) => `<h2>Example ${i + 1}</h2><pre class="code"><code>Input:\n${esc(s.in)}\n\nOutput:\n${esc(s.out)}</code></pre>`).join('')}<p><b>Hint:</b> ${esc(p.hint)}</p>${p.video ? `<p><a href="https://www.youtube.com/watch?v=${p.video}">Video walkthrough on YouTube</a></p>` : ''}<p><a href="${TELEGRAM}">Get job updates on Telegram (t.me/ouallinone)</a></p><p><a href="/placements/coding">All coding practice</a></p>`,
+      body: `${p.asked.length ? `<p>Reported in: ${esc(askedText(p.asked))} (memory-based)</p>` : ''}<h2>Input</h2><p>${esc(p.input)}</p><h2>Output</h2><p>${esc(p.output)}</p><h2>Constraints</h2><p>${esc(p.constraints)}</p>${p.samples.map((s, i) => `<h2>Example ${i + 1}</h2><pre class="code"><code>Input:\n${esc(s.in)}\n\nOutput:\n${esc(s.out)}</code></pre>`).join('')}<p><b>Hint:</b> ${esc(p.hint)}</p>${p.video ? `<p><a href="https://www.youtube.com/watch?v=${p.video}">Video walkthrough on YouTube</a></p>` : ''}<p><a href="${TELEGRAM}">Get job updates on Telegram (telegram.me/ouallinone)</a></p><p><a href="/placements/coding">All coding practice</a></p>`,
       jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Coding practice', '/placements/coding'], [p.title, `/placements/coding/${id}`]])],
     });
   }

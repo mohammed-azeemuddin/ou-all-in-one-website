@@ -256,7 +256,7 @@ export function PrepHub() {
           )}
 
           <Reveal as="h2" className="section-title spaced">Jobs and internships</Reveal>
-          <p className="muted narrow-left">Job and internship openings for freshers are posted on our Telegram channel, t.me/ouallinone, as they come.</p>
+          <p className="muted narrow-left">Job and internship openings for freshers are posted on our Telegram channel, telegram.me/ouallinone, as they come.</p>
           <TelegramCard place="hub-jobs" className="tg-top" title="See the latest openings on Telegram" text="Join the channel so you don't miss a drive." />
           <div className="narrow-left">
             <ItemList collection="jobs" noun="listings" hideEmpty />

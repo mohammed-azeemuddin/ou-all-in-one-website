@@ -586,7 +586,7 @@ export function Contact() {
             <a className="card pad" href={TELEGRAM_URL} target="_blank" rel="noreferrer">
               <span className="feature-ico" aria-hidden="true">📨</span>
               <h3>Telegram</h3>
-              <p className="muted">t.me/ouallinone</p>
+              <p className="muted">telegram.me/ouallinone</p>
             </a>
           </Reveal>
           <Reveal delay={120}>
