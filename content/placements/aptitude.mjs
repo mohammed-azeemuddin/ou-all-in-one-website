@@ -4,6 +4,7 @@
 import { gcd, inr, int, lcm, numMcq, pick, mcq, fmtNum, shuffle } from './lib.mjs';
 import { EXTRA_APTITUDE } from './aptitude-more.mjs';
 import { algebra, coordinateGeometry, logarithms, surdsIndices } from './aptitude-wipro.mjs';
+import { simplification } from './aptitude-simplify.mjs';
 
 const NAMES = ['Ravi', 'Sana', 'Arjun', 'Meera', 'Imran', 'Divya', 'Kiran', 'Ayesha', 'Rahul', 'Farhan', 'Priya', 'Zoya', 'Vikram', 'Nikhil', 'Fatima', 'Rohit'];
 const two = (r) => {
@@ -619,6 +620,7 @@ export const statistics = (r) =>
 
 export const APTITUDE_TOPICS = [
   ['percentages', 'Percentages', percentages, 'Percent of a number, successive changes, exam marks.'],
+  ['simplification', 'Simplification and BODMAS', simplification, 'BODMAS, brackets and "of", fractions, decimals, squares and roots, fill in the blank.'],
   ['profit-loss', 'Profit, Loss and Discount', profitLoss, 'Cost price, selling price, discounts and successive discounts.'],
   ['simple-interest', 'Simple Interest', simpleInterest, 'Interest, amount, rate and time.'],
   ['compound-interest', 'Compound Interest', compoundInterest, 'Compound interest and the CI − SI difference.'],

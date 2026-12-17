@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { join } from 'node:path';
 
 import { APTITUDE_TOPICS } from '../content/placements/aptitude.mjs';
+import { FORMULAE } from '../content/placements/aptitude-simplify.mjs';
 import { ASKED } from '../content/placements/asked.mjs';
 import { COMPANIES } from '../content/placements/companies.mjs';
 import { PROBLEMS } from '../content/placements/coding.mjs';
@@ -130,7 +131,7 @@ const INFY_VERBAL = ['reading-comprehension', 'sentence-correction', 'sentence-s
 const WIPRO_QUANT = pickTopics(APTITUDE_TOPICS, ['number-system', 'time-and-work', 'pipes-and-cisterns', 'averages', 'profit-loss', 'simple-interest', 'compound-interest', 'speed-distance', 'trains', 'mensuration', 'coordinate-geometry', 'logarithms', 'permutations-combinations', 'probability', 'ratio-proportion', 'algebra', 'surds-indices', 'mixtures-alligation', 'ages']);
 const WIPRO_REASONING = pickTopics(REASONING_TOPICS, ['coding-decoding', 'blood-relations', 'direction-sense', 'decision-tables', 'odd-one-out', 'logical-deduction', 'analogies', 'number-series', 'seating-arrangement', 'inequalities', 'most-logical-choice', 'logical-word-sequence', 'data-sufficiency', 'syllogisms', 'clocks', 'calendars']);
 const WIPRO_VERBAL = ['synonyms', 'antonyms', 'para-jumbles', 'sentence-completion', 'reading-comprehension', 'error-spotting', 'sentence-correction', 'fill-in-the-blanks', 'voice-speech', 'sentence-selection'];
-const TCS_QUANT = pickTopics(APTITUDE_TOPICS, ['number-system', 'mensuration', 'percentages', 'mixtures-alligation', 'ratio-proportion', 'time-and-work', 'speed-distance', 'profit-loss', 'averages', 'equations', 'ages', 'progressions', 'statistics', 'data-interpretation']);
+const TCS_QUANT = pickTopics(APTITUDE_TOPICS, ['simplification', 'number-system', 'mensuration', 'percentages', 'mixtures-alligation', 'ratio-proportion', 'time-and-work', 'speed-distance', 'profit-loss', 'averages', 'equations', 'ages', 'progressions', 'statistics', 'data-interpretation']);
 const TCS_REASONING = [...pickTopics(REASONING_TOPICS, ['letter-series', 'number-series', 'alphabet-test', 'analogies', 'coding-decoding', 'blood-relations', 'direction-sense', 'seating-arrangement', 'syllogisms', 'data-sufficiency', 'logical-deduction', 'most-logical-choice', 'cubes-paper-folding', 'cube-nets', 'visual-reasoning', 'venn-diagrams'])];
 const TCS_ADVANCED = [
   ...pickTopics(APTITUDE_TOPICS, ['permutations-combinations', 'probability', 'statistics', 'data-interpretation', 'progressions', 'equations', 'mixtures-alligation', 'time-and-work', 'ages']),
@@ -324,7 +325,7 @@ function topicSection(id, title, blurb, topics, makeQs, mockSpec) {
   const sec = { id, title, blurb, topics: [], mocks: [] };
   for (const [tid, ttitle, gen, desc] of topics) {
     const qs = makeQs(tid, gen).map((q) => tag(q, id));
-    write(`t/${id}/${tid}.json`, { title: ttitle, desc, questions: qs });
+    write(`t/${id}/${tid}.json`, { title: ttitle, desc, ...(id === 'aptitude' && tid === 'simplification' ? { formulae: FORMULAE } : {}), questions: qs });
     sec.topics.push({ id: tid, title: ttitle, desc, count: qs.length });
   }
   for (let m = 1; m <= 3; m++) sec.mocks.push(writeMock(`${id}-mock-${m}`, `${title} Mock Test ${m}`, mockSpec(m)));
@@ -727,6 +728,7 @@ for (const g of index.sections) {
     ['reasoning', 'seating-arrangement', /teach|sit |seated|classes between/i],
     ['reasoning', 'ranking-order', /tallest|shortest|bought more|ranks?\b/i],
     ['reasoning', 'letter-series', /does not fit the series/i],
+    ['aptitude', 'simplification', /cube root of|square root of|√|simplif|BODMAS/i],
     ['aptitude', 'time-and-work', /workers|finish(es)? a job|job alone/i],
     ['aptitude', 'mixtures-alligation', /mixed with|mixture|litres of oil/i],
     ['aptitude', 'pipes-and-cisterns', /tap|cistern|pipe/i],

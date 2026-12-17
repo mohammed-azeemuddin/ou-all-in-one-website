@@ -542,7 +542,7 @@ write('/404', {
         h1: `${data.title} questions`,
         intro: data.desc,
         priority: 0.7,
-        body: data.questions.map((q, i) => qHtml(q, i + 1)).join('') + (g.mocks.some((m) => m.topic === t.id) ? `<h2>Mock test</h2>${mockList(g.mocks.filter((m) => m.topic === t.id))}` : '') + `<h2>More ${esc(g.title)} topics</h2>${list(g.topics.filter((x) => x.id !== t.id).map((x) => [`/placements/${g.id}/${x.id}`, x.title]))}`,
+        body: (data.formulae ? `<h2>Formulae to remember</h2>${data.formulae.map((f) => `<h3>${esc(f.title)}</h3><ul>${f.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}` : '') + data.questions.map((q, i) => qHtml(q, i + 1)).join('') + (g.mocks.some((m) => m.topic === t.id) ? `<h2>Mock test</h2>${mockList(g.mocks.filter((m) => m.topic === t.id))}` : '') + `<h2>More ${esc(g.title)} topics</h2>${list(g.topics.filter((x) => x.id !== t.id).map((x) => [`/placements/${g.id}/${x.id}`, x.title]))}`,
         jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], [g.title, `/placements/${g.id}`], [data.title, `/placements/${g.id}/${t.id}`]])],
       });
     }

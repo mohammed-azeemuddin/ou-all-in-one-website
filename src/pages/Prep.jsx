@@ -389,6 +389,23 @@ function QuestionBody({ q, n }) {
 }
 
 /** One practice question: pick an option, see the answer and explanation. `saved` is the earlier pick. */
+/** "Formulae to remember" box above a topic's questions (topic data may carry `formulae`: [{ title, items }]). */
+function FormulaBox({ groups }) {
+  return (
+    <details className="formula-box">
+      <summary>Formulae to remember <span className="muted small">(tap to open)</span></summary>
+      <div className="formula-grid">
+        {groups.map((g) => (
+          <div key={g.title} className="formula-group">
+            <h3>{g.title}</h3>
+            <ul>{g.items.map((x) => <li key={x}>{x}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
+
 function PracticeQuestion({ q, n, saved, onPick, reveal }) {
   const picked = saved ?? null;
   const show = picked !== null || reveal;
@@ -450,6 +467,7 @@ export function PrepTopic() {
       <PageHero eyebrow={<Link to={back[0]}>← {back[1]}</Link>} title={heading} sub={tset ? `${data.desc} ${questions.length} questions picked for the ${from.name} test, with answers and explanations.` : `${data.desc} ${questions.length} questions with answers and explanations.`} />
       <section className="section tight">
         <div className="wrap narrow">
+          {data.formulae && !tset && !section ? <FormulaBox groups={data.formulae} /> : null}
           <div className="practice-head">
             <div className="practice-stats">
               <span><b>{answeredQs.length}</b>/{td.target} answered{td.done ? ' · done ✓' : ''}</span>
