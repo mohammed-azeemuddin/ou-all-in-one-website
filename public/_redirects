@@ -32,6 +32,9 @@ https://symphonious-salmiakki-ce6f09.netlify.app/*  https://www.ouallinone.com/:
 /notes/engineering/computer-organization-and-microprocessor/  /notes/engineering/computer-organisation-and-microprocessor/ 301
 /placements/c    /placements/ 301
 /placements/c/   /placements/ 301
+# A notes subject (Soft Computing) that Google had seen and that no longer has a page: send it to the list.
+/notes/engineering/soft-computing   /notes/engineering/ 301
+/notes/engineering/soft-computing/  /notes/engineering/ 301
 # Addresses with no page of their own are drawn by the app in the browser (the PDF viewer, folders,
 # search and the admin page). Every real page is a file written by scripts/prerender.mjs.
 /view/*    /index.html   200
