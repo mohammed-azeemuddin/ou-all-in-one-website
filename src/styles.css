@@ -1227,3 +1227,13 @@ a.asked-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift)
 .formula-grid { display: grid; gap: 14px 22px; padding: 14px 16px 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .formula-group h3 { margin: 0 0 6px; font-size: 0.95rem; color: var(--accent, inherit); }
 .formula-group ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 0.95rem; line-height: 1.45; }
+
+/* maths in questions (KaTeX, see src/lib/rich.jsx) */
+.tex .katex { font-size: 1.12em; }
+.q-text .tex .katex { font-size: 1.2em; }
+.tex-pending { white-space: normal; }
+.opt .tex .katex, .explain-steps .tex .katex { font-size: 1.08em; }
+.q-text, .explain-steps li, .opt span { overflow-wrap: anywhere; }
+.q-card .katex-display { margin: 0.4em 0; }
+.tex { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
+.opt .tex, .explain-steps .tex { display: inline; max-width: none; overflow: visible; }

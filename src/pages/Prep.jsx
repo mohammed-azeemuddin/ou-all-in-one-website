@@ -14,6 +14,7 @@ import { Empty, Faq, PageHero, Reveal, TelegramCard, useTitle } from '../compone
 import { FAQ } from '../lib/faq';
 import { answer, companyStats, groupStats, mockStats, recordMock, resetAll, resetTopic, TARGET, topicDone, useProgress } from '../lib/progress';
 import { track } from '../lib/track';
+import { Rich } from '../lib/rich';
 
 // The code editor (CodeMirror) is large, so it downloads only on pages where you write code.
 
@@ -341,16 +342,16 @@ function Explanation({ ex, lead, answer }) {
   const plain = lines.filter((l) => !/^(How to solve|Key idea|Step|Not|Shortcut|Remember):/.test(l));
   return (
     <div className="explain">
-      <p className="explain-head">{lead && lead !== 'Answer' ? <b>{lead} </b> : null}<span>Answer: <b>{answer}</b></span></p>
-      {method ? <p className="explain-method"><b>How to solve:</b> {method}</p> : null}
-      {key ? <p className="explain-method"><b>Key idea:</b> {key}</p> : null}
-      {steps.length ? <ol className="explain-steps">{steps.map((st, i) => <li key={i}>{st}</li>)}</ol> : null}
-      {plain.length ? plain.map((l, i) => <p key={i}>{l}</p>) : null}
+      <p className="explain-head">{lead && lead !== 'Answer' ? <b>{lead} </b> : null}<span>Answer: <b><Rich text={answer} /></b></span></p>
+      {method ? <p className="explain-method"><b>How to solve:</b> <Rich text={method} /></p> : null}
+      {key ? <p className="explain-method"><b>Key idea:</b> <Rich text={key} /></p> : null}
+      {steps.length ? <ol className="explain-steps">{steps.map((st, i) => <li key={i}><Rich text={st} /></li>)}</ol> : null}
+      {plain.length ? plain.map((l, i) => <p key={i}><Rich text={l} /></p>) : null}
       {others.length ? (
-        <div className="explain-others"><b>Why not the others:</b><ul>{others.map((o, i) => <li key={i}>{o}</li>)}</ul></div>
+        <div className="explain-others"><b>Why not the others:</b><ul>{others.map((o, i) => <li key={i}><Rich text={o} /></li>)}</ul></div>
       ) : null}
-      {shortcut ? <p className="explain-shortcut"><b>⚡ Shortcut:</b> {shortcut}</p> : null}
-      {remember ? <p className="explain-shortcut"><b>💡 Remember:</b> {remember}</p> : null}
+      {shortcut ? <p className="explain-shortcut"><b>⚡ Shortcut:</b> <Rich text={shortcut} /></p> : null}
+      {remember ? <p className="explain-shortcut"><b>💡 Remember:</b> <Rich text={remember} /></p> : null}
     </div>
   );
 }
@@ -379,7 +380,7 @@ function QuestionBody({ q, n }) {
       ) : null}
       <p className="q-text">
         {n ? <span className="q-num">{n}.</span> : null}
-        {q.q}
+        <Rich text={q.q} />
       </p>
       {q.code ? <CodeBlock code={q.code} lang={q.lang} /> : null}
       {/* Figures are SVG drawn by our own build script (content/placements/visual.mjs), never user input. */}
@@ -398,7 +399,7 @@ function FormulaBox({ groups }) {
         {groups.map((g) => (
           <div key={g.title} className="formula-group">
             <h3>{g.title}</h3>
-            <ul>{g.items.map((x) => <li key={x}>{x}</li>)}</ul>
+            <ul>{g.items.map((x) => <li key={x}><Rich text={x} /></li>)}</ul>
           </div>
         ))}
       </div>
@@ -418,7 +419,7 @@ function PracticeQuestion({ q, n, saved, onPick, reveal }) {
           return (
             <button key={i} className={`opt ${state}`} disabled={show} onClick={() => onPick(i)}>
               <span className="opt-key">{'ABCD'[i]}</span>
-              <span>{o}</span>
+              <span><Rich text={o} /></span>
             </button>
           );
         })}
@@ -2129,7 +2130,7 @@ export function PrepMock() {
                       {q.options.map((o, oi) => (
                         <div key={oi} className={`opt ${oi === q.a ? 'correct' : oi === mine ? 'wrong' : 'dim'}`}>
                           <span className="opt-key">{'ABCD'[oi]}</span>
-                          <span>{o}{oi === mine ? ' (your answer)' : ''}</span>
+                          <span><Rich text={o} />{oi === mine ? ' (your answer)' : ''}</span>
                         </div>
                       ))}
                     </div>
@@ -2187,7 +2188,7 @@ export function PrepMock() {
               {q.options.map((o, i) => (
                 <button key={i} className={`opt ${answers[q.id] === i ? 'picked' : ''}`} onClick={() => setAnswers((a) => ({ ...a, [q.id]: i }))}>
                   <span className="opt-key">{'ABCD'[i]}</span>
-                  <span>{o}</span>
+                  <span><Rich text={o} /></span>
                 </button>
               ))}
             </div>

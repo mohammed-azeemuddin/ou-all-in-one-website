@@ -728,7 +728,7 @@ for (const g of index.sections) {
     ['reasoning', 'seating-arrangement', /teach|sit |seated|classes between/i],
     ['reasoning', 'ranking-order', /tallest|shortest|bought more|ranks?\b/i],
     ['reasoning', 'letter-series', /does not fit the series/i],
-    ['aptitude', 'simplification', /cube root of|square root of|√|simplif|BODMAS/i],
+    ['aptitude', 'simplification', /cube root of|square root of|√|\\sqrt|simplif|BODMAS/i],
     ['aptitude', 'time-and-work', /workers|finish(es)? a job|job alone/i],
     ['aptitude', 'mixtures-alligation', /mixed with|mixture|litres of oil/i],
     ['aptitude', 'pipes-and-cisterns', /tap|cistern|pipe/i],

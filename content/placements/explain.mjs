@@ -5,6 +5,7 @@
  *   "How to solve: …\nStep: …\nStep: …\nShortcut: …"
  * The site renders "How to solve" as a lead line, "Step" lines as a numbered list and "Shortcut" in a box.
  */
+import { hasTex, ruleText } from './tex.mjs';
 
 /** Rules for code questions: a general tracing method plus the specific trap the code contains. */
 function CODE(lang) {
@@ -165,38 +166,39 @@ const R = {
     [/.*/, 'Track the quantity that does not change, or use the weighted average: mean = Σ(quantity × value) ÷ Σ quantity.', 'Alligation gives mixing ratios instantly: ratio = (high − mean) : (mean − low).'],
   ],
   simplification: [
-    [/\d[⁻⁰⁴-⁹]/, 'Work from the innermost root outwards. Write each root as a power (√x = x^(1/2), the cube root of x = x^(1/3)) and use the index rules: aᵐ × aⁿ = aᵐ⁺ⁿ and (aᵐ)ⁿ = aᵐⁿ.', 'Powers of the same base: add the powers when multiplying, subtract when dividing, halve the power for a square root and divide it by 3 for a cube root.'],
-    [/^If a \+ b = \d+ and ab = \d+, what is a² \+ b²/, 'Use (a + b)² = a² + 2ab + b². So a² + b² = (a + b)² − 2ab.', 'Never find a and b separately. Square the sum, subtract twice the product.'],
-    [/^If a − b = \d+ and ab = \d+, what is a² \+ b²/, 'Use (a − b)² = a² − 2ab + b². So a² + b² = (a − b)² + 2ab.', 'Square the difference, then ADD twice the product (the sign flips compared with the (a + b) case).'],
-    [/^If a \+ b = \d+ and ab = \d+, what is a³ \+ b³/, 'Use a³ + b³ = (a + b)³ − 3ab(a + b).', 'Remember the pair: a³ + b³ = (a + b)(a² − ab + b²) and a³ + b³ = (a + b)³ − 3ab(a + b). Use the second when you know the sum and the product.'],
-    [/^If a − b = \d+ and ab = \d+, what is a³ − b³/, 'Use a³ − b³ = (a − b)³ + 3ab(a − b).', 'a³ − b³ = (a − b)(a² + ab + b²), and with the difference and product known: (a − b)³ + 3ab(a − b).'],
-    [/a \+ b \+ c = \d+ and ab \+ bc \+ ca/, 'Use (a + b + c)² = a² + b² + c² + 2(ab + bc + ca).', 'a² + b² + c² = (a + b + c)² − 2(ab + bc + ca).'],
-    [/x \+ 1\/x = \d+, what is x² \+ 1\/x²/, 'Square both sides of x + 1/x = k. The middle term 2 × x × 1/x is just 2.', 'x² + 1/x² = k² − 2. Same trick for x − 1/x: its square is x² + 1/x² − 2.'],
-    [/x \+ 1\/x = \d+, what is x³ \+ 1\/x³/, 'Cube both sides of x + 1/x = k, and replace the middle terms 3x + 3/x with 3k.', 'x³ + 1/x³ = k³ − 3k.'],
-    [/what is a³ \+ b³ \+ c³\?/, 'First check a + b + c. If it is zero, then a³ + b³ + c³ = 3abc.', 'a³ + b³ + c³ − 3abc = (a + b + c)(a² + b² + c² − ab − bc − ca), so when a + b + c = 0 the right side is 0.'],
-    [/\(a [−+] b\)\(a²/, 'These are the factors of a sum or difference of cubes: (a − b)(a² + ab + b²) = a³ − b³ and (a + b)(a² − ab + b²) = a³ + b³.', 'Recognise the pattern and cube the two numbers directly; never expand the brackets.'],
-    [/²\s*−\s*\(\d+ − \d+\)²/, '(a + b)² − (a − b)² = 4ab.', 'Memorise both: (a + b)² − (a − b)² = 4ab and (a + b)² + (a − b)² = 2(a² + b²).'],
-    [/^What is the value of \d+³\?/, 'Write the number as a round number plus or minus a small one and use (a ± b)³ = a³ ± 3a²b + 3ab² ± b³.', '99³ = (100 − 1)³ = 1000000 − 30000 + 300 − 1 = 970299. Signs alternate for a minus.'],
-    [/^What is the value of \d+ × \d+\?|^What is \d+ × (25|99)\?/, 'Look for a pattern before multiplying: numbers either side of a round number, × 25, × 99.', '(a − b)(a + b) = a² − b². × 25 = × 100 ÷ 4. × 99 = × 100 − the number. × 5 = × 10 ÷ 2.'],
-    [/^Simplify: √\d+ [+−] √\d+ [+−] √\d+/, 'Write each root as (whole number) × (the same surd): √(n² × k) = n√k. Then add and subtract the whole numbers like terms.', 'Divide each number by the biggest square that goes into it: 48 = 16 × 3, 75 = 25 × 3, 27 = 9 × 3, so they are 4√3, 5√3 and 3√3.'],
-    [/\(√\d+ \+ √\d+\)²/, 'Use (a + b)² = a² + 2ab + b² with a = √p and b = √q. The squares of the roots become whole numbers.', '(√p + √q)² = p + q + 2√(pq). For (√p − √q)² the middle sign is minus.'],
-    [/^Simplify: 1\/\(√/, 'Rationalise: multiply the top and bottom by the conjugate (change the sign in the middle). The bottom becomes a² − b², with no root left.', '1/(√a − b) = (√a + b)/(a − b²). When a − b² = 1 the answer is simply √a + b.'],
+    [/\d[⁻⁰⁴-⁹]/, 'Work from the innermost root outwards. Write each root as a power (\\(\\sqrt{x}=x^{\\frac{1}{2}}\\), \\(\\sqrt[3]{x}=x^{\\frac{1}{3}}\\)) and use the index rules: \\(a^{m}\\times a^{n}=a^{m+n}\\) and \\((a^{m})^{n}=a^{mn}\\).', 'Powers of the same base: add the powers when multiplying, subtract when dividing, halve the power for a square root and divide it by 3 for a cube root. Keep one running power and rewrite the whole expression after each step.'],
+    [/^If a \+ b = \d+ and ab = \d+, what is a² \+ b²/, 'Use \\((a+b)^{2}=a^{2}+2ab+b^{2}\\). So \\(a^{2}+b^{2}=(a+b)^{2}-2ab\\).', 'Never find a and b separately. Square the sum, subtract twice the product.'],
+    [/^If a − b = \d+ and ab = \d+, what is a² \+ b²/, 'Use \\((a-b)^{2}=a^{2}-2ab+b^{2}\\). So \\(a^{2}+b^{2}=(a-b)^{2}+2ab\\).', 'Square the difference, then ADD twice the product (the sign flips compared with the \\((a+b)\\) case).'],
+    [/^If a \+ b = \d+ and ab = \d+, what is a³ \+ b³/, 'Use \\(a^{3}+b^{3}=(a+b)^{3}-3ab(a+b)\\).', 'Remember the pair: \\(a^{3}+b^{3}=(a+b)(a^{2}-ab+b^{2})\\) and \\(a^{3}+b^{3}=(a+b)^{3}-3ab(a+b)\\). Use the second when you know the sum and the product.'],
+    [/^If a − b = \d+ and ab = \d+, what is a³ − b³/, 'Use \\(a^{3}-b^{3}=(a-b)^{3}+3ab(a-b)\\).', '\\(a^{3}-b^{3}=(a-b)(a^{2}+ab+b^{2})\\), and with the difference and product known: \\((a-b)^{3}+3ab(a-b)\\).'],
+    [/a \+ b \+ c = \d+ and ab \+ bc \+ ca/, 'Use \\((a+b+c)^{2}=a^{2}+b^{2}+c^{2}+2(ab+bc+ca)\\).', '\\(a^{2}+b^{2}+c^{2}=(a+b+c)^{2}-2(ab+bc+ca)\\).'],
+    [/x \+ 1\/x = \d+, what is x² \+ 1\/x²/, 'Square both sides of \\(x+\\frac{1}{x}=k\\). The middle term \\(2\\times x\\times\\frac{1}{x}\\) is just 2.', '\\(x^{2}+\\frac{1}{x^{2}}=k^{2}-2\\). Same trick for \\(x-\\frac{1}{x}\\): its square is \\(x^{2}+\\frac{1}{x^{2}}-2\\).'],
+    [/x \+ 1\/x = \d+, what is x³ \+ 1\/x³/, 'Cube both sides of \\(x+\\frac{1}{x}=k\\), and replace the middle terms \\(3x+\\frac{3}{x}\\) with \\(3k\\).', '\\(x^{3}+\\frac{1}{x^{3}}=k^{3}-3k\\).'],
+    [/what is a³ \+ b³ \+ c³\?/, 'First check \\(a+b+c\\). If it is zero, then \\(a^{3}+b^{3}+c^{3}=3abc\\).', '\\(a^{3}+b^{3}+c^{3}-3abc=(a+b+c)(a^{2}+b^{2}+c^{2}-ab-bc-ca)\\), so when \\(a+b+c=0\\) the right side is 0.'],
+    [/\(a [−+] b\)\(a²/, 'These are the factors of a sum or difference of cubes: \\((a-b)(a^{2}+ab+b^{2})=a^{3}-b^{3}\\) and \\((a+b)(a^{2}-ab+b^{2})=a^{3}+b^{3}\\).', 'Recognise the pattern and cube the two numbers directly; never expand the brackets.'],
+    [/²\s*−\s*\(\d+ − \d+\)²/, '\\((a+b)^{2}-(a-b)^{2}=4ab\\).', 'Memorise both: \\((a+b)^{2}-(a-b)^{2}=4ab\\) and \\((a+b)^{2}+(a-b)^{2}=2(a^{2}+b^{2})\\).'],
+    [/^What is the value of \d+³\?/, 'Write the number as a round number plus or minus a small one and use \\((a\\pm b)^{3}=a^{3}\\pm3a^{2}b+3ab^{2}\\pm b^{3}\\).', '\\(99^{3}=(100-1)^{3}=1000000-30000+300-1=970299\\). Signs alternate for a minus.'],
+    [/^What is the value of \d+ × \d+\?|^What is \d+ × (25|99)\?/, 'Look for a pattern before multiplying: numbers either side of a round number, × 25, × 99.', '\\((a-b)(a+b)=a^{2}-b^{2}\\). × 25 = × 100 ÷ 4. × 99 = × 100 − the number. × 5 = × 10 ÷ 2.'],
+    [/^Simplify: √\d+ [+−] √\d+ [+−] √\d+/, 'Write each root as (whole number) × (the same surd): \\(\\sqrt{n^{2}k}=n\\sqrt{k}\\). Then add and subtract the whole numbers like terms.', 'Divide each number by the biggest square that goes into it: \\(48=16\\times3\\), \\(75=25\\times3\\), \\(27=9\\times3\\), so they are \\(4\\sqrt{3}\\), \\(5\\sqrt{3}\\) and \\(3\\sqrt{3}\\).'],
+    [/\(√\d+ \+ √\d+\)²/, 'Use \\((a+b)^{2}=a^{2}+2ab+b^{2}\\) with \\(a=\\sqrt{p}\\) and \\(b=\\sqrt{q}\\). The squares of the roots become whole numbers.', '\\((\\sqrt{p}+\\sqrt{q})^{2}=p+q+2\\sqrt{pq}\\). For \\((\\sqrt{p}-\\sqrt{q})^{2}\\) the middle sign is minus.'],
+    [/^Simplify: 1\/\(√/, 'Rationalise: multiply the top and bottom by the conjugate (change the sign in the middle). The bottom becomes \\(a^{2}-b^{2}\\), with no root left.', '\\(\\frac{1}{\\sqrt{a}-b}=\\frac{\\sqrt{a}+b}{a-b^{2}}\\). When \\(a-b^{2}=1\\) the answer is simply \\(\\sqrt{a}+b\\).'],
     [/^What is the value of √[\d.]+ \+ √/, 'Take the root of each decimal separately. Count the decimal places: a square with 2 places has a root with 1 place; 4 places gives 2.', 'Ignore the point, find the root of the whole number (4 → 2, 49 → 7, 169 → 13), then put back half the number of decimal places.'],
-    [/^What is the square root of/, 'Use the size and the last digit. Find the two round squares it lies between (2916 is between 50² and 60²). The last digit of the root is fixed by the last digit of the square.', 'Last digit of the square → last digit of the root: 1 → 1 or 9; 4 → 2 or 8; 5 → 5; 6 → 4 or 6; 9 → 3 or 7; 0 → 0. Between the two choices, the size decides.'],
-    [/^What is the cube root of/, 'Use the size and the last digit. Find the two round cubes it lies between (1728 is between 10³ and 20³). The last digit of a cube matches the last digit of its root.', 'Last digit of the cube → last digit of the root: 1 → 1, 2 → 8, 3 → 7, 4 → 4, 5 → 5, 6 → 6, 7 → 3, 8 → 2, 9 → 9, 0 → 0.'],
+    [/^What is √\d+\?$/, 'Use the size and the last digit. Find the two round squares it lies between (\\(2916\\) is between \\(50^{2}\\) and \\(60^{2}\\)). The last digit of the root is fixed by the last digit of the square.', 'Last digit of the square → last digit of the root: 1 → 1 or 9; 4 → 2 or 8; 5 → 5; 6 → 4 or 6; 9 → 3 or 7; 0 → 0. Between the two choices, the size decides.'],
+    [/^What is ∛\d+\?$/, 'Use the size and the last digit. Find the two round cubes it lies between (\\(1728\\) is between \\(10^{3}\\) and \\(20^{3}\\)). The last digit of a cube matches the last digit of its root.', 'Last digit of the cube → last digit of the root: 1 → 1, 2 → 8, 3 → 7, 4 → 4, 5 → 5, 6 → 6, 7 → 3, 8 → 2, 9 → 9, 0 → 0.'],
     [/replace the question mark/, 'Work out the known part first, then subtract it from the total to find the missing number.', 'Turn the percent into a fraction from the table (25% = 1/4, 50% = 1/2, 75% = 3/4, 20% = 1/5), take that part, then do total minus part.'],
-    [/√\d+ × √\d+/, 'Multiply under one root, then take the root: √a × √b = √(ab).', 'Or pull out the squares first: √12 = 2√3 and √27 = 3√3, so the product is 2 × 3 × 3 = 18. Smaller numbers, easy to check.'],
-    [/²\s*−\s*\d+²/, 'a² − b² = (a + b)(a − b). Add the two numbers, subtract them, and multiply the results.', 'Do not square either number. 63² − 37² is just (63 + 37) × (63 − 37) = 100 × 26 = 2600.'],
-    [/^What is the value of \d+²\?/, 'Write the number as a round number plus or minus a small one, then use (a ± b)² = a² ± 2ab + b².', '98² = (100 − 2)² = 10000 − 400 + 4 = 9604. For numbers ending in 5: n5² = n(n + 1) followed by 25 (65² = 6 × 7 = 42, then 25, so 4225).'],
-    [/\d+\.\d+ × /, 'Write each decimal as a fraction (0.4 = 4/10, 0.05 = 5/100), then cancel before multiplying.', 'Count decimal places instead: remove the points, work with whole numbers, then put the point back (or let the powers of ten cancel).'],
-    [/\d+ − \(\d+ − \d+\)/, 'A minus sign in front of a bracket changes the sign of everything inside it.', 'a − (b − c) = a − b + c. Test it with small numbers: 10 − (4 − 1) = 7, not 5.'],
+    [/√\d+ × √\d+/, 'Multiply under one root, then take the root: \\(\\sqrt{a}\\times\\sqrt{b}=\\sqrt{ab}\\).', 'Or pull out the squares first: \\(\\sqrt{12}=2\\sqrt{3}\\) and \\(\\sqrt{27}=3\\sqrt{3}\\), so the product is \\(2\\times3\\times3=18\\). Smaller numbers, easy to check.'],
+    [/²\s*−\s*\d+²/, '\\(a^{2}-b^{2}=(a+b)(a-b)\\). Add the two numbers, subtract them, and multiply the results.', 'Do not square either number. \\(63^{2}-37^{2}\\) is just \\((63+37)\\times(63-37)=100\\times26=2600\\).'],
+    [/^What is the value of \d+²\?/, 'Write the number as a round number plus or minus a small one, then use \\((a\\pm b)^{2}=a^{2}\\pm2ab+b^{2}\\).', '\\(98^{2}=(100-2)^{2}=10000-400+4=9604\\). For numbers ending in 5: \\(n5^{2}=n(n+1)\\) followed by 25 (\\(65^{2}\\): \\(6\\times7=42\\), then 25, so 4225).'],
+    [/\d+\.\d+ × /, 'Write each decimal as a fraction (\\(0.4=\\frac{4}{10}\\), \\(0.05=\\frac{5}{100}\\)), then cancel before multiplying.', 'Count decimal places instead: remove the points, work with whole numbers, then put the point back (or let the powers of ten cancel).'],
+    [/\d+ − \(\d+ − \d+\)/, 'A minus sign in front of a bracket changes the sign of everything inside it.', '\\(a-(b-c)=a-b+c\\). Test it with small numbers: \\(10-(4-1)=7\\), not 5.'],
     [/\d+ − \d+\/\d+ of \d+ ÷/, 'BODMAS order: Brackets, Of, Division, Multiplication, Addition, Subtraction. "Of" comes before division, and subtraction comes last.', 'Underline the "of" part and do it first, then the division, and leave the subtraction for the end. Do not subtract before dividing.'],
     [/Simplify: \d+ × \{/, 'Solve the innermost bracket first, then the next one outwards, then multiply.', 'Brackets open in the order ( ), then { }, then [ ]. Rewrite the line after every step so you never lose a sign.'],
     [/\d+ ÷ \d+ × \d+/, 'Division and multiplication have the same rank, so work from left to right.', 'Do not multiply first. Read it left to right like a sentence: divide, then multiply.'],
     [/of \d+\/\d+ of|\d+\/\d+ of \d+\/\d+ of/, '"Of" means multiply. Multiply the fractions and the number, cancelling before you multiply.', 'Divide the number by the denominators first, then multiply by the numerators. It keeps every number small.'],
     [/\d+% of \d+\/\d+ of/, 'Turn the fraction part into a number first, then take the percent of it.', 'Use the fraction table: 25% = 1/4, 50% = 1/2, 10% = 1/10. Take them one after the other.'],
-    [/Find the value of \d+\/\d+ [+−]/, 'Make the denominators equal (use the LCM), then add or subtract the numerators and simplify.', 'Cross-multiply: a/b ± c/d = (ad ± bc) / bd. Never add or subtract the denominators.'],
+    [/Find the value of \d+\/\d+ [+−]/, 'Make the denominators equal (use the LCM), then add or subtract the numerators and simplify.', 'Cross-multiply: \\(\\frac{a}{b}\\pm\\frac{c}{d}=\\frac{ad\\pm bc}{bd}\\). Never add or subtract the denominators.'],
     [/× .* − .* ÷|\+ \d+ × \d+ −/, 'Multiplication and division come before addition and subtraction. Do those first, then add and subtract from left to right.', 'Put a line under each × or ÷ part, replace it with its answer, and only then add and subtract.'],
+    [/^Simplify: .*of .*\//, 'Work bracket by bracket: "of" first, then multiplication, then subtraction. Cancel before you multiply, and after every step rewrite the whole expression with the simplified part put back.', 'Cancel crosswise (divide a top number and a bottom number by the same thing) before multiplying, so the numbers stay small. If the top and bottom of a big fraction come out equal, the answer is 1.'],
     [/.*/, 'Follow BODMAS: Brackets, Of, Division, Multiplication, Addition, Subtraction. Work from left to right within the same rank.', 'Use the fraction table (1/2 = 50%, 1/3, 1/4 = 25%, 1/5 = 20%, 1/8 = 12.5%) and cancel before you multiply.'],
   ],
   'number-system': [
@@ -452,7 +454,7 @@ export function fullExplanation(topic, q) {
   if (!rules) return q.ex;
   const CODE_TOPICS = ['c', 'cpp', 'java', 'python', 'pseudocode'];
   if (CODE_TOPICS.includes(topic) && !q.code) return q.ex;
-  const text = `${q.q}\n${q.code ?? ''}`;
+  const text = `${hasTex(q.q) ? ruleText(q.q) : q.q}\n${q.code ?? ''}`;
   const rule = rules.find(([re]) => re.test(text)) ?? rules[rules.length - 1];
   const steps = String(q.ex)
     .split(SENT)

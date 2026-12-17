@@ -8,6 +8,7 @@
  *   node --experimental-strip-types scripts/prerender.mjs
  */
 import { execFileSync } from 'node:child_process';
+import katex from 'katex';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -497,20 +498,22 @@ write('/404', {
   const P = (rel) => JSON.parse(readFileSync(join(DIST, 'data', 'placements', rel), 'utf8'));
   const idx = P('index.json');
   const groups = [...idx.sections, ...idx.languages];
+  // Maths: \\( ... \\) pieces become MathML (no stylesheet needed, indexable); everything else is escaped text.
+  const rich = (s) => String(s).split(/(\\\(.+?\\\))/).map((p) => (p.length > 4 && p.startsWith('\\(') && p.endsWith('\\)') ? katex.renderToString(p.slice(2, -2), { throwOnError: false, output: 'mathml' }) : esc(p))).join('');
   const qHtml = (q, n) => {
     const passage = q.passage ? `<p class="muted"><b>Passage (${esc(q.passage.title)}):</b> ${esc(q.passage.text)}</p>` : '';
     const code = (q.code ? `<pre class="code"><code>${esc(q.code)}</code></pre>` : '') + (q.svg ? `<div class="q-figure">${q.svg}</div>` : ''); // svg is drawn by our build script
-    const opts = `<ol type="A">${q.options.map((o) => `<li>${esc(o)}</li>`).join('')}</ol>`;
+    const opts = `<ol type="A">${q.options.map((o) => `<li>${rich(o)}</li>`).join('')}</ol>`;
     const lines = String(q.ex ?? '').split('\n').filter(Boolean);
     const method = lines.find((l) => l.startsWith('How to solve:'));
-    const steps = lines.filter((l) => l.startsWith('Step:')).map((l) => `<li>${esc(l.slice(5).trim())}</li>`).join('');
+    const steps = lines.filter((l) => l.startsWith('Step:')).map((l) => `<li>${rich(l.slice(5).trim())}</li>`).join('');
     const shortcut = lines.find((l) => l.startsWith('Shortcut:'));
     const key = lines.find((l) => l.startsWith('Key idea:'));
-    const others = lines.filter((l) => l.startsWith('Not:')).map((l) => `<li>${esc(l.slice(4).trim())}</li>`).join('');
+    const others = lines.filter((l) => l.startsWith('Not:')).map((l) => `<li>${rich(l.slice(4).trim())}</li>`).join('');
     const remember = lines.find((l) => l.startsWith('Remember:'));
-    const plain = lines.filter((l) => !/^(How to solve|Key idea|Step|Not|Shortcut|Remember):/.test(l)).map((l) => `<p>${esc(l)}</p>`).join('');
-    const ex = `${method ? `<p><b>How to solve:</b> ${esc(method.slice(13).trim())}</p>` : ''}${key ? `<p><b>Key idea:</b> ${esc(key.slice(9).trim())}</p>` : ''}${steps ? `<ol>${steps}</ol>` : ''}${plain}${others ? `<p><b>Why not the others:</b></p><ul>${others}</ul>` : ''}${shortcut ? `<p><b>Shortcut:</b> ${esc(shortcut.slice(9).trim())}</p>` : ''}${remember ? `<p><b>Remember:</b> ${esc(remember.slice(9).trim())}</p>` : ''}`;
-    return `<div class="q-card">${passage}<p class="q-text"><b>${n}.</b> ${esc(q.q)}</p>${code}${opts}<details><summary>Answer</summary><p><b>${'ABCD'[q.a]}. ${esc(q.options[q.a])}</b></p>${ex}</details></div>`;
+    const plain = lines.filter((l) => !/^(How to solve|Key idea|Step|Not|Shortcut|Remember):/.test(l)).map((l) => `<p>${rich(l)}</p>`).join('');
+    const ex = `${method ? `<p><b>How to solve:</b> ${rich(method.slice(13).trim())}</p>` : ''}${key ? `<p><b>Key idea:</b> ${rich(key.slice(9).trim())}</p>` : ''}${steps ? `<ol>${steps}</ol>` : ''}${plain}${others ? `<p><b>Why not the others:</b></p><ul>${others}</ul>` : ''}${shortcut ? `<p><b>Shortcut:</b> ${rich(shortcut.slice(9).trim())}</p>` : ''}${remember ? `<p><b>Remember:</b> ${rich(remember.slice(9).trim())}</p>` : ''}`;
+    return `<div class="q-card">${passage}<p class="q-text"><b>${n}.</b> ${rich(q.q)}</p>${code}${opts}<details><summary>Answer</summary><p><b>${'ABCD'[q.a]}. ${rich(q.options[q.a])}</b></p>${ex}</details></div>`;
   };
   const mockList = (ms) => list(ms.map((m) => [`/placements/mock/${m.id}`, m.title, `${m.questions} questions · ${m.minutes} min`]));
   writeHome(idx);
@@ -542,7 +545,7 @@ write('/404', {
         h1: `${data.title} questions`,
         intro: data.desc,
         priority: 0.7,
-        body: (data.formulae ? `<h2>Formulae to remember</h2>${data.formulae.map((f) => `<h3>${esc(f.title)}</h3><ul>${f.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}` : '') + data.questions.map((q, i) => qHtml(q, i + 1)).join('') + (g.mocks.some((m) => m.topic === t.id) ? `<h2>Mock test</h2>${mockList(g.mocks.filter((m) => m.topic === t.id))}` : '') + `<h2>More ${esc(g.title)} topics</h2>${list(g.topics.filter((x) => x.id !== t.id).map((x) => [`/placements/${g.id}/${x.id}`, x.title]))}`,
+        body: (data.formulae ? `<h2>Formulae to remember</h2>${data.formulae.map((f) => `<h3>${esc(f.title)}</h3><ul>${f.items.map((x) => `<li>${rich(x)}</li>`).join('')}</ul>`).join('')}` : '') + data.questions.map((q, i) => qHtml(q, i + 1)).join('') + (g.mocks.some((m) => m.topic === t.id) ? `<h2>Mock test</h2>${mockList(g.mocks.filter((m) => m.topic === t.id))}` : '') + `<h2>More ${esc(g.title)} topics</h2>${list(g.topics.filter((x) => x.id !== t.id).map((x) => [`/placements/${g.id}/${x.id}`, x.title]))}`,
         jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], [g.title, `/placements/${g.id}`], [data.title, `/placements/${g.id}/${t.id}`]])],
       });
     }
