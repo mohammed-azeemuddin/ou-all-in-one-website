@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { Link, NavLink } from './Link';
 import { artSize } from '../lib/imageSize';
 
-import { APP_STORE_URL, CONTACT_EMAIL, INSTAGRAM_URL, PLAY_URL, TELEGRAM_URL } from '../lib/courses';
+import { APP_STORE_URL, CONTACT_EMAIL, INSTAGRAM_URL, PLAY_URL, TELEGRAM_URL, YOUTUBE_NQT_URL } from '../lib/courses';
 
 /** iPhone and iPad visitors get the App Store; everyone else gets Google Play. */
 const isApple = () => typeof navigator !== 'undefined' && !/Android/i.test(navigator.userAgent) && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
@@ -155,6 +155,7 @@ export function Footer() {
           <a href="/privacy.html">Privacy policy</a>
           <Link to="/terms">Terms and disclaimer</Link>
           <a href={TELEGRAM_URL} target="_blank" rel="noreferrer">Telegram</a>
+          <a href={YOUTUBE_NQT_URL} target="_blank" rel="noreferrer">TCS NQT 2027 on YouTube</a>
           <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">Instagram</a>
           <a href={PLAY_URL} target="_blank" rel="noreferrer">Android app</a>
           <a href={APP_STORE_URL} target="_blank" rel="noreferrer">iPhone app</a>
@@ -269,7 +270,7 @@ export function TelegramIcon({ size = 26 }) {
  * The "Join Telegram" card for job updates, in Telegram blue so it stands out from the page.
  * The whole card is one link. `compact` is the slimmer version for sidebars and page ends.
  */
-export function TelegramCard({ place = 'placements', compact = false, title = 'Get job updates on Telegram', text = 'Job and internship openings for freshers. Free to join.', className = '' }) {
+export function TelegramCard({ place = 'placements', compact = false, title = 'Looking for a job? Join our Telegram', text = 'Job offers, referrals, interview tips and tricks', className = '' }) {
   return (
     <a className={`tg-card ${compact ? 'is-compact' : ''} ${className}`} href={TELEGRAM_URL} target="_blank" rel="noreferrer" onClick={() => trackJoin(place)}>
       <span className="tg-ico"><TelegramIcon size={compact ? 22 : 28} /></span>
@@ -279,6 +280,44 @@ export function TelegramCard({ place = 'placements', compact = false, title = 'G
       </span>
       <span className="tg-btn">Join <span aria-hidden="true">→</span></span>
     </a>
+  );
+}
+
+const trackYoutube = (place) => {
+  try {
+    window.gtag?.('event', 'click_youtube_playlist', { place });
+  } catch {}
+};
+
+export function YouTubeIcon({ size = 26 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8ZM10 15V9l5.2 3-5.2 3Z" />
+    </svg>
+  );
+}
+
+/** The TCS NQT 2027 YouTube playlist card, in YouTube red. Same shape as the Telegram card. */
+export function YouTubeCard({ place = 'site', compact = false, title = 'TCS NQT 2027 preparation on YouTube', text = 'A new lesson every day: aptitude tricks, reported questions and coding', className = '' }) {
+  return (
+    <a className={`tg-card yt-card ${compact ? 'is-compact' : ''} ${className}`} href={YOUTUBE_NQT_URL} target="_blank" rel="noreferrer" onClick={() => trackYoutube(place)}>
+      <span className="tg-ico"><YouTubeIcon size={compact ? 24 : 30} /></span>
+      <span className="tg-text">
+        <b>{title}</b>
+        <small>{text}</small>
+      </span>
+      <span className="tg-btn">Watch <span aria-hidden="true">→</span></span>
+    </a>
+  );
+}
+
+/** Both buttons together: join the Telegram channel, watch the TCS NQT 2027 playlist. Used on most pages. */
+export function PromoPair({ place = 'site', compact = true, className = '' }) {
+  return (
+    <div className={`promo-pair ${className}`}>
+      <TelegramCard place={place} compact={compact} />
+      <YouTubeCard place={place} compact={compact} />
+    </div>
   );
 }
 

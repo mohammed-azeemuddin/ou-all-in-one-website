@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 
-import { Footer, Header } from './components/ui';
+import { Footer, Header, PromoPair } from './components/ui';
 import Home from './pages/Home';
 import { About, Contact, CourseList, Folder, Labs, NotFound, SearchPage, Section, SubjectPage, Terms, Tools, Viewer } from './pages/Pages';
 import { loadPrep, prepModule } from './lib/prepLoader';
@@ -98,6 +98,9 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
+      {pathname.startsWith('/view/') || pathname.startsWith('/admin') ? null : (
+        <div className="wrap promo-strip"><PromoPair place="site-footer" /></div>
+      )}
       {pathname.startsWith('/view/') ? null : <Footer />}
     </>
   );

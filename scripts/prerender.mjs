@@ -50,6 +50,7 @@ const today = new Date().toISOString().slice(0, 10);
 const YEAR = today.slice(0, 4);
 const TELEGRAM = 'https://telegram.me/ouallinone';
 const INSTAGRAM = 'https://instagram.com/ouallinone';
+const YOUTUBE_NQT = 'https://www.youtube.com/playlist?list=PLabyUQAMcBps';
 /** "2019 to 2024" (or one year) from exam sessions such as "Dec 2023", for titles students search with a year. */
 const yearSpan = (sessions) => {
   const ys = sessions.flatMap((x) => x.match(/\b(?:19|20)\d{2}\b/g) ?? []).map(Number);
@@ -104,7 +105,7 @@ let skipped = 0; // pages written with noindex, left out of the sitemap
 
 const NAV = `<header class="site-header"><div class="wrap header-row"><a href="/" class="brand">OU All In One</a>
 <nav class="nav" aria-label="Main"><a class="nav-link" href="/papers">Papers</a><a class="nav-link" href="/notes">Notes</a><a class="nav-link" href="/labs">Labs</a><a class="nav-link" href="/placements">Placements</a><a class="nav-link" href="/guides">Guides</a><a class="nav-link" href="/tools">Tools</a></nav></div></header>`;
-const FOOT = `<footer class="site-footer"><div class="wrap"><p>OU All In One: free papers, notes, lab manuals and placement prep for Osmania University students. <a href="/guides">Guides</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy.html">Privacy policy</a> · <a href="/terms">Terms and disclaimer</a> · <a href="${TELEGRAM}">Job updates on Telegram</a> · <a href="${INSTAGRAM}">Instagram</a></p>
+const FOOT = `<footer class="site-footer"><div class="wrap"><p>OU All In One: free papers, notes, lab manuals and placement prep for Osmania University students. <a href="/guides">Guides</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy.html">Privacy policy</a> · <a href="/terms">Terms and disclaimer</a> · <a href="${TELEGRAM}">Job updates on Telegram</a> · <a href="${YOUTUBE_NQT}">TCS NQT 2027 on YouTube</a> · <a href="${INSTAGRAM}">Instagram</a></p>
 <p class="footer-note">OU All In One is an independent student project and is not affiliated with, endorsed by or connected to Osmania University.</p></div></footer>`;
 
 function crumbs(list) {
@@ -524,7 +525,7 @@ write('/404', {
     intro: 'A free placement preparation course for freshers: aptitude, reasoning, verbal and technical practice with worked answers, previous year company questions, interview experiences and timed mock tests for TCS, Infosys, Wipro, Accenture and more.',
     priority: 0.9,
     faq: FAQ.placements,
-    body: `<p><a href="${TELEGRAM}">Get job and internship updates on Telegram (telegram.me/ouallinone)</a></p>${idx.companies.some((c) => c.asked) ? `<h2>Previous year questions</h2>${list(idx.companies.filter((c) => c.asked).map((c) => [`/placements/asked/${c.id}`, `${c.name} previous year questions with solutions`, `${c.asked} questions`]))}` : ''}<h2>Coding and interviews</h2>${list([['/placements/coding', 'Previous year coding questions asked by companies', `${idx.coding.length} problems`], ...(idx.interviews ? [['/placements/interviews', 'Interview experiences and interview questions with answers', `${idx.interviews.companies.length} companies`]] : [])])}<h2>Company-wise preparation</h2>${list(idx.companies.map((c) => [`/placements/companies/${c.id}`, `${c.name} preparation and mock tests`, c.full]))}<h2>Practise by section</h2>${list(idx.sections.map((s) => [`/placements/${s.id}`, s.title, s.blurb]))}${idx.languages.length ? `<h2>Programming and AI</h2>${list(idx.languages.map((l) => [`/placements/${l.id}`, `${l.title} MCQs`, l.blurb]))}` : ''}`,
+    body: `<p><a href="${TELEGRAM}">Looking for a job? Join our Telegram: job offers, referrals, interview tips and tricks (telegram.me/ouallinone)</a> · <a href="${YOUTUBE_NQT}">TCS NQT 2027 preparation on YouTube</a></p>${idx.companies.some((c) => c.asked) ? `<h2>Previous year questions</h2>${list(idx.companies.filter((c) => c.asked).map((c) => [`/placements/asked/${c.id}`, `${c.name} previous year questions with solutions`, `${c.asked} questions`]))}` : ''}<h2>Coding and interviews</h2>${list([['/placements/coding', 'Previous year coding questions asked by companies', `${idx.coding.length} problems`], ...(idx.interviews ? [['/placements/interviews', 'Interview experiences and interview questions with answers', `${idx.interviews.companies.length} companies`]] : [])])}<h2>Company-wise preparation</h2>${list(idx.companies.map((c) => [`/placements/companies/${c.id}`, `${c.name} preparation and mock tests`, c.full]))}<h2>Practise by section</h2>${list(idx.sections.map((s) => [`/placements/${s.id}`, s.title, s.blurb]))}${idx.languages.length ? `<h2>Programming and AI</h2>${list(idx.languages.map((l) => [`/placements/${l.id}`, `${l.title} MCQs`, l.blurb]))}` : ''}`,
     jsonld: [crumbs([['Home', '/'], ['Placements', '/placements']])],
   });
   for (const g of groups) {
@@ -711,7 +712,7 @@ write('/404', {
       h1: p.title,
       intro: p.statement,
       priority: 0.6,
-      body: `${p.asked.length ? `<p>Reported in: ${esc(askedText(p.asked))} (memory-based)</p>` : ''}<h2>Input</h2><p>${esc(p.input)}</p><h2>Output</h2><p>${esc(p.output)}</p><h2>Constraints</h2><p>${esc(p.constraints)}</p>${p.samples.map((s, i) => `<h2>Example ${i + 1}</h2><pre class="code"><code>Input:\n${esc(s.in)}\n\nOutput:\n${esc(s.out)}</code></pre>`).join('')}<p><b>Hint:</b> ${esc(p.hint)}</p>${p.video ? `<p><a href="https://www.youtube.com/watch?v=${p.video}">Video walkthrough on YouTube</a></p>` : ''}<p><a href="${TELEGRAM}">Get job updates on Telegram (telegram.me/ouallinone)</a></p><p><a href="/placements/coding">All coding practice</a></p>`,
+      body: `${p.asked.length ? `<p>Reported in: ${esc(askedText(p.asked))} (memory-based)</p>` : ''}<h2>Input</h2><p>${esc(p.input)}</p><h2>Output</h2><p>${esc(p.output)}</p><h2>Constraints</h2><p>${esc(p.constraints)}</p>${p.samples.map((s, i) => `<h2>Example ${i + 1}</h2><pre class="code"><code>Input:\n${esc(s.in)}\n\nOutput:\n${esc(s.out)}</code></pre>`).join('')}<p><b>Hint:</b> ${esc(p.hint)}</p>${p.video ? `<p><a href="https://www.youtube.com/watch?v=${p.video}">Video walkthrough on YouTube</a></p>` : ''}<p><a href="${TELEGRAM}">Looking for a job? Join our Telegram: job offers, referrals, interview tips and tricks</a> · <a href="${YOUTUBE_NQT}">TCS NQT 2027 preparation on YouTube</a></p><p><a href="/placements/coding">All coding practice</a></p>`,
       jsonld: [crumbs([['Home', '/'], ['Placements', '/placements'], ['Coding practice', '/placements/coding'], [p.title, `/placements/coding/${id}`]])],
     });
   }

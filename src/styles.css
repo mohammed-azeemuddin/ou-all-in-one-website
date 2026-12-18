@@ -275,6 +275,20 @@ p { margin: 0 0 0.8em; }
 .tg-card.is-compact .tg-text b { font-size: 0.98rem; }
 .tg-card.is-compact .tg-text small { font-size: 0.82rem; }
 .tg-card.is-compact .tg-btn { padding: 7px 13px; font-size: 0.86rem; }
+/* YouTube red twin of the Telegram card, and the pair that sits side by side on wide screens. */
+.yt-card { background: linear-gradient(135deg, #ff4b3e 0%, #e62117 55%, #b31217 100%); box-shadow: 0 10px 28px rgba(230, 33, 23, 0.3); }
+.yt-card:hover { box-shadow: 0 16px 36px rgba(230, 33, 23, 0.4); }
+.yt-card .tg-btn { color: #b31217; }
+.promo-pair { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.promo-pair .tg-card { max-width: none; }
+@media (min-width: 900px) { .promo-pair { grid-template-columns: 1fr 1fr; } }
+/* On the home page the pair sits in the hero column, so it stacks. */
+.home-promo { grid-template-columns: 1fr !important; margin-top: 18px; max-width: 560px; }
+aside .promo-pair { grid-template-columns: 1fr; margin-top: 18px; }
+aside .promo-pair .tg-card { margin-top: 0; }
+.promo-strip { padding-top: 28px; padding-bottom: 8px; }
+/* A page that already shows its own pair does not get the footer strip as well. */
+main:has(.promo-pair) ~ .promo-strip { display: none; }
 .tg-top { margin-bottom: 26px; }
 .tg-end { margin-top: 32px; }
 aside .tg-card { margin-top: 18px; }
@@ -317,6 +331,7 @@ aside .tg-card { margin-top: 18px; }
 .store-btn small { font-size: 0.66rem; font-weight: 500; opacity: 0.8; letter-spacing: 0.02em; }
 .store-btn.is-soon { opacity: 0.6; cursor: default; }
 .store-btn.is-soon:hover { transform: none; box-shadow: none; border-color: rgba(255, 255, 255, 0.22); }
+.store-btn.yt { background: rgba(230, 33, 23, 0.16); border-color: rgba(255, 75, 62, 0.55); }
 .store-btn.tg { background: rgba(34, 158, 217, 0.16); border-color: rgba(34, 158, 217, 0.5); }
 .site-header.on-hero:not(.is-scrolled) + main .hero { padding-top: 112px; }
 
@@ -738,6 +753,7 @@ table.pattern tr.total td { font-weight: 800; }
 .hx-hero .notice { background: var(--surface-2); color: var(--text); }
 .hx-phone { box-shadow: var(--shadow-lift), 0 0 0 1.5px color-mix(in srgb, var(--hat) 40%, transparent); }
 .store-btn.tg { background: #1f8fd0; border-color: #1f8fd0; color: #fff; }
+.store-btn.yt { background: #d92a1f; border-color: #d92a1f; color: #fff; }
 .home-card { display: flex; flex-direction: column; gap: 6px; height: 100%; transition: transform 0.25s var(--ease), box-shadow 0.25s; }
 .home-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); }
 .home-card h3 { margin: 0; font-size: 1.05rem; }

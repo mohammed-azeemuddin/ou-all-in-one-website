@@ -10,7 +10,7 @@ import { Link } from '../components/Link';
 import { logoSize } from '../lib/imageSize';
 
 import ItemList from '../components/ItemList';
-import { Empty, Faq, PageHero, Reveal, TelegramCard, useTitle } from '../components/ui';
+import { Empty, Faq, PageHero, PromoPair, Reveal, useTitle } from '../components/ui';
 import { FAQ } from '../lib/faq';
 import { answer, companyStats, groupStats, mockStats, recordMock, resetAll, resetTopic, TARGET, topicDone, useProgress } from '../lib/progress';
 import { track } from '../lib/track';
@@ -183,7 +183,7 @@ export function PrepHub() {
       <PageHero eyebrow="Placements and Interviews" title="Free placement preparation" sub="A free placement preparation course for freshers: aptitude, reasoning, verbal and technical practice with worked answers, previous year company questions, interview experiences and timed mock tests for TCS, Infosys, Wipro, Accenture and more." art="/img/interview2.png" />
       <section className="section">
         <div className="wrap">
-          <TelegramCard place="hub-top" className="tg-top" />
+          <PromoPair place="hub-top" className="tg-top" />
           {error ? <Failed /> : !data ? <Loading /> : (
             <>
               <ProgressSummary data={data} p={p} />
@@ -257,7 +257,7 @@ export function PrepHub() {
 
           <Reveal as="h2" className="section-title spaced">Jobs and internships</Reveal>
           <p className="muted narrow-left">Job and internship openings for freshers are posted on our Telegram channel, telegram.me/ouallinone, as they come.</p>
-          <TelegramCard place="hub-jobs" className="tg-top" title="See the latest openings on Telegram" text="Join the channel so you don't miss a drive." />
+          <PromoPair place="hub-jobs" className="tg-top" />
           <div className="narrow-left">
             <ItemList collection="jobs" noun="listings" hideEmpty />
           </div>
@@ -319,7 +319,7 @@ export function PrepGroup() {
             <h2 className="section-title">{g.title} mock tests</h2>
             <p className="muted small">Each covers all topics in this section.{g.mocks.some((m) => m.topic) ? ' Topic mock tests are inside each topic.' : ''}</p>
             <div className="rows">{g.mocks.filter((m) => !m.topic).map((m) => <MockCard key={m.id} m={m} />)}</div>
-            <TelegramCard compact place="section" />
+            <PromoPair compact place="section" />
           </aside>
         </div>
       </section>
@@ -520,7 +520,7 @@ export function PrepTopic() {
               <Link to={`/placements/${g.id}`} className="btn btn-small">See {g.title} mock tests →</Link>
             </div>
           ) : null}
-          <TelegramCard compact place="topic" className="tg-end" />
+          <PromoPair compact place="topic" className="tg-end" />
         </div>
       </section>
     </>
@@ -552,7 +552,7 @@ export function PrepCompanies() {
               ))}
             </div>
           )}
-          <TelegramCard place="companies" className="tg-end" />
+          <PromoPair place="companies" className="tg-end" />
         </div>
       </section>
     </>
@@ -701,7 +701,7 @@ export function PrepCoding() {
               <p className="muted small spaced-top">Company tags are memory-based reports from candidates and public prep sites; companies do not publish their questions, and the exact problems change between drives.</p>
             </>
           )}
-          <TelegramCard compact place="coding" className="tg-end" />
+          <PromoPair compact place="coding" className="tg-end" />
         </div>
       </section>
     </>
@@ -958,7 +958,7 @@ export function PrepCodingProblem() {
                 <ProblemBody p={data} />
                 {hint ? <p className="note"><b>Hint:</b> {data.hint}</p> : <button type="button" className="btn btn-ghost btn-small" onClick={() => setHint(true)}>Show hint</button>}
                 {data.video ? <VideoWalkthrough id={data.video} title={data.title} /> : null}
-                <TelegramCard compact place="coding-problem" className="tg-end" title="Get job updates on Telegram" text="Coding rounds, drives and openings for freshers." />
+                <PromoPair compact place="coding-problem" className="tg-end" />
                 <p className="muted small spaced-top">Written for OU All In One. Company tags are memory-based candidate reports, not official questions.</p>
               </>
             )}
@@ -1169,7 +1169,7 @@ export function PrepInterviews() {
               <p className="muted small spaced-top">Interview questions vary by campus, role and interviewer. Company questions are summarised from candidates' public write-ups; the source links are on each company page.</p>
             </>
           )}
-          <TelegramCard place="interviews" className="tg-end" title="Interview coming up? Get job updates on Telegram" />
+          <PromoPair place="interviews" className="tg-end" />
           <Faq items={FAQ.interviews} heading="Interview preparation: common questions" />
         </div>
       </section>
@@ -1200,7 +1200,7 @@ export function PrepInterviewCompany() {
                 <li key={r.title}><b>{r.title}</b><span className="muted">{r.what}</span></li>
               ))}
             </ol>
-            <TelegramCard compact place="interview-company" className="tg-end" />
+            <PromoPair compact place="interview-company" className="tg-end" />
 
             <h2 className="section-title spaced">What they focus on</h2>
             <div className="chips wrap-chips">{data.focus.map((f) => <span key={f} className="chip static">{f}</span>)}</div>
@@ -1304,7 +1304,7 @@ export function PrepInterviewSubject() {
             {others.map((s) => <Link key={s.id} to={`/placements/interview-questions/${s.id}`} className="chip">{s.title}</Link>)}
           </div>
           <p className="muted small spaced-top">Answers written for OU All In One. Company tags show where candidates reported being asked this question in interviews.</p>
-          <TelegramCard compact place="interview-subject" className="tg-end" />
+          <PromoPair compact place="interview-subject" className="tg-end" />
         </div>
       </section>
     </>
@@ -1370,7 +1370,7 @@ function MultiTestCompany({ c, data }) {
               <span className="row-go" aria-hidden="true">→</span>
             </Link>
           ) : null}
-          <TelegramCard compact place="company" className="tg-end" />
+          <PromoPair compact place="company" className="tg-end" />
           <a className="btn btn-ghost btn-small spaced-top" href={c.careers} target="_blank" rel="noreferrer">Official careers page ↗</a>
           <p className="muted small spaced-top">{c.name} name and logo are trademarks of their owner, shown only to identify the company. OU All In One is not affiliated with {c.name}.</p>
         </div>
@@ -1462,7 +1462,7 @@ export function PrepCompanyTest() {
               </Link>
             ))}
           </div>
-          <TelegramCard compact place="company-test" className="tg-end" />
+          <PromoPair compact place="company-test" className="tg-end" />
         </div>
       </section>
     </>
@@ -1522,7 +1522,7 @@ export function PrepCompanyMocks() {
               </Link>
             ) : null}
             <Link to={`/placements/companies/${c.id}`} className="more-link spaced-top">{c.name} test pattern, jobs and tips →</Link>
-            <TelegramCard compact place="company-mocks" className="tg-end" />
+            <PromoPair compact place="company-mocks" className="tg-end" />
           </div>
         </div>
       </section>
@@ -2116,7 +2116,7 @@ export function PrepMock() {
                 <Link className="btn btn-ghost" to="/placements">More tests</Link>
               </div>
             </div>
-            <TelegramCard place="mock-result" className="tg-end tg-top" />
+            <PromoPair place="mock-result" className="tg-end tg-top" />
             <div className="practice-bar">
               <b>Review answers</b>
               <label className="check"><input type="checkbox" checked={onlyWrong} onChange={(e) => setOnlyWrong(e.target.checked)} /> Only wrong or skipped</label>
