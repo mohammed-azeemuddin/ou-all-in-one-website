@@ -292,7 +292,7 @@ const editorial = (id) => {
       if (!results[ap.key]) throw new Error(`solutions/${id}: run python3 scripts/check-solutions.py ${id} (no results for ${ap.key})`);
       return {
         key: ap.key, title: ap.title, idea: ap.idea, time: ap.time, space: ap.space, results: results[ap.key],
-        code: Object.fromEntries(SOL_FILES.map(([lang, f]) => [lang, readFileSync(join(d, ap.key, f), 'utf8').trimEnd()])),
+        code: Object.fromEntries(SOL_FILES.filter(([, f]) => existsSync(join(d, ap.key, f))).map(([lang, f]) => [lang, readFileSync(join(d, ap.key, f), 'utf8').trimEnd()])),
       };
     }),
   };

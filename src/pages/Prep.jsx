@@ -876,7 +876,9 @@ function Solution({ ed, title, video }) {
   const next = () => { setAi(ai + 1); top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const [copied, setCopied] = useState(false);
   const ap = ed.approaches[ai];
-  const copy = () => navigator.clipboard?.writeText(ap.code[lang]).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
+  const langs = SOL_LANGS.filter(([id]) => ap.code[id]);
+  const cur = ap.code[lang] ? lang : langs[0]?.[0];
+  const copy = () => navigator.clipboard?.writeText(ap.code[cur]).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
   return (
     <section className="sol" ref={top} aria-label={`${title}: solution`}>
       <h1 className="lc-title">{title}: solution</h1>
@@ -892,12 +894,12 @@ function Solution({ ed, title, video }) {
       <p className="sol-cx"><span><b>Time:</b> {ap.time}</span><span><b>Space:</b> {ap.space}</span></p>
       <div className="sol-bar">
         <div className="lc-tabs sol-langs" role="tablist" aria-label="Solution language">
-          {SOL_LANGS.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={lang === id} className={lang === id ? 'on' : ''} onClick={() => setLang(id)}>{label}</button>)}
+          {langs.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={cur === id} className={cur === id ? 'on' : ''} onClick={() => setLang(id)}>{label}</button>)}
         </div>
         <button type="button" className="btn btn-ghost btn-small" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
       </div>
-      <pre className="code sol-code"><code>{ap.code[lang]}</code></pre>
-      <SolResult r={ap.results[lang]} />
+      <pre className="code sol-code"><code>{ap.code[cur]}</code></pre>
+      <SolResult r={ap.results[cur]} />
       {ai < last ? <button type="button" className="btn btn-small" onClick={next}>Next: {ed.approaches[ai + 1].title} →</button> : null}
       {video ? <VideoWalkthrough id={video} title={title} /> : null}
     </section>
