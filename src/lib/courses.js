@@ -15,6 +15,8 @@ export const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.azeem
 export const TELEGRAM_URL = 'https://telegram.me/ouallinone';
 /** The TCS NQT 2027 preparation playlist on YouTube. */
 export const YOUTUBE_NQT_URL = 'https://www.youtube.com/playlist?list=PLabyUQAMcBps';
+/** Our Infosys previously asked coding questions playlist on YouTube. */
+export const YOUTUBE_INFOSYS_CODING_URL = 'https://www.youtube.com/playlist?list=PLNCPmmZ4EkCE';
 export const INSTAGRAM_URL = 'https://instagram.com/ouallinone';
 /** iPhone app "OU Notes,Papers,Lab,Placements" (live since 11 Nov 2026). */
 export const APP_STORE_URL = 'https://apps.apple.com/in/app/ou-notes-papers-lab-placements/id6833496974';

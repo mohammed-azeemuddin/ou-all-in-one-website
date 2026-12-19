@@ -2318,6 +2318,7 @@ export const PROBLEMS = [
   "output": "The minimum total cost.",
   "constraints": "1 ≤ N, G ≤ 2000; 0 ≤ slope, length, s ≤ 10^4.",
   "hint": "dp[g] is the cheapest cost so far finishing a segment in gear g. The cheapest way to start the next segment in gear h is the minimum of dp[g] + s·|g − h| over all g; one sweep left to right and one right to left give all of these in O(G).",
+  "video": "4ZGPOk-y60k",
   "samples": [
    {
     "in": "3 5 2\n1 10\n5 6\n2 3",
@@ -3065,6 +3066,7 @@ export const PROBLEMS = [
   "output": "N colours separated by spaces, or -1.",
   "constraints": "1 ≤ N ≤ 10^4; 1 ≤ K ≤ 10^5; 1 ≤ R ≤ 10^4.",
   "hint": "R blocks of at least 2 houses need 2R ≤ N, and two or more blocks need at least 2 colours (neighbouring blocks must differ). For the smallest colouring only colours 1 and 2 are ever needed, alternating. Make the first block (colour 1) as long as possible, N − 2(R − 1) houses, and give every later block exactly 2 houses, so colour 1 comes back as early as it can.",
+  "video": "AKmdqG7wI1A",
   "samples": [
    {
     "in": "5 2 2",
@@ -3108,6 +3110,7 @@ export const PROBLEMS = [
   "output": "The largest number of rows (0 if not even one row fits).",
   "constraints": "1 ≤ w ≤ N ≤ 10^5; 0 ≤ g ≤ 10^9; 1 ≤ H[i] ≤ 10^9.",
   "hint": "Sort the heights. Build the rows from the front: the front row should be the w shortest students, because that makes its tallest student as short as possible and leaves the most room for the rows behind. Each next row is the w shortest students left that are at least (tallest of the last row) + g tall.",
+  "video": "AKmdqG7wI1A",
   "samples": [
    {
     "in": "6 2 2\n1 2 3 4 5 6",
@@ -3147,6 +3150,7 @@ export const PROBLEMS = [
   "output": "The largest total score of two photographs that fit, or -1.",
   "constraints": "2 ≤ N ≤ 20000; 1 ≤ S[i], W[i] ≤ 10^6; 1 ≤ L ≤ 2 × 10^6.",
   "hint": "Checking every pair is N²/2 = 2 × 10^8 pairs, too slow. Sort the photographs by width. For each photograph, its partner must be one of the narrower ones with width at most L − its width; binary search finds how far that goes, and a running best score over the sorted list (prefix maximum) gives the best partner at once.",
+  "video": "AKmdqG7wI1A",
   "samples": [
    {
     "in": "4 9\n7 10 4 6\n5 6 3 4",
@@ -3182,6 +3186,7 @@ export const PROBLEMS = [
   "output": "The smallest total number of coins received as change.",
   "constraints": "1 ≤ N ≤ 20000; 1 ≤ P[i] ≤ 10^4; 0 ≤ C ≤ 10^5.",
   "hint": "Only P[i] mod 5 matters. A stall with remainder r > 0 is paid either exactly with r coins (no change) or with notes only (5 − r coins back). The order is yours, so collect change first and spend later. If k stalls are paid with notes only, you need C + 5k ≥ the sum of all remainders, so k = ceil((sum − C) / 5); give that job to the stalls with the largest remainders.",
+  "video": "AKmdqG7wI1A",
   "samples": [
    {
     "in": "5 4\n9 21 6 11 16",
@@ -3221,6 +3226,7 @@ export const PROBLEMS = [
   "output": "The minimum total cost.",
   "constraints": "1 ≤ N ≤ 10^4; 0 ≤ P[i] ≤ 10^4; 1 ≤ G ≤ 10.",
   "hint": "Lamps may pass each other, so sort them: the i-th smallest lamp goes to x + i·G. Its cost is |P[i] − i·G − x|, so you want x to be the middle (median) of the numbers P[i] − i·G.",
+  "video": "AKmdqG7wI1A",
   "samples": [
    {
     "in": "2 3\n0 5",
@@ -3260,6 +3266,7 @@ export const PROBLEMS = [
   "output": "The maximum money left after the last day, or -1.",
   "constraints": "1 ≤ N ≤ 20000; 0 ≤ pay[i], fare[i], H ≤ 10^4; 0 ≤ M ≤ 10^6; 0 ≤ C ≤ 10^9.",
   "hint": "Without the pass, the money after day i is a running total. If you buy the pass on day d, the days before d follow that running total, and from day d on the fares are halved and C is paid once. Try every d, and use prefix totals and a suffix minimum so each d is checked in O(1).",
+  "video": "AKmdqG7wI1A",
   "samples": [
    {
     "in": "3 10 2 6\n5 5 5\n8 8 8",
@@ -3299,6 +3306,7 @@ export const PROBLEMS = [
   "output": "The minimum number of extra credits to buy.",
   "constraints": "1 ≤ N ≤ 20000; 1 ≤ S[i] ≤ 10^9, all different; 0 ≤ C[i] ≤ 10^5.",
   "hint": "There are N − 1 matches, so 2(N − 1) credits are used in total. Sort by skill. Every player except the strongest plays exactly one losing match, and a player can win only against someone weaker, so the k weakest players win at most k − 1 matches between them. Work from the weakest up and count how many credits can really be used.",
+  "video": "AKmdqG7wI1A",
   "samples": [
    {
     "in": "3\n9 5 7\n2 1 1",
@@ -3338,6 +3346,7 @@ export const PROBLEMS = [
   "output": "The smallest possible weight difference.",
   "constraints": "1 ≤ N ≤ 200; 1 ≤ F[i] ≤ 200; 1 ≤ W[i] ≤ 100.",
   "hint": "If the front weighs F and everyone weighs T together, the difference is |T − 2F|, so you want F as close to T/2 as possible. For each family you may choose nobody for the front, or one of its members. Keep the set of front weights you can reach (at most T ≤ 20000) and update it family by family.",
+  "video": "AKmdqG7wI1A",
   "samples": [
    {
     "in": "1\n1 5",
@@ -3377,6 +3386,7 @@ export const PROBLEMS = [
   "output": "The minimum total cost.",
   "constraints": "1 ≤ N ≤ 200; 1 ≤ K ≤ N; 1 ≤ B[i] ≤ 10^4.",
   "hint": "The keyframes cut the video into K segments, and each segment starts with its keyframe. A segment from frame i to frame j costs the sum of |B[t] − B[i]| for t after i. Let dp[k][j] be the cheapest way to cover the first j frames with k keyframes: try every start i of the last segment.",
+  "video": "AKmdqG7wI1A",
   "samples": [
    {
     "in": "5 2\n1 6 9 9 9",
@@ -3416,6 +3426,7 @@ export const PROBLEMS = [
   "output": "The minimum total cost, or -1.",
   "constraints": "1 ≤ N ≤ 20000; 1 ≤ C[i] ≤ 30; 1 ≤ A ≤ B ≤ N; 1 ≤ P ≤ 10^4.",
   "hint": "Let dp[j] be the cheapest way to cut the first j beads: try every allowed last piece length. To test a piece quickly, keep a bit mask where bit c says colour c has appeared an odd number of times so far. A piece is balanced exactly when the masks at its two ends are equal.",
+  "video": "AKmdqG7wI1A",
   "samples": [
    {
     "in": "2 1 2 5\n7 7",

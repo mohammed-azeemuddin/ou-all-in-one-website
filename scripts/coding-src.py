@@ -1693,7 +1693,9 @@ def run(sol, text):
 
 
 # Our YouTube walkthroughs (video id), shown on the problem page.
-VIDEOS = {'pick-cards-ends': 'bHIkSaOrsgs', 'loose-stones': 'hBzvEmfZRuY', 'hallway-tiling': 'UtI_8i9ZP-U', 'clothes-on-rope': 'NNHAOZhsujc'}
+VIDEOS = {'pick-cards-ends': 'bHIkSaOrsgs', 'loose-stones': 'hBzvEmfZRuY', 'hallway-tiling': 'UtI_8i9ZP-U', 'clothes-on-rope': 'NNHAOZhsujc', 'bike-gears': '4ZGPOk-y60k'}
+# The SP / DSE round of 6 Dec 2026: one video solves all ten problems.
+for _p in ['street-blocks', 'choir-rows', 'two-photos-frame', 'least-change', 'street-lamps', 'half-fare-pass', 'arcade-credits', 'canoe-balance', 'keyframes', 'bead-pieces']: VIDEOS[_p] = 'AKmdqG7wI1A'
 
 ids = set()
 problems = []

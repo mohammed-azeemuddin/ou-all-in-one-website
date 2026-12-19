@@ -1253,3 +1253,5 @@ a.asked-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift)
 .q-card .katex-display { margin: 0.4em 0; }
 .tex { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
 .opt .tex, .explain-steps .tex { display: inline; max-width: none; overflow: visible; }
+
+.lesson-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; }

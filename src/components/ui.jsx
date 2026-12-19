@@ -298,9 +298,9 @@ export function YouTubeIcon({ size = 26 }) {
 }
 
 /** The TCS NQT 2027 YouTube playlist card, in YouTube red. Same shape as the Telegram card. */
-export function YouTubeCard({ place = 'site', compact = false, title = 'TCS NQT 2027 preparation on YouTube', text = 'A new lesson every day: aptitude tricks, reported questions and coding', className = '' }) {
+export function YouTubeCard({ place = 'site', compact = false, title = 'TCS NQT 2027 preparation on YouTube', text = 'A new lesson every day: aptitude tricks, reported questions and coding', className = '', href = YOUTUBE_NQT_URL }) {
   return (
-    <a className={`tg-card yt-card ${compact ? 'is-compact' : ''} ${className}`} href={YOUTUBE_NQT_URL} target="_blank" rel="noreferrer" onClick={() => trackYoutube(place)}>
+    <a className={`tg-card yt-card ${compact ? 'is-compact' : ''} ${className}`} href={href} target="_blank" rel="noreferrer" onClick={() => trackYoutube(place)}>
       <span className="tg-ico"><YouTubeIcon size={compact ? 24 : 30} /></span>
       <span className="tg-text">
         <b>{title}</b>

@@ -10,10 +10,12 @@ import { Link } from '../components/Link';
 import { logoSize } from '../lib/imageSize';
 
 import ItemList from '../components/ItemList';
-import { Empty, Faq, PageHero, PromoPair, Reveal, useTitle } from '../components/ui';
+import { Empty, Faq, PageHero, PromoPair, Reveal, useTitle, YouTubeCard } from '../components/ui';
+import { YOUTUBE_INFOSYS_CODING_URL } from '../lib/courses';
 import { FAQ } from '../lib/faq';
 import { answer, companyStats, groupStats, mockStats, recordMock, resetAll, resetTopic, TARGET, topicDone, useProgress } from '../lib/progress';
 import { track } from '../lib/track';
+import { MULTI_VIDEO_NOTE, NQT_LESSONS, NQT_OVERVIEW } from '../lib/videos';
 import { Rich } from '../lib/rich';
 
 // The code editor (CodeMirror) is large, so it downloads only on pages where you write code.
@@ -469,6 +471,7 @@ export function PrepTopic() {
       <section className="section tight">
         <div className="wrap narrow">
           {data.formulae && !tset && !section ? <FormulaBox groups={data.formulae} /> : null}
+          {NQT_LESSONS[topicKey] && !section ? <VideoWalkthrough id={NQT_LESSONS[topicKey].id} title={NQT_LESSONS[topicKey].title} label={`TCS NQT 2027 video lesson, Day ${NQT_LESSONS[topicKey].day}`} hint="" note={`${NQT_LESSONS[topicKey].title}. Questions reported by candidates, solved step by step, with shortcuts.`} /> : null}
           <div className="practice-head">
             <div className="practice-stats">
               <span><b>{answeredQs.length}</b>/{td.target} answered{td.done ? ' · done ✓' : ''}</span>
@@ -620,7 +623,15 @@ function whenDate(when) {
  * "22 Nov 2026 questions (10)". Problems with no exact date, or reported over several dates, go in a last
  * "Earlier questions" folder. A company with no dated problems gets the plain list.
  */
-function DatedCodingList({ problems, companies, company }) {
+function DatedCodingList(props) {
+  return (
+    <>
+      {props.company === 'infosys' ? <div style={{ marginBottom: 14 }}><YouTubeCard place="infosys-coding" href={YOUTUBE_INFOSYS_CODING_URL} title="Infosys previously asked coding questions: video solutions" text="Watch the playlist: brute force to the fast idea, step by step" /></div> : null}
+      <DatedCodingListInner {...props} />
+    </>
+  );
+}
+function DatedCodingListInner({ problems, companies, company }) {
   const groups = new Map();
   let earlier = [];
   for (const prob of problems) {
@@ -908,11 +919,11 @@ function Solution({ ed, title, video }) {
 
 /** /placements/coding/:id */
 /** Our YouTube walkthrough: a thumbnail first, the player loads only on tap (keeps the page fast). */
-function VideoWalkthrough({ id, title }) {
+function VideoWalkthrough({ id, title, label, note, hint = '(try it yourself first)' }) {
   const [on, setOn] = useState(false);
   return (
     <div className="video-walk">
-      <p className="video-walk-label"><b>Video walkthrough</b> <span className="muted small">(try it yourself first)</span></p>
+      <p className="video-walk-label"><b>{label ?? 'Video walkthrough'}</b> {hint ? <span className="muted small">{hint}</span> : null}</p>
       <div className="video-frame">
         {on ? (
           <iframe src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`} title={`${title}: video walkthrough`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
@@ -923,6 +934,7 @@ function VideoWalkthrough({ id, title }) {
           </button>
         )}
       </div>
+      {note ?? MULTI_VIDEO_NOTE[id] ? <p className="muted small">{note ?? MULTI_VIDEO_NOTE[id]}</p> : null}
       <a className="muted small" href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
     </div>
   );
@@ -1551,6 +1563,13 @@ export function PrepCompany() {
         <div className="hero-logo"><CompanyLogo c={c} size={64} /></div>
       </PageHero>
       <CompanyDoors c={c} />
+      {c.id === 'tcs-nqt' ? (
+        <section className="section tight">
+          <div className="wrap">
+            <YouTubeCard place="tcs-main" title="TCS NQT 2027: Day by Day (full playlist)" text="A new lesson every day: previously asked questions, step-by-step solutions and shortcuts" />
+          </div>
+        </section>
+      ) : null}
       {c.roles ? <RolesSection c={c} /> : null}
       <section className="section tight asked-strip">
         <div className="wrap">
@@ -1823,6 +1842,22 @@ export function PrepCompanyPractice() {
 }
 
 /** The sections of one company test, each opening its own page. */
+/** The TCS NQT 2027 video lessons: the overview, then one lesson per day (each also sits on its topic page). */
+function NqtVideos() {
+  return (
+    <div className="spaced-top">
+      <h2 className="section-title">Video lessons</h2>
+      <div style={{ marginBottom: 14 }}><YouTubeCard place="tcs-practice" title="TCS NQT 2027: Day by Day (full playlist)" text="One topic every day: previously asked questions, step-by-step solutions and shortcuts" /></div>
+      <VideoWalkthrough id={NQT_OVERVIEW.id} title={NQT_OVERVIEW.title} label="TCS NQT 2027: how the test works" hint="" note={NQT_OVERVIEW.title} />
+      <ul className="lesson-list spaced-top">
+        {Object.entries(NQT_LESSONS).filter(([, v], i, a) => a.findIndex(([, w]) => w.id === v.id) === i).map(([key, v]) => (
+          <li key={key}><Link to={`/placements/${key}`}>Day {v.day}: {v.title}</Link></li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function PracticeIndex({ c, data, p, test: testId }) {
   const pr = practiceOf(c, data, testId);
   const { test } = pr;
@@ -1878,6 +1913,7 @@ function PracticeIndex({ c, data, p, test: testId }) {
               </Link>
             ) : null}
           </div>
+          {c.id === 'tcs-nqt' ? <NqtVideos /> : null}
           <div className="spaced-top"><MockCta pr={pr} /></div>
         </div>
       </section>
