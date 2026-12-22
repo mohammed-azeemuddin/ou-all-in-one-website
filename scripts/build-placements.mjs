@@ -861,7 +861,7 @@ for (const g of [...index.sections, ...(index.languages ?? [])]) {
   // TCS NQT practice: the topics the test actually uses, 40 questions each (reported TCS questions first, then an
   // even spread of the rest). The full banks stay on the Aptitude, Reasoning and Verbal pages; mocks keep their pools.
   const TCS_PRACTICE = [
-    ['Numerical Ability', ['percentages', 'simplification', 'profit-loss', 'ratio-proportion', 'averages', 'time-and-work', 'speed-distance', 'number-system', 'mixtures-alligation', 'compound-interest', 'mensuration']],
+    ['Numerical Ability', ['percentages', 'simplification', 'profit-loss', 'ratio-proportion', 'averages', 'ages', 'time-and-work', 'speed-distance', 'number-system', 'mixtures-alligation', 'compound-interest', 'mensuration']],
     ['Verbal Ability: Sentence Completion', ['sentence-completion']],
     ['Reasoning Ability', ['number-series', 'coding-decoding', 'blood-relations', 'direction-sense', 'syllogisms', 'seating-arrangement', 'venn-diagrams', 'visual-reasoning', 'cube-nets', 'cubes-paper-folding']],
     ['Advanced Quantitative and Reasoning', ['permutations-combinations', 'probability', 'data-interpretation', 'statistics', 'progressions', 'equations', 'data-sufficiency', 'symbols-notations', 'logical-deduction', 'odd-one-out']],
