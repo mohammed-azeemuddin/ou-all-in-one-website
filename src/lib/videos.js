@@ -8,6 +8,8 @@ export const NQT_LESSONS = {
   'aptitude/profit-loss': { id: 'rIrDwNokBzA', day: 3, title: 'Profit, Loss and Discount, Previously Asked Questions (PYQ) + Shortcuts' },
   'aptitude/simple-interest': { id: 'nIUezvEG8oI', day: 4, title: 'Simple and Compound Interest, Previously Asked Questions (PYQ) + Shortcuts' },
   'aptitude/compound-interest': { id: 'nIUezvEG8oI', day: 4, title: 'Simple and Compound Interest, Previously Asked Questions (PYQ) + Shortcuts' },
+  'aptitude/ratio-proportion': { id: 'Yp12G1HWA6Y', day: 5, title: 'Ratio and Proportion, Previously Asked Questions (PYQ) + Shortcuts' },
+  'aptitude/ages': { id: '10IuomNtg0M', day: 6, title: 'Ages and Partnership, Previously Asked Questions (PYQ) + Shortcuts' },
 };
 
 /** One video that solves several coding problems: a note is shown under the player. */
