@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { PageHero, useTitle } from '../components/ui';
-import { adminEmail, deleteItem, listItems, onRebuildStatus, readMeta, rebuildNow, rebuildStatus, saveItem, saveMeta, signIn, signOut } from '../lib/admin';
+import { adminEmail, deleteItem, listItems, onRebuildStatus, readMeta, rebuildNow, rebuildStatus, saveItem, saveMeta, sendPush, signIn, signOut } from '../lib/admin';
 import { COURSES } from '../lib/courses';
 import { parseName } from '../lib/subjects';
 
@@ -255,6 +255,7 @@ function AddUpdate() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const [imgOk, setImgOk] = useState(true);
+  const [notify, setNotify] = useState(false); // off every time: only videos and important news
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
   const image = f.image.trim();
   const link = f.link.trim();
@@ -273,8 +274,19 @@ function AddUpdate() {
     try {
       const now = Date.now();
       await saveItem('whats_new', null, { name: f.title.trim(), body: f.body.trim(), image, link, linkText: link ? f.linkText.trim() : '', date: now, updatedAt: now });
-      setMsg({ ok: true, text: 'Posted. It is the newest item in What’s New and on the app’s home card the next time the app is opened.' });
+      const posted = 'Posted. It is the newest item in What’s New and on the app’s home card the next time the app is opened.';
       setF(EMPTY_POST);
+      setNotify(false);
+      if (!notify) setMsg({ ok: true, text: posted });
+      else {
+        // The post is already saved, so a failed notification must not look like a failed post.
+        try {
+          const r = await sendPush(f.title.trim(), f.body.trim());
+          setMsg({ ok: !r.failed, text: `${posted} Notification sent to ${r.sent} of ${r.total} phones.${r.why ? ` ${r.why}.` : ''}` });
+        } catch (err) {
+          setMsg({ ok: false, text: `${posted} The notification was not sent: ${err.message}` });
+        }
+      }
     } catch (err) {
       setMsg({ ok: false, text: err.message });
     } finally {
@@ -297,8 +309,9 @@ function AddUpdate() {
         <label>Button link (optional)<input value={f.link} onChange={set('link')} placeholder="https://… or /papers" /></label>
         <label>Button text<input value={f.linkText} onChange={set('linkText')} maxLength={24} placeholder="Open" disabled={!link} /></label>
       </div>
+      <label className="admin-check"><input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} />Also send a notification to app users (new videos and important news only)</label>
       {msg ? <p className={`admin-msg ${msg.ok ? 'is-good' : 'is-bad'}`} role="status">{msg.text}</p> : null}
-      <button className="btn" disabled={busy || !!problem}>{busy ? 'Posting…' : 'Post'}</button>
+      <button className="btn" disabled={busy || !!problem}>{busy ? 'Posting…' : notify ? 'Post and notify' : 'Post'}</button>
       {problem && (f.title || f.image || f.link) ? <p className="muted small">{problem}</p> : null}
     </form>
   );

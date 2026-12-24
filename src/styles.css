@@ -976,6 +976,8 @@ a.asked-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift)
 .admin-form .btn { justify-self: start; }
 .admin-form .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .admin-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.admin-form label.admin-check { display: flex; gap: 10px; align-items: center; }
+.admin-form label.admin-check input { width: 18px; height: 18px; flex: none; }
 .admin-preview { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--primary-soft); }
 .admin-msg { margin: 0; padding: 10px 12px; border-radius: 12px; font-weight: 600; }
 .admin-msg.is-good { background: rgba(22, 163, 148, 0.14); color: var(--accent); }

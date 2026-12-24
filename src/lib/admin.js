@@ -149,6 +149,14 @@ export async function rebuildNow() {
   }
 }
 
+/** Notifies every phone that allowed notifications. Resolves to {total, sent, failed, why}. */
+export async function sendPush(title, body) {
+  const res = await fetch('/api/push/send', { method: 'POST', headers: { Authorization: `Bearer ${await token()}` }, body: JSON.stringify({ title, body }) });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(out.error ?? `Request failed (${res.status}).`);
+  return out;
+}
+
 function scheduleRebuild() {
   clearTimeout(rebuildTimer);
   rebuildTimer = setTimeout(rebuildNow, REBUILD_DELAY);
